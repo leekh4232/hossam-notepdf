@@ -40,13 +40,14 @@ Python·nbconvert·Playwright·Chromium 없이 VS Code 안에서 렌더링부터
 - AES-256 비밀번호와 인쇄·복사·수정·주석 권한
 - 소개 페이지는 기능 설명만 짧게 쓴다. 설정 이름·기본값·내부 동작은 README에 둔다 (저장소 CLAUDE.md 규칙)
 - 제거된 기능은 소개 페이지에서 언급하지 않는다
-- 기능 카드는 짝수 개를 유지한다 (현재 6개 규칙)
+- 기능 항목은 짝수 개를 유지한다 (현재 8개)
 - 한국어 페이지. 라이선스 MIT, 무료
 
 ## Brand Commitments
 
 - 이름: NotePDF, 제작자 이광호(아이티윌 강사), 도메인 hossam.kr 계열
 - 사용자가 원하는 방향: 모던하고 단정할 것. 너무 파격적이지 않을 것. 클로드가 만든 티가 나지 않을 것 (바인딩 제약으로만 기록하며 확장하지 않음)
+- NotePDF 페이지의 방향은 사용자가 "필기 여백"으로 고름 (2026-12-09). 페이지가 NotePDF 결과물 한 장처럼 놓이고, 왼쪽이 원본, 오른쪽이 줄노트 필기 영역임. 사용자가 완성본을 승인함 (2026-12-09)
 - 바이마르 카바레 전단 방향은 사용자가 철회함 (2026-12-09, 너무 파격적)
 - 미정: 제품 페이지들이 공유할 요소(hossam.kr 공통 메뉴의 모양과 위치)
 - 애플 감성은 사용자가 철회함 (2026-12-09). 방향 후보에 넣지 않는다
@@ -54,7 +55,7 @@ Python·nbconvert·Playwright·Chromium 없이 VS Code 안에서 렌더링부터
 ## Evidence on Hand
 
 - 아이콘: `docs/assets/icon.png`
-- 그림: `docs/assets/pipeline.png`, `layout.png`, `themes.png` (다크 버전, 기존 소개 페이지용)
+- 그림: `docs/assets/pipeline.png`(og:image로 씀), `layout.png`, `themes.png` (다크 버전. 새 페이지는 그림을 인라인 SVG로 그려서 `layout.png`·`themes.png`를 쓰지 않음)
 - README 원본 그림: `media/readme/*.svg`·`*.png`
 - Marketplace 배지·설치 수는 라이브 값만 사용한다. 후기·고객사·벤치마크는 없으며 지어내지 않는다.
 - 스크린샷: 실제 제품 화면 캡처는 아직 없음 (필요하면 사용자가 제공)
