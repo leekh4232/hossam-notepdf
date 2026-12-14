@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotePDF</title>
-<meta name="description" content="Jupyter 노트북 · 마크다운 · HTML을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF에 줄노트 필기 영역을 붙이는 VS Code 확장.">
+<meta name="description" content="Jupyter 노트북 · 마크다운 · HTML을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF에 줄노트 필기 영역을 붙이는 VS Code 확장. AI 에이전트에게 말로 맡길 수도 있습니다.">
 <meta name="color-scheme" content="light">
 <meta property="og:title" content="NotePDF">
-<meta property="og:description" content="Jupyter 노트북 · 마크다운 · HTML을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF에 줄노트 필기 영역을 붙이는 VS Code 확장.">
+<meta property="og:description" content="Jupyter 노트북 · 마크다운 · HTML을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF에 줄노트 필기 영역을 붙이는 VS Code 확장. AI 에이전트에게 말로 맡길 수도 있습니다.">
 <meta property="og:image" content="https://notepdf.hossam.kr/assets/pipeline.png">
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -400,7 +400,53 @@
   .layouts strong { display: block; font-size: 17px; line-height: var(--u); font-weight: 650; }
   .layouts span { display: block; font-size: 16px; line-height: 26px; color: var(--ink-2); text-wrap: balance; }
 
-  /* 3쪽: 하는 일. 기능마다 작은 그림 한 장과 글 */
+  /* 2쪽: AI로 쓰기 */
+  .asks { margin: var(--u) 0 0; padding: 0; list-style: none; }
+  .asks li {
+    margin-bottom: 8px;
+    padding: 10px 16px;
+    background: var(--field);
+    border-radius: 4px;
+    font-size: 17px;
+    line-height: 28px;
+    color: var(--ink);
+  }
+  .asks li:last-child { margin-bottom: 0; }
+  .asks code, .ways code, .usage code { font-family: var(--mono); font-size: 0.9em; color: var(--ink); }
+  .ways { margin: var(--u) 0 0; font-size: 17px; line-height: 28px; color: var(--ink-2); }
+  .ways div { display: grid; grid-template-columns: 160px minmax(0, 1fr); column-gap: var(--u); margin-bottom: 12px; }
+  .ways div:last-child { margin-bottom: 0; }
+  .ways dt { font-weight: 650; color: var(--ink); }
+  .ways dd { margin: 0; text-wrap: pretty; }
+  .ways a:hover { color: var(--accent); }
+  .estimate {
+    margin: var(--u) 0 0;
+    padding: 16px 20px;
+    background: var(--accent-wash);
+    border-radius: 4px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .usage {
+    width: 100%;
+    margin: 16px 0 0;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--ink-2);
+  }
+  .usage th, .usage td { padding: 12px 20px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hair); }
+  .usage thead th { color: var(--ink-3); font-size: 15px; font-weight: 600; border-bottom-color: var(--ink-3); white-space: nowrap; }
+  .usage tbody th { width: 29%; color: var(--ink); font-weight: 650; }
+  .usage td:nth-child(2) { width: 31%; }
+  .usage th:last-child, .usage td:last-child { padding-right: 0; white-space: nowrap; }
+  .usage td:last-child { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .usage tr:last-child td.same { color: var(--ink-2); }
+
+  /* 4쪽: 하는 일. 기능마다 작은 그림 한 장과 글 */
   .spec { margin: var(--u) 0 0; padding: 0; list-style: none; }
   .spec li {
     display: grid;
@@ -474,7 +520,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* 4쪽: 시작하기 */
+  /* 5쪽: 시작하기 */
   .steps {
     margin: var(--u) 0 0;
     padding: 0;
@@ -645,6 +691,16 @@
     h1 { padding-bottom: 0; }
     .lede { margin-top: calc(var(--u) / 2); }
     .lede, .sure { font-size: 18px; line-height: 28px; }
+    .asks li, .ways { font-size: 16px; line-height: 26px; }
+    .ways div { grid-template-columns: minmax(0, 1fr); }
+    .estimate { font-size: 17px; padding: 14px 16px; }
+    /* 표의 한 행을 한 묶음으로 세로로 쌓고, 칸마다 열 이름을 붙인다 */
+    .usage, .usage tbody, .usage tr, .usage tbody th, .usage td { display: block; }
+    .usage thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .usage tr { padding: 16px 0; border-bottom: 1px solid var(--hair); }
+    .usage tbody th, .usage tbody td, .usage td:nth-child(2) { width: auto; padding: 0; border: 0; }
+    .usage tbody td { margin-top: 8px; }
+    .usage td::before { content: attr(data-label); display: block; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink-3); }
     .layouts { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--u); }
     .layouts figure { display: block; }
     .spec li { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
@@ -691,7 +747,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "NotePDF",
-  "description": "Jupyter 노트북(.ipynb) · 마크다운(.md) · HTML(.html)을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF 페이지마다 줄노트 필기 영역을 붙이는 VS Code 확장. PDF 테마로 마크다운 미리보기, 텍스트 층, 제목 개요(책갈피), 비밀번호 보호, vscode:// 링크와 VS Code 없이 쓰는 명령줄(스크립트 · AI 에이전트용), Python · Chromium 불필요.",
+  "description": "Jupyter 노트북(.ipynb) · 마크다운(.md) · HTML(.html)을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF 페이지마다 줄노트 필기 영역을 붙이는 VS Code 확장. PDF 테마로 마크다운 미리보기, 텍스트 층, 제목 개요(책갈피), 비밀번호 보호, AI 에이전트가 명령줄(VS Code 없이 실행)이나 vscode:// 링크로 조작. Python · Chromium 불필요.",
   "url": "https://notepdf.hossam.kr/",
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "Visual Studio Code extension",
@@ -730,6 +786,7 @@
   <div class="head-in">
     <a class="wordmark" href="#top">NotePDF</a>
     <nav aria-label="문서 구성">
+      <a href="#ai">AI로 쓰기</a>
       <a href="#note">필기 영역</a>
       <a href="#features">하는 일</a>
       <a href="#start">시작하기</a>
@@ -748,6 +805,7 @@
       <h1 id="h-top">우클릭 한 번으로,<br>종이 규격 PDF</h1>
       <p class="lede">Jupyter 노트북 · 마크다운 · HTML을 종이 규격 PDF로 바꾸고,<br class="br-d"> 페이지마다 줄노트 필기 영역을 붙이는 <span class="nb">VS Code</span> 확장입니다.</p>
       <p class="sure">Python도 Chromium도 설치하지 않습니다.</p>
+      <p class="sure"><a href="#ai">AI에게 말로 맡길 수도 있습니다.</a></p>
 
       <div class="actions">
         <a class="btn btn-fill" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code에 설치</a>
@@ -773,7 +831,65 @@
       <button type="button" class="erase" hidden>지우기</button>
     </aside>
 
-    <footer class="foot"><span aria-label="4쪽 가운데 1쪽">1 / 4</span></footer>
+    <footer class="foot"><span aria-label="5쪽 가운데 1쪽">1 / 5</span></footer>
+  </section>
+
+  <section class="sheet" id="ai" aria-labelledby="h-ai">
+    <div class="orig orig-2">
+      <h2 id="h-ai">AI로 쓰기</h2>
+      <p class="body">Claude Code 같은 AI 에이전트에게 말로 부탁해 PDF 변환과 필기 영역 추가를 맡길 수 있습니다. AI가 변환 스크립트를 새로 짜지 않고 NotePDF 명령을 실행하므로 AI 사용량이 줄어듭니다.</p>
+      <ul class="asks" aria-label="AI에게 부탁하는 말의 예">
+        <li>“<code>lecture01.ipynb</code>에서 <code>answer</code> 태그가 달린 정답 셀을 빼고 PDF로 바꿔 줘”</li>
+        <li>“이 폴더의 마크다운을 모두 B5 용지, 어두운 테마 PDF로 만들어 줘”</li>
+        <li>“<code>슬라이드.pdf</code> 쪽마다 필기 영역을 붙여 줘”</li>
+      </ul>
+
+      <h3>소통 방식</h3>
+      <p class="body">AI가 터미널에서 NotePDF 명령줄을 실행하고, 출력된 PDF 경로로 결과를 확인합니다. AI와 프로그램을 잇는 규격인 MCP를 쓰지 않으므로 서버를 따로 등록하지 않습니다.</p>
+      <dl class="ways">
+        <div><dt><a href="https://github.com/leekh4232/notepdf#%EB%AA%85%EB%A0%B9%EC%A4%84%EB%A1%9C-%EB%B3%80%ED%99%98">명령줄</a></dt><dd>PDF 변환과 필기 영역 추가. VS Code를 띄우지 않습니다.</dd></div>
+        <div><dt><a href="https://github.com/leekh4232/notepdf#%EB%A7%81%ED%81%AC%EB%A1%9C-%EB%B3%80%ED%99%98"><code>vscode://</code> 링크</a></dt><dd>PDF 변환. VS Code에 열어 둔 폴더의 파일에 씁니다.</dd></div>
+        <div><dt>되는 프로그램</dt><dd>Claude Code · Codex CLI · Gemini CLI처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI 에이전트</dd></div>
+      </dl>
+
+      <h3>AI 사용량 비교</h3>
+      <p class="estimate">실제로 측정한 값이 아니라 Claude Code가 추정한 값입니다. 작업과 모델, 대화 길이에 따라 달라집니다.</p>
+      <table class="usage" role="table" aria-label="AI 사용량 비교">
+        <thead role="rowgroup">
+          <tr role="row"><th scope="col" role="columnheader">작업</th><th scope="col" role="columnheader">AI에게 직접 시킬 때</th><th scope="col" role="columnheader">NotePDF를 쓰게 할 때</th><th scope="col" role="columnheader">예상 감소율</th></tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th scope="row" role="rowheader">노트북 · 마크다운을 쪽 나눔과 테마를 갖춘 PDF로 변환</th>
+            <td role="cell" data-label="AI에게 직접 시킬 때">변환 스크립트와 CSS를 쓰고, 오류와 잘린 쪽을 보며 고침</td>
+            <td role="cell" data-label="NotePDF를 쓰게 할 때"><code>convert</code> 명령 한 번과 저장 경로 확인</td>
+            <td role="cell" data-label="예상 감소율">60~85%</td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">PDF 쪽마다 필기 영역 추가</th>
+            <td role="cell" data-label="AI에게 직접 시킬 때">쪽 크기와 줄 간격을 계산하는 스크립트를 쓰고 고침</td>
+            <td role="cell" data-label="NotePDF를 쓰게 할 때"><code>note</code> 명령 한 번과 저장 경로 확인</td>
+            <td role="cell" data-label="예상 감소율">70~90%</td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">모양을 따지지 않는 단순 PDF 저장</th>
+            <td role="cell" data-label="AI에게 직접 시킬 때">이미 있는 도구로 명령 한두 번</td>
+            <td role="cell" data-label="NotePDF를 쓰게 할 때"><code>convert</code> 명령 한 번</td>
+            <td role="cell" data-label="예상 감소율" class="same">거의 줄지 않음</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="fine">감소율은 그 작업을 하며 AI가 새로 읽고 쓰는 토큰(AI가 글을 처리하는 단위)을 기준으로 합니다. 요금이나 구독 한도가 같은 비율로 줄어든다는 뜻은 아닙니다.</p>
+    </div>
+
+    <aside class="ruled" aria-label="필기 영역에 적은 메모">
+      <p class="pen" style="--line:8; --m-line:2; --tilt:-.4deg">말로 부탁하면 됨</p>
+      <p class="pen" style="--line:20; --m-line:3; --tilt:.3deg; --dx:5px">MCP 등록 없이 명령줄로</p>
+      <p class="pen" style="--line:30; --m-line:4; --tilt:-.3deg; --dx:-2px">감소율은 추정치</p>
+      <button type="button" class="erase" hidden>지우기</button>
+    </aside>
+
+    <footer class="foot"><span aria-label="5쪽 가운데 2쪽">2 / 5</span></footer>
   </section>
 
   <section class="sheet" id="note" aria-labelledby="h-note">
@@ -848,7 +964,7 @@
       <button type="button" class="erase" hidden>지우기</button>
     </aside>
 
-    <footer class="foot"><span aria-label="4쪽 가운데 2쪽">2 / 4</span></footer>
+    <footer class="foot"><span aria-label="5쪽 가운데 3쪽">3 / 5</span></footer>
   </section>
 
   <section class="sheet" id="features" aria-labelledby="h-features">
@@ -986,7 +1102,7 @@
           </svg>
           <div>
             <h3>여러 파일 한꺼번에 · 명령줄</h3>
-            <p>탐색기에서 고른 파일을 모두 차례로 처리합니다. 스크립트나 AI 에이전트는 <code>vscode://</code> 링크나, VS Code를 띄우지 않는 명령줄로 변환을 맡깁니다.</p>
+            <p>탐색기에서 고른 파일을 모두 차례로 처리합니다. VS Code를 띄우지 않고 터미널에서 명령줄로도 변환합니다.</p>
           </div>
         </li>
         <li>
@@ -1078,7 +1194,7 @@
       <button type="button" class="erase" hidden>지우기</button>
     </aside>
 
-    <footer class="foot"><span aria-label="4쪽 가운데 3쪽">3 / 4</span></footer>
+    <footer class="foot"><span aria-label="5쪽 가운데 4쪽">4 / 5</span></footer>
   </section>
 
   <section class="sheet" id="start" aria-labelledby="h-start">
@@ -1125,7 +1241,7 @@
       <button type="button" class="erase" hidden>지우기</button>
     </aside>
 
-    <footer class="foot"><span aria-label="4쪽 가운데 4쪽">4 / 4</span></footer>
+    <footer class="foot"><span aria-label="5쪽 가운데 5쪽">5 / 5</span></footer>
   </section>
 
 </main>
