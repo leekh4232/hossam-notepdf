@@ -273,10 +273,10 @@
           },
           "notepdf.codeTheme": {
             "type": "string",
-            "default": "mdr-dark",
+            "default": "notepdf-dark",
             "enum": [
-              "mdr-dark",
-              "mdr-light",
+              "notepdf-dark",
+              "notepdf-light",
               "dracula",
               "github",
               "github-dark",

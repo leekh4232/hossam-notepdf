@@ -15,12 +15,12 @@
     <path d="M70 40 h86 l36 36 v140 a8 8 0 0 1 -8 8 h-114 a8 8 0 0 1 -8 -8 v-168 a8 8 0 0 1 8 -8 z" fill="#ffffff"/>
     <path d="M156 40 v28 a8 8 0 0 0 8 8 h28 z" fill="#d9e0f5"/>
   </g>
-  <rect x="84" y="90" width="64" height="9" rx="4.5" fill="#2b2b2f"/>
-  <rect x="84" y="112" width="96" height="42" rx="7" fill="#1d222a"/>
-  <rect x="93" y="122" width="22" height="6" rx="3" fill="#c678dd"/>
-  <rect x="120" y="122" width="34" height="6" rx="3" fill="#c0c6d3"/>
-  <rect x="93" y="136" width="14" height="6" rx="3" fill="#c0c6d3"/>
-  <rect x="112" y="136" width="44" height="6" rx="3" fill="#98c379"/>
+  <rect x="84" y="90" width="64" height="9" rx="4.5" fill="#242a33"/>
+  <rect x="84" y="112" width="96" height="42" rx="7" fill="#1c212c"/>
+  <rect x="93" y="122" width="22" height="6" rx="3" fill="#d4a9ea"/>
+  <rect x="120" y="122" width="34" height="6" rx="3" fill="#c8cdda"/>
+  <rect x="93" y="136" width="14" height="6" rx="3" fill="#c8cdda"/>
+  <rect x="112" y="136" width="44" height="6" rx="3" fill="#9ec889"/>
   <rect x="84" y="164" width="96" height="7" rx="3.5" fill="#c7cdd8"/>
   <rect x="84" y="178" width="70" height="7" rx="3.5" fill="#c7cdd8"/>
   <rect x="116" y="188" width="96" height="42" rx="11" fill="#e5322d" filter="url(#shadow)"/>

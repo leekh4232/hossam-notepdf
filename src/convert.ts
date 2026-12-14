@@ -7,7 +7,7 @@ import { PDFDict, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage, PDFRef, 
 import fontkit from '@cantoo/fontkit';
 import { renderNotebook, renderMarkdown } from './render';
 import { Notebook } from './notebook';
-import { isDarkColor, resolvePageTheme, resolveTheme } from './themes';
+import { resolvePageTheme, resolveTheme } from './themes';
 import { resolvePageDimensions } from './paper';
 import { inlineImages, loadAsDataUrl } from './images';
 import { inlineHtmlResources } from './htmlsource';
@@ -106,7 +106,7 @@ export interface Settings {
 export function defaultSettings(): Settings {
   return {
     pdfTheme: 'indigo',
-    codeTheme: 'mdr-dark',
+    codeTheme: 'notepdf-dark',
     pdfPageSize: 'A4',
     pdfPageOrientation: 'portrait',
     pdfPageMargin: 48,
@@ -464,7 +464,6 @@ export async function buildCaptureHtml(
     return buildWebviewHtml({
       bodyHtml: '',
       htmlAttrs: '',
-      bodyAttrs: '',
       cspSource,
       html2canvasUri,
       allowRemote: settings.allowRemoteImages,
@@ -485,12 +484,11 @@ export async function buildCaptureHtml(
       },
     });
   }
-  const { inlineCss, htmlAttrs, bodyAttrs, content, background } = await themedDocument(mediaDir, bodyHtml, settings);
+  const { inlineCss, htmlAttrs, content, background } = await themedDocument(mediaDir, bodyHtml, settings);
 
   return buildWebviewHtml({
     bodyHtml: content,
     htmlAttrs,
-    bodyAttrs,
     cspSource,
     html2canvasUri,
     inlineCss,
@@ -515,7 +513,7 @@ async function themedDocument(
   mediaDir: string,
   bodyHtml: string,
   settings: Settings
-): Promise<{ inlineCss: string; htmlAttrs: string; bodyAttrs: string; content: string; background: string; captureWidth: number }> {
+): Promise<{ inlineCss: string; htmlAttrs: string; content: string; background: string; captureWidth: number }> {
   const asset = (...segments: string[]) => path.join(mediaDir, ...segments);
   const theme = resolveTheme(settings.codeTheme);
   const pageTheme = resolvePageTheme(settings.pdfTheme);
@@ -528,15 +526,14 @@ async function themedDocument(
   // tags would produce an unstyled capture even though the live webview looks
   // correct. Order matters: later sheets override earlier ones.
   // 'default' keeps the GitHub look plus the optional per-code-theme chrome
-  // (headings, tables, output accents). The Markdown Reader themes replace
-  // github-markdown.css with mdr.css and own the page chrome themselves.
-  const isMdr = pageTheme.key !== 'default';
-  const sheets = isMdr
+  // (headings, tables, output accents). The other themes replace
+  // github-markdown.css with document.css and own the page chrome themselves.
+  const ownsPage = pageTheme.key !== 'default';
+  const sheets = ownsPage
     ? [
-        readAssetCached(asset('page-themes', 'mdr.css')),
         readAssetCached(asset('themes', `${themeKey}.css`)),
         readAssetCached(asset('styles.css')),
-        readAssetCached(asset('page-themes', 'mdr-overrides.css')),
+        readAssetCached(asset('page-themes', 'document.css')),
         ...(pageTheme.info.sheet ? [readAssetCached(asset('page-themes', pageTheme.info.sheet))] : []),
       ]
     : [
@@ -547,9 +544,8 @@ async function themedDocument(
       ];
   const css = (await Promise.all(sheets)).join('\n');
 
-  // The Markdown Reader themes add nb_convert.py's 30 px body margin on top of
-  // the first page; the cover fills what is left of that page.
-  const coverHeight = layout.heightPx - 2 * layout.margin - (isMdr ? 30 : 0);
+  // document.css adds a 30 px margin on top of the first page; the cover fills what is left of that page.
+  const coverHeight = layout.heightPx - 2 * layout.margin - (ownsPage ? 30 : 0);
   const themeVars = `:root {
   --capture-width: ${captureWidth}px;
   --cover-height: ${coverHeight}px;
@@ -562,33 +558,27 @@ async function themedDocument(
   const userCss = [
     settings.baseFontSize !== 16 ? `html, body { font-size: ${settings.baseFontSize}px; }` : '',
     settings.bodyFontFamily
-      ? `body, .mdr-content, .markdown-body { font-family: ${settings.bodyFontFamily} !important; }`
+      ? `body, .np-document, .markdown-body { font-family: ${settings.bodyFontFamily} !important; }`
       : '',
     settings.codeFontFamily
       ? `.jp-InputArea-editor pre, .jp-RenderedText, .markdown-body pre, .markdown-body code, ` +
-        `.mdr-content pre, .mdr-content code { font-family: ${settings.codeFontFamily} !important; }`
+        `.np-document pre, .np-document code { font-family: ${settings.codeFontFamily} !important; }`
       : '',
   ]
     .filter(Boolean)
     .join('\n');
 
-  // mdr.css selects its palette from these attributes and expects the content
-  // wrapped in body.mdr-pre.mdr > article.mdr-content (apply_mdr_dom in nb_convert.py).
-  const codeBlockTheme = isDarkColor(theme.info.background) ? 'dark' : 'light';
+  // document.css takes its colours from data-np-tone and expects the content
+  // wrapped in article.np-document.
   const htmlAttrs =
     ` data-table-nowrap="${settings.tableNowrap}"` +
     (settings.showLineNumbers !== 'auto' ? ` data-line-numbers="${settings.showLineNumbers}"` : '') +
-    (isMdr
-      ? ` data-mdr-theme="${pageTheme.info.palette ?? pageTheme.key}"` +
-        ` data-page-theme="${pageTheme.key}" data-mdr-code-block-theme="${codeBlockTheme}"`
-      : '');
-  const bodyAttrs = isMdr ? ' class="mdr-pre mdr"' : '';
-  const content = isMdr ? `<article class="mdr-content">${bodyHtml}</article>` : bodyHtml;
+    (ownsPage ? ` data-np-tone="${pageTheme.info.tone ?? pageTheme.key}" data-page-theme="${pageTheme.key}"` : '');
+  const content = ownsPage ? `<article class="np-document">${bodyHtml}</article>` : bodyHtml;
 
   return {
     inlineCss: `${themeVars}\n${css}\n${userCss}`,
     htmlAttrs,
-    bodyAttrs,
     content,
     background: pageTheme.info.background,
     captureWidth,
@@ -625,7 +615,7 @@ export async function buildPreviewHtml(
   actionGroups: PreviewActionGroup[],
   initialZoom: string // the zoom last chosen in any preview ('fit' or a scale)
 ): Promise<string> {
-  const { inlineCss, htmlAttrs, bodyAttrs, content, background, captureWidth } = await themedDocument(mediaDir, bodyHtml, settings);
+  const { inlineCss, htmlAttrs, content, background, captureWidth } = await themedDocument(mediaDir, bodyHtml, settings);
   const margin = resolveLayout(settings).margin;
   const csp = [
     `default-src 'none'`,
@@ -672,7 +662,7 @@ body.np-outline-open #np-outline { display: block; }
 <meta http-equiv="Content-Security-Policy" content="${csp}" />
 <style>${inlineCss}\n${previewCss}</style>
 </head>
-<body${bodyAttrs}>
+<body>
 <div id="np-toolbar">
   <button id="np-zoom-out" title="${esc(labels.zoomOut)}">−</button>
   <select id="np-zoom" title="${esc(labels.fitWidth)}">
@@ -896,14 +886,13 @@ interface WebviewConfig {
 function buildWebviewHtml(params: {
   bodyHtml: string;
   htmlAttrs: string;
-  bodyAttrs: string;
   cspSource: string;
   html2canvasUri: string;
   inlineCss: string;
   config: WebviewConfig;
   allowRemote?: boolean; // an .html source may load its https resources
 }): string {
-  const { bodyHtml, htmlAttrs, bodyAttrs, cspSource, html2canvasUri, inlineCss, config } = params;
+  const { bodyHtml, htmlAttrs, cspSource, html2canvasUri, inlineCss, config } = params;
   const remote = params.allowRemote ? ' https:' : '';
   // The config lands inside a <script>; keep it JSON-safe and tag-safe.
   const configJs = JSON.stringify(config).replace(/</g, '\\u003c');
@@ -923,7 +912,7 @@ function buildWebviewHtml(params: {
 <style>${inlineCss}</style>
 <script src="${html2canvasUri}"></script>
 </head>
-<body${bodyAttrs}>
+<body>
 ${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
 <script>
 (function () {
@@ -933,7 +922,7 @@ ${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
   const contentH = cfg.pageH - 2 * cfg.margin;
   // Running header and footer sit in the margin band. They are drawn on the
   // canvas so Korean text uses the system fonts instead of a PDF-embedded one.
-  const RUNNING_COLOR = '#909090';
+  const RUNNING_COLOR = '#8a919c';
   // CSS px kept together at the top and bottom of a box (border + padding +
   // one line), so a page never ends with a bare box edge or an orphaned heading.
   const EDGE = 32;

@@ -24,7 +24,7 @@ Python도 Chromium도 설치하지 않습니다. VS Code 안에서 렌더링부�
 
 ![우클릭부터 PDF 저장까지: HTML 생성, Webview 렌더링, 캡처와 페이지 분할, pdf-lib 조립. 명령줄에서는 Chrome · Edge로 렌더링](media/readme/pipeline.png)
 
-> 아이티윌 이광호 강사의 수업용으로 만들었습니다. `nb_convert.py`와 같은 결과를 VS Code에서 냅니다.
+> 아이티윌 이광호 강사의 수업용으로 만들었습니다. 수업 자료 변환 스크립트 `nb_convert.py`의 기능을 VS Code로 옮겼습니다.
 
 ## 한눈에 보기
 
@@ -174,7 +174,7 @@ node $cli convert 문서.md
 ```json
 {
   "notepdf.pdfTheme": "indigo",
-  "notepdf.codeTheme": "mdr-dark",
+  "notepdf.codeTheme": "notepdf-dark",
   "notepdf.pdfPageSize": "A4",
   "notepdf.pdfPageOrientation": "portrait",
   "notepdf.pdfPageMargin": 48,
@@ -195,8 +195,8 @@ node $cli convert 문서.md
 
 | 설정 | 기본값 | 설명 |
 |:--|:--|:--|
-| `pdfTheme` | `indigo` | `indigo` · `light` · `dark` · `default` 가운데 하나. `light` · `dark`는 Markdown Reader 팔레트(`nb_convert.py --theme`와 동일, `dark`는 여백까지 어두움). `indigo`는 밝은 종이에 남색 강조선 제목 · 머리 줄만 옅게 칠한 표 · 색 박스 인용문 · 칩 모양 인라인 코드(본문 Noto Sans KR 10.5pt, 코드 D2Coding). 피드백 주석(`<!-- feedback kind=verdict|critical|note -->`) 뒤 인용문은 파랑 · 빨강 · 노랑 상자. `default`는 GitHub 문서 스타일. 코드 셀은 항상 `codeTheme`을 따름 |
-| `codeTheme` | `mdr-dark` | `nb_convert.py --code-theme dark`와 동일. `mdr-light` · `dracula` · `github` · `github-dark` · `atom-one-light` · `atom-one-dark` · `monokai` · `nord` · `vs2015` · `leekh`(`default` 테마에서 제목·표·출력까지 A4 인쇄 스타일로) |
+| `pdfTheme` | `indigo` | `indigo` · `light` · `dark` · `default` 가운데 하나. `light` · `dark`는 청록 강조색 제목 · 가로줄만 있는 표 · 테두리 출력 상자(`dark`는 여백까지 어두움). `indigo`는 밝은 종이에 남색 강조선 제목 · 머리 줄만 옅게 칠한 표 · 색 박스 인용문 · 칩 모양 인라인 코드(본문 Noto Sans KR 10.5pt, 코드 D2Coding). 피드백 주석(`<!-- feedback kind=verdict|critical|note -->`) 뒤 인용문은 파랑 · 빨강 · 노랑 상자. `default`는 GitHub 문서 스타일. 코드 셀은 항상 `codeTheme`을 따름 |
+| `codeTheme` | `notepdf-dark` | `notepdf-dark` · `notepdf-light` · `dracula` · `github` · `github-dark` · `atom-one-light` · `atom-one-dark` · `monokai` · `nord` · `vs2015` · `leekh`(`default` 테마에서 제목·표·출력까지 A4 인쇄 스타일로) |
 | `pdfPageSize` | `A4` | `A3` · `A5` · `B4`(JIS 257×364 mm) · `B5`(JIS 182×257 mm) · `Letter` · `Legal` · `Widescreen`(16:9 슬라이드, 가로 방향과 함께) · 태블릿 `iPadPro13` · `iPadPro11` · `iPadAir13` · `iPad11`(iPad/iPad Air 11") · `iPadMini` · `GalaxyTabS11`(11") · `GalaxyTabS11Ultra`(S11 Ultra/S12 Ultra). 태블릿은 화면의 논리 크기(CSS px, 예: Galaxy Tab S11 = 800×1280)라 100%에서 화면에 꽉 참 |
 | `pdfPageOrientation` | `portrait` | `landscape` |
 | `pdfPageMargin` | `48` | 페이지 여백(CSS px, 48 = 0.5 in). `light` · `dark`는 그 안쪽에 본문 여백을 더함(좌우 7 px는 모든 페이지, 위아래 30 px는 문서 처음·끝) |
@@ -247,7 +247,7 @@ node $cli convert 문서.md
 | `tableNowrap` | `first` | 첫 열만 한 줄(`nb_convert.py`와 동일). `all`은 모든 셀 한 줄(넓은 표는 넘칠 수 있음). `none` |
 | `showLineNumbers` | `auto` | `default` 테마에서만 표시. `on` · `off` |
 | `baseFontSize` | `16` | 루트 글자 크기(CSS px). 문서의 모든 크기가 이 값에 비례 |
-| `bodyFontFamily` · `codeFontFamily` | 비움 | CSS font-family 문자열. 비우면 테마 기본(본문 Helvetica Neue + Noto Sans CJK KR, 코드 Menlo) |
+| `bodyFontFamily` · `codeFontFamily` | 비움 | CSS font-family 문자열. 비우면 테마 기본(본문 Noto Sans KR 계열, 코드 D2Coding) |
 
 </details>
 
@@ -316,4 +316,4 @@ node $cli convert 문서.md
 
 ## 개발자 · 라이선스
 
-**이광호** (leekh4232@gmail.com) · [MIT](LICENSE)
+**이광호** (leekh4232@gmail.com) · [MIT](LICENSE) · [제3자 라이선스 고지](THIRD_PARTY_NOTICES.md)

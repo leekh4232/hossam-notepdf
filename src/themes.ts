@@ -6,25 +6,29 @@ export interface ThemeInfo {
   lineNumber: string;
 }
 
-export const DEFAULT_THEME = 'mdr-dark';
+export const DEFAULT_THEME = 'notepdf-dark';
+
+// Names these themes had up to 0.23.x. Saved settings may still hold them.
+export const RENAMED_THEMES: Record<string, string> = {
+  'mdr-dark': 'notepdf-dark',
+  'mdr-light': 'notepdf-light',
+};
 
 export const THEMES: Record<string, ThemeInfo> = {
-  // Markdown Reader One Dark/Light: nb_convert.py's --code-theme palettes
-  // (media/themes/mdr-dark.css, mdr-light.css). Hex values are the hsl() ones
-  // from MDR_CSS, converted.
-  'mdr-dark': {
-    label: 'Markdown Reader Dark',
-    background: '#1d222a',
-    foreground: '#c0c6d3',
-    border: '#30363d',
-    lineNumber: '#6a707c',
+  // media/themes/notepdf-dark.css, notepdf-light.css
+  'notepdf-dark': {
+    label: 'NotePDF Dark',
+    background: '#1c212c',
+    foreground: '#c8cdda',
+    border: '#333947',
+    lineNumber: '#9aa0ac',
   },
-  'mdr-light': {
-    label: 'Markdown Reader Light',
-    background: '#f5f7fa',
-    foreground: '#2f3237',
-    border: '#d0d7de',
-    lineNumber: '#85888e',
+  'notepdf-light': {
+    label: 'NotePDF Light',
+    background: '#f6f7f9',
+    foreground: '#2b3140',
+    border: '#d6dbe1',
+    lineNumber: '#667080',
   },
   'dracula': {
     label: 'Dracula',
@@ -94,21 +98,21 @@ export const THEMES: Record<string, ThemeInfo> = {
 };
 
 export function resolveTheme(name: string | undefined): { key: string; info: ThemeInfo } {
-  const key = name && name in THEMES ? name : DEFAULT_THEME;
+  const current = name && (RENAMED_THEMES[name] ?? name);
+  const key = current && current in THEMES ? current : DEFAULT_THEME;
   return { key, info: THEMES[key] };
 }
 
-// Page (document) themes, mirroring nb_convert.py's --theme. 'default' is the
-// GitHub look (github-markdown.css + styles.css); 'light'/'dark' are the Markdown
-// Reader palettes in media/page-themes/mdr.css; 'indigo' restyles the light
-// palette with its own sheet. `background` repeats that
-// palette's --bg-base so html2canvas and the PDF assembly can paint the paper color.
+// Page (document) themes. 'default' is the GitHub look (github-markdown.css +
+// styles.css); 'light'/'dark' are the two tones of media/page-themes/document.css;
+// 'indigo' restyles the light tone with its own sheet. `background` repeats that
+// tone's --np-paper so html2canvas and the PDF assembly can paint the paper color.
 export interface PageThemeInfo {
   label: string;
   background: string;
-  // Markdown Reader palette this theme renders with (defaults to its own key).
-  palette?: 'light' | 'dark';
-  // Extra sheet in media/page-themes/ loaded after mdr-overrides.css.
+  // document.css tone this theme renders with (defaults to its own key).
+  tone?: 'light' | 'dark';
+  // Extra sheet in media/page-themes/ loaded after document.css.
   sheet?: string;
 }
 
@@ -116,23 +120,12 @@ export const DEFAULT_PAGE_THEME = 'indigo';
 
 export const PAGE_THEMES: Record<string, PageThemeInfo> = {
   default: { label: 'Default (GitHub)', background: '#ffffff' },
-  light: { label: 'Light (Markdown Reader)', background: '#ffffff' },
-  dark: { label: 'Dark (Markdown Reader)', background: '#0f1014' },
-  // Light Markdown Reader base restyled by media/page-themes/indigo.css.
-  indigo: { label: 'Indigo', background: '#ffffff', palette: 'light', sheet: 'indigo.css' },
+  light: { label: 'Light', background: '#ffffff' },
+  dark: { label: 'Dark', background: '#15191e' },
+  indigo: { label: 'Indigo', background: '#ffffff', tone: 'light', sheet: 'indigo.css' },
 };
 
 export function resolvePageTheme(name: string | undefined): { key: string; info: PageThemeInfo } {
   const key = name && name in PAGE_THEMES ? name : DEFAULT_PAGE_THEME;
   return { key, info: PAGE_THEMES[key] };
-}
-
-// Used to pick the MDR code-block palette that matches the selected code theme,
-// so fenced blocks inside markdown cells look like the code cells next to them.
-export function isDarkColor(hex: string): boolean {
-  const n = parseInt(hex.slice(1), 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
 }

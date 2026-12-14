@@ -6,57 +6,51 @@
   <!-- light -->
   <g transform="translate(67 30)">
     <rect x="0" y="0" width="106" height="150" rx="3" fill="#ffffff" stroke="#b6bec9"/>
-    <rect x="12" y="14" width="44" height="6" rx="2" fill="#24292f"/>
+    <rect x="12" y="14" width="44" height="6" rx="2" fill="#242a33"/><rect x="12" y="22.5" width="82" height="1.2" fill="#1d6a73"/>
     <rect x="12" y="26" width="70" height="3" rx="1.5" fill="#c7cdd8"/>
     <rect x="12" y="33" width="58" height="3" rx="1.5" fill="#c7cdd8"/>
-    <rect x="12" y="44" width="82" height="28" rx="3" fill="#1d222a"/>
-    <rect x="18" y="50" width="12" height="3" rx="1.5" fill="#c678dd"/>
-    <rect x="33" y="50" width="22" height="3" rx="1.5" fill="#c0c6d3"/>
-    <rect x="18" y="58" width="8" height="3" rx="1.5" fill="#c0c6d3"/>
-    <rect x="29" y="58" width="30" height="3" rx="1.5" fill="#98c379"/>
-    <rect x="18" y="66" width="36" height="3" rx="1.5" fill="#61afef"/>
-    <rect x="12" y="78" width="82" height="18" fill="#f6f8fa"/>
-    <rect x="12" y="78" width="2" height="18" fill="#3f54b5"/>
+    <rect x="12" y="44" width="82" height="28" rx="3" fill="#1c212c"/>
+    <rect x="18" y="50" width="12" height="3" rx="1.5" fill="#d4a9ea"/>
+    <rect x="33" y="50" width="22" height="3" rx="1.5" fill="#c8cdda"/>
+    <rect x="18" y="58" width="8" height="3" rx="1.5" fill="#c8cdda"/>
+    <rect x="29" y="58" width="30" height="3" rx="1.5" fill="#9ec889"/>
+    <rect x="18" y="66" width="36" height="3" rx="1.5" fill="#97b4f7"/>
+    <rect x="12" y="78" width="82" height="18" rx="2" fill="#f3f5f6" stroke="#d6dbe1" stroke-width="0.8"/>
     <rect x="19" y="83" width="40" height="2.5" rx="1" fill="#9aa6c2"/>
     <rect x="19" y="89" width="56" height="2.5" rx="1" fill="#9aa6c2"/>
     <g stroke="#d0d7de" stroke-width="0.8">
-      <rect x="12" y="104" width="82" height="30" fill="#ffffff"/>
-      <rect x="12" y="104" width="82" height="8" fill="#eef1fb" stroke="none"/>
+      <rect x="12" y="104" width="82" height="30" fill="#ffffff" stroke="none"/><line x1="12" y1="104" x2="94" y2="104"/><line x1="12" y1="134" x2="94" y2="134"/>
+      <rect x="12" y="104" width="82" height="8" fill="#f3f5f6" stroke="none"/>
       <line x1="12" y1="112" x2="94" y2="112"/>
       <line x1="12" y1="120" x2="94" y2="120"/>
       <line x1="12" y1="127" x2="94" y2="127"/>
-      <line x1="40" y1="104" x2="40" y2="134"/>
-      <line x1="67" y1="104" x2="67" y2="134"/>
     </g>
     <text x="102" y="146" text-anchor="end" font-size="5" fill="#8c96a8">1 / 3</text>
   </g>
-  <text x="120" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">light <tspan font-size="11" font-weight="400" fill="#3f54b5">기본값</tspan></text>
-  <text x="120" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">Markdown Reader 팔레트</text>
+  <text x="120" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">light</text>
+  <text x="120" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">청록 제목 · 가로줄 표</text>
 
   <!-- dark -->
   <g transform="translate(307 30)">
-    <rect x="0" y="0" width="106" height="150" rx="3" fill="#1e2227" stroke="#3a4049"/>
-    <rect x="12" y="14" width="44" height="6" rx="2" fill="#e6e8eb"/>
+    <rect x="0" y="0" width="106" height="150" rx="3" fill="#15191e" stroke="#353d46"/>
+    <rect x="12" y="14" width="44" height="6" rx="2" fill="#dde2e7"/><rect x="12" y="22.5" width="82" height="1.2" fill="#7fc6cc"/>
     <rect x="12" y="26" width="70" height="3" rx="1.5" fill="#5c6570"/>
     <rect x="12" y="33" width="58" height="3" rx="1.5" fill="#5c6570"/>
-    <rect x="12" y="44" width="82" height="28" rx="3" fill="#13161a"/>
-    <rect x="18" y="50" width="12" height="3" rx="1.5" fill="#c678dd"/>
-    <rect x="33" y="50" width="22" height="3" rx="1.5" fill="#c0c6d3"/>
-    <rect x="18" y="58" width="8" height="3" rx="1.5" fill="#c0c6d3"/>
-    <rect x="29" y="58" width="30" height="3" rx="1.5" fill="#98c379"/>
-    <rect x="18" y="66" width="36" height="3" rx="1.5" fill="#61afef"/>
-    <rect x="12" y="78" width="82" height="18" fill="#262b32"/>
-    <rect x="12" y="78" width="2" height="18" fill="#6b86e0"/>
+    <rect x="12" y="44" width="82" height="28" rx="3" fill="#1c212c"/>
+    <rect x="18" y="50" width="12" height="3" rx="1.5" fill="#d4a9ea"/>
+    <rect x="33" y="50" width="22" height="3" rx="1.5" fill="#c8cdda"/>
+    <rect x="18" y="58" width="8" height="3" rx="1.5" fill="#c8cdda"/>
+    <rect x="29" y="58" width="30" height="3" rx="1.5" fill="#9ec889"/>
+    <rect x="18" y="66" width="36" height="3" rx="1.5" fill="#97b4f7"/>
+    <rect x="12" y="78" width="82" height="18" rx="2" fill="#1f252c" stroke="#353d46" stroke-width="0.8"/>
     <rect x="19" y="83" width="40" height="2.5" rx="1" fill="#7d8694"/>
     <rect x="19" y="89" width="56" height="2.5" rx="1" fill="#7d8694"/>
-    <g stroke="#3a4049" stroke-width="0.8">
-      <rect x="12" y="104" width="82" height="30" fill="#1e2227"/>
-      <rect x="12" y="104" width="82" height="8" fill="#2b3240" stroke="none"/>
+    <g stroke="#353d46" stroke-width="0.8">
+      <rect x="12" y="104" width="82" height="30" fill="#15191e" stroke="none"/><line x1="12" y1="104" x2="94" y2="104"/><line x1="12" y1="134" x2="94" y2="134"/>
+      <rect x="12" y="104" width="82" height="8" fill="#1f252c" stroke="none"/>
       <line x1="12" y1="112" x2="94" y2="112"/>
       <line x1="12" y1="120" x2="94" y2="120"/>
       <line x1="12" y1="127" x2="94" y2="127"/>
-      <line x1="40" y1="104" x2="40" y2="134"/>
-      <line x1="67" y1="104" x2="67" y2="134"/>
     </g>
     <text x="102" y="146" text-anchor="end" font-size="5" fill="#7d8694">1 / 3</text>
   </g>

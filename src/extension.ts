@@ -5,6 +5,7 @@ import { CaptureParams, CaptureResult, Host, OutlineItem, TextRun, buildCaptureH
 import { pickMark, registerNoteCommands } from './notes';
 import { Mark, parseMark } from './marks';
 import { registerPreview } from './preview';
+import { RENAMED_THEMES } from './themes';
 
 let outputChannel: vscode.OutputChannel;
 
@@ -117,7 +118,8 @@ async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Ur
 
 // Settings were named ipynb-pdf-converter.* up to 0.12.x. Move any value the
 // user set there to notepdf.* (unless the new name is already set) and drop
-// the old entry, so an update keeps their configuration.
+// the old entry, so an update keeps their configuration. Code themes renamed
+// in 0.24.0 get their new name, or the settings UI would flag the value.
 async function migrateSettings(context: vscode.ExtensionContext): Promise<void> {
   const oldConfig = vscode.workspace.getConfiguration('ipynb-pdf-converter');
   const newConfig = vscode.workspace.getConfiguration('notepdf');
@@ -141,6 +143,17 @@ async function migrateSettings(context: vscode.ExtensionContext): Promise<void> 
         await oldConfig.update(key, undefined, target);
       } catch (error) {
         outputChannel.appendLine(`⚠️ Could not migrate setting ${key}: ${error instanceof Error ? error.message : error}`);
+      }
+    }
+  }
+  const codeTheme = vscode.workspace.getConfiguration('notepdf').inspect<string>('codeTheme');
+  for (const [target, field] of targets) {
+    const renamed = RENAMED_THEMES[codeTheme?.[field] ?? ''];
+    if (renamed) {
+      try {
+        await newConfig.update('codeTheme', renamed, target);
+      } catch (error) {
+        outputChannel.appendLine(`⚠️ Could not rename the codeTheme setting: ${error instanceof Error ? error.message : error}`);
       }
     }
   }

@@ -4,6 +4,19 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.24.0] - 2026-12-14
+
+### 추가
+- 함께 들어 있는 라이브러리 · 글꼴 · 코드 테마의 라이선스를 모은 `THIRD_PARTY_NOTICES.md`를 추가했습니다. 나눔고딕의 OFL 전문도 넣었습니다.
+
+### 변경
+- 페이지 테마 `light` · `dark`를 새로 만들었습니다. 청록 강조색 제목, 가로줄만 있는 표, 얇은 테두리 출력 상자를 씁니다. 본문 글꼴은 Noto Sans KR 계열, 코드 글꼴은 D2Coding입니다. 설정 값 이름은 그대로입니다.
+- 기본 코드 테마를 새로 만들고 이름을 바꿨습니다. `mdr-dark`는 `notepdf-dark`(NotePDF Dark), `mdr-light`는 `notepdf-light`(NotePDF Light)입니다. 저장해 둔 예전 값은 확장을 켤 때 새 이름으로 바뀌고, 명령줄에서도 예전 이름을 그대로 쓸 수 있습니다.
+- `indigo` 테마의 제목 · 본문 · 표 · 인용문은 그대로이고, 실행 출력 상자의 왼쪽 굵은 선이 없어졌습니다.
+
+### 제거
+- 크롬 확장 Markdown Reader에서 가져온 스타일과 색을 모두 뺐습니다.
+
 ## [0.23.0] - 2026-12-02
 
 ### 추가
