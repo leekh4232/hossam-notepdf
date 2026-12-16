@@ -85,3 +85,13 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 - 필기 영역의 배치 규칙과 크기 상수는 `src/note.ts`, 명령 · 설정은 `src/notes.ts`에 있습니다. 필기 영역 명령의 알림 문구는 `vscode.l10n.t`로 쓰고 한글은 `l10n/bundle.l10n.ko.json`에 넣습니다.
 - 변환 파이프라인(`src/convert.ts`)과 필기 영역 파이프라인(`src/notefile.ts`)은 `vscode`를 import하지 않습니다. 확장(`src/extension.ts` · `src/notes.ts`, 웹뷰로 캡처)과 명령줄(`src/cli.ts`, `src/chrome.ts`의 헤드리스 Chrome으로 캡처)이 함께 씁니다. `npm run build`가 `out/extension.js`와 `out/cli.js`를 둘 다 만듭니다.
 - 캡처 페이지 HTML은 `src/convert.ts`의 템플릿 문자열 안에 있습니다. 그 안의 정규식 역슬래시는 두 번 써야 합니다.
+
+## 수정사항 문서 반영
+
+> 앱 수정사항에 대해서 README.md와 앱 소개 웹 페이지, 블로그의 HossamApps 페이지에 내용을 반영할 것.
+
+이 저장소에서 세 곳은 아래와 같습니다.
+
+- README.md: 저장소 맨 위의 `README.md`
+- 앱 소개 웹 페이지: https://notepdf.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「NotePDF」 카드와 카드 그림 `assets/img/apps/notepdf.jpg`
