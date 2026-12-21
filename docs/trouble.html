@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문제 해결 · NotePDF</title>
+<meta name="description" content="NotePDF 메뉴가 안 보이거나 설치 · 변환 결과가 이상할 때 확인할 것.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.png">
+<link rel="canonical" href="https://notepdf.hossam.kr/trouble.html">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
+</head>
+<body>
+
+<a class="skip" href="#top">본문으로 건너뛰기</a>
+
+<header class="head">
+  <div class="head-in">
+    <a class="wordmark" href="./">NotePDF</a>
+    <nav class="site" aria-label="사이트 메뉴">
+      <a href="./">소개</a>
+      <a href="install.html">설치</a>
+      <a href="usage.html">사용 방법</a>
+      <a href="markdown.html">마크다운 기본 뷰어</a>
+      <a href="settings.html">설정</a>
+      <a href="cli.html">명령줄 · AI</a>
+      <a href="windows.html">윈도우 기본 프로그램</a>
+      <a href="mac.html">맥 기본 프로그램</a>
+      <a href="trouble.html" aria-current="page">문제 해결</a>
+    </nav>
+    <a class="away" href="https://hossam.kr/">hossam.kr
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6v6M9.2 1.8 1.5 9.5"/></svg>
+    </a>
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code에 설치</a>
+  </div>
+</header>
+
+<main class="desk" id="top">
+<article class="sheet"><div class="doc">
+  <h1>문제 해결</h1>
+  <p class="lede">수업 중에 자주 막히는 상황과 해결 방법을 모았습니다. 위에서부터 차례로 확인합니다.</p>
+
+  <ol class="toc">
+    <li><a href="#menu">메뉴가 보이지 않을 때</a></li>
+    <li><a href="#install">설치가 안 될 때</a></li>
+    <li><a href="#result">결과 PDF가 이상할 때</a></li>
+    <li><a href="#open">파일이 VS Code로 열리지 않을 때</a></li>
+    <li><a href="#ask">그래도 안 될 때</a></li>
+  </ol>
+
+  <h2 id="menu">메뉴가 보이지 않을 때</h2>
+  <dl class="faq">
+    <dt>우클릭해도 <span class="ui">PDF로 변환</span>이 없습니다.</dt>
+    <dd>
+      <ol>
+        <li>파일 확장자가 정말 <code>.ipynb</code> · <code>.md</code> · <code>.html</code>인지 봅니다. <code>.ipynb.txt</code>처럼 뒤에 다른 확장자가 붙어 있으면 메뉴가 나오지 않습니다. <code>.pdf</code>에는 <span class="ui">필기 영역 추가</span>만 나옵니다.</li>
+        <li>확장 보기(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, 맥 <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>X</kbd>)의 <span class="ui">설치됨</span> 목록에 NotePDF가 있고 사용 중인지 확인합니다. <span class="ui">사용 안 함</span> 상태면 <span class="ui">사용</span>을 누릅니다.</li>
+        <li>명령 팔레트에서 <code>Developer: Reload Window</code>(한국어 화면은 <span class="ui">개발자: 창 다시 로드</span>)를 실행합니다.</li>
+        <li>VS Code 판이 1.84 이상인지 봅니다. 윈도우는 <span class="ui">도움말</span> → <span class="ui">정보</span>, 맥은 <span class="ui">Code</span> → <span class="ui">Visual Studio Code 정보</span>에서 확인합니다. 낮으면 VS Code를 업데이트합니다.</li>
+      </ol>
+    </dd>
+    <dt>메뉴가 영어로 나옵니다.</dt>
+    <dd>VS Code 표시 언어가 영어라서 그렇습니다. <span class="ui">Convert to PDF</span>가 <span class="ui">PDF로 변환</span>, <span class="ui">Add Note Area</span>가 <span class="ui">필기 영역 추가</span>입니다. 한국어로 바꾸려면 <a href="install.html#korean">VS Code를 한국어로 바꾸기</a>를 따릅니다.</dd>
+    <dt><span class="ui">(강사 마크)</span> 명령이 없습니다.</dt>
+    <dd>설정 <code>notepdf.teacherMode</code>를 켰을 때만 나오는 강사용 명령입니다. 학생은 쓰지 않아도 됩니다.</dd>
+  </dl>
+
+  <h2 id="install">설치가 안 될 때</h2>
+  <dl class="faq">
+    <dt>확장 검색에서 NotePDF가 나오지 않거나 설치가 멈춥니다.</dt>
+    <dd>학교 · 회사 네트워크가 Marketplace를 막고 있을 수 있습니다. <a href="install.html#extension">VSIX 파일로 설치</a>합니다.</dd>
+    <dt>VS Code가 아닌 Cursor · VSCodium 같은 편집기를 씁니다.</dt>
+    <dd>NotePDF는 VS Code Marketplace와 GitHub Releases로만 배포합니다. 다른 편집기에서는 GitHub Releases의 VSIX 파일로 설치를 시도할 수 있지만, 동작은 VS Code에서만 확인했습니다.</dd>
+  </dl>
+
+  <h2 id="result">결과 PDF가 이상할 때</h2>
+  <dl class="faq">
+    <dt>PDF가 어디 생겼는지 모르겠습니다.</dt>
+    <dd>기본은 원본과 같은 폴더입니다. 설정 <code>notepdf.outputDirectory</code>에 값이 있으면 그 폴더에 생깁니다. 같은 이름이 있으면 <code>이름 (1).pdf</code>처럼 번호가 붙고, 필기 영역 결과는 <code>원본이름_note.pdf</code>입니다.</dd>
+    <dt>그림이 빠졌습니다.</dt>
+    <dd>경고 알림의 <span class="ui">Show Log</span>로 못 찾은 그림 경로를 봅니다. 경로를 고치거나 그림 파일을 노트북 옆에 둡니다. 인터넷 그림은 <code>notepdf.allowRemoteImages</code>가 켜져 있어야 들어갑니다.</dd>
+    <dt>노트북의 실행 결과가 PDF에 없습니다.</dt>
+    <dd>NotePDF는 셀을 실행하지 않고 저장된 출력을 넣습니다. 노트북에서 셀을 실행하고 저장한 뒤 다시 변환합니다. <code>notepdf.hideOutputs</code>가 켜져 있지 않은지도 봅니다.</dd>
+    <dt>긴 노트북이 시간 초과로 실패합니다.</dt>
+    <dd>설정 <code>notepdf.renderTimeoutSeconds</code>(기본 60초)를 올립니다.</dd>
+    <dt>PDF 파일이 너무 큽니다.</dt>
+    <dd><code>notepdf.imageFormat</code>을 <code>jpeg</code>로 바꾸면 보통 4분의 1 이하로 줄어듭니다. <code>notepdf.deviceScaleFactor</code>(기본 3)를 낮춰도 작아집니다.</dd>
+    <dt>넓은 표가 페이지 밖으로 넘칩니다.</dt>
+    <dd><code>notepdf.tableNowrap</code>을 <code>none</code>으로 바꾸거나 <code>notepdf.pdfPageOrientation</code>을 <code>landscape</code>(가로)로 바꿉니다.</dd>
+    <dt>비밀번호를 잊었습니다.</dt>
+    <dd>PDF의 비밀번호는 되찾을 수 없습니다. 원본 파일로 다시 변환합니다.</dd>
+  </dl>
+
+  <h2 id="open">파일이 VS Code로 열리지 않을 때</h2>
+  <p>더블클릭하면 다른 프로그램이 열리면 <a href="windows.html">윈도우 기본 프로그램</a> 또는 <a href="mac.html">맥 기본 프로그램</a>을 따라 VS Code로 열리게 바꿉니다.</p>
+
+  <h2 id="ask">그래도 안 될 때</h2>
+  <p>알림의 <span class="ui">Show Log</span>(또는 <span class="ui">로그 보기</span>)로 연 로그 내용과 VS Code 판, 운영체제를 함께 적어 <a href="https://github.com/leekh4232/notepdf/issues">GitHub Issues</a>에 남깁니다.</p>
+</div></article>
+</main>
+
+<footer class="colophon">
+  <p>이광호 · 아이티윌 수업용 · MIT License</p>
+  <p><a href="https://github.com/leekh4232/notepdf">GitHub</a> · <a href="https://hossam.kr/">hossam.kr</a></p>
+</footer>
+
+</body>
+</html>

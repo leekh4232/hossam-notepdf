@@ -18,6 +18,8 @@ Python도 Chromium도 설치하지 않습니다. VS Code 안에서 렌더링부�
 
 🌐 **소개 페이지 · [notepdf.hossam.kr](https://notepdf.hossam.kr/)**
 
+📘 **사용 안내서 · [설치부터 기본 프로그램 지정까지](https://notepdf.hossam.kr/install.html)**
+
 </div>
 
 <br>

@@ -657,7 +657,6 @@
 
   /* 좁은 화면: 가로 원본처럼 필기 영역이 아래로 내려간다 */
   @media (max-width: 899px) {
-    .head nav { display: none; }
     .away { box-shadow: none; padding-left: 0; margin-left: 16px; }
     .btn-s { margin-left: 12px; padding: 0 12px; }
     .desk { padding: calc(var(--u) / 2) calc(var(--u) / 2) 0; }
@@ -741,6 +740,7 @@
     .btn, .copy { transition: none; }
   }
 </style>
+<link rel="stylesheet" href="site.css">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
 <script type="application/ld+json">
 {
@@ -785,11 +785,16 @@
 <header class="head">
   <div class="head-in">
     <a class="wordmark" href="#top">NotePDF</a>
-    <nav aria-label="문서 구성">
-      <a href="#ai">AI로 쓰기</a>
-      <a href="#note">필기 영역</a>
-      <a href="#features">하는 일</a>
-      <a href="#start">시작하기</a>
+    <nav class="site" aria-label="사이트 메뉴">
+      <a href="./" aria-current="page">소개</a>
+      <a href="install.html">설치</a>
+      <a href="usage.html">사용 방법</a>
+      <a href="markdown.html">마크다운 기본 뷰어</a>
+      <a href="settings.html">설정</a>
+      <a href="cli.html">명령줄 · AI</a>
+      <a href="windows.html">윈도우 기본 프로그램</a>
+      <a href="mac.html">맥 기본 프로그램</a>
+      <a href="trouble.html">문제 해결</a>
     </nav>
     <a class="away" href="https://hossam.kr/">hossam.kr
       <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6v6M9.2 1.8 1.5 9.5"/></svg>
@@ -1227,7 +1232,7 @@
           <li>노트북/마크다운/HTML을 PDF로 변환 (비밀번호)</li>
         </ul>
       </figure>
-      <p class="menu-note">탐색기의 파일, 에디터 탭, 편집기 본문에서 우클릭하면 같은 메뉴가 나옵니다.</p>
+      <p class="menu-note">탐색기의 파일, 에디터 탭, 편집기 본문에서 우클릭하면 같은 메뉴가 나옵니다. 처음이라면 <a href="install.html">설치</a>와 <a href="usage.html">사용 방법</a>을 차례로 따라 하세요.</p>
 
       <div class="closing">
         <a class="btn btn-fill" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code Marketplace에서 설치</a>

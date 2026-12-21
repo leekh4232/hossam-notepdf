@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>명령줄 · AI · NotePDF</title>
+<meta name="description" content="VS Code 없이 터미널에서 NotePDF로 변환하는 명령줄과 vscode:// 링크, AI 에이전트에게 맡기는 방법.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.png">
+<link rel="canonical" href="https://notepdf.hossam.kr/cli.html">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
+</head>
+<body>
+
+<a class="skip" href="#top">본문으로 건너뛰기</a>
+
+<header class="head">
+  <div class="head-in">
+    <a class="wordmark" href="./">NotePDF</a>
+    <nav class="site" aria-label="사이트 메뉴">
+      <a href="./">소개</a>
+      <a href="install.html">설치</a>
+      <a href="usage.html">사용 방법</a>
+      <a href="markdown.html">마크다운 기본 뷰어</a>
+      <a href="settings.html">설정</a>
+      <a href="cli.html" aria-current="page">명령줄 · AI</a>
+      <a href="windows.html">윈도우 기본 프로그램</a>
+      <a href="mac.html">맥 기본 프로그램</a>
+      <a href="trouble.html">문제 해결</a>
+    </nav>
+    <a class="away" href="https://hossam.kr/">hossam.kr
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6v6M9.2 1.8 1.5 9.5"/></svg>
+    </a>
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code에 설치</a>
+  </div>
+</header>
+
+<main class="desk" id="top">
+<article class="sheet"><div class="doc">
+  <h1>명령줄 · AI</h1>
+  <p class="lede">VS Code를 띄우지 않고 터미널에서 변환하거나, Claude Code 같은 AI 에이전트에게 말로 맡기는 방법입니다. 우클릭으로만 쓴다면 이 페이지는 건너뛰어도 됩니다.</p>
+
+  <ol class="toc">
+    <li><a href="#ai">AI 에이전트에게 맡기기</a></li>
+    <li><a href="#cli">명령줄로 변환</a></li>
+    <li><a href="#link">링크로 변환</a></li>
+  </ol>
+
+  <h2 id="ai">AI 에이전트에게 맡기기</h2>
+  <p>내 컴퓨터에서 명령을 실행할 수 있는 AI 에이전트(Claude Code · Codex CLI · Gemini CLI 등)에게 말로 부탁합니다. AI가 아래 명령줄을 실행하고, 출력된 PDF 경로로 결과를 확인합니다. MCP 서버는 없으므로 따로 등록할 것이 없습니다.</p>
+  <ul>
+    <li>"<code>lecture01.ipynb</code>에서 <code>answer</code> 태그가 달린 정답 셀을 빼고 PDF로 바꿔 줘"</li>
+    <li>"이 폴더의 마크다운을 모두 B5 용지, 어두운 테마 PDF로 만들어 줘"</li>
+    <li>"<code>슬라이드.pdf</code> 쪽마다 필기 영역을 붙여 줘"</li>
+  </ul>
+  <p>처음 쓸 때는 AI에게 <code>https://notepdf.hossam.kr/llms.txt</code>를 읽으라고 하면 명령 위치와 옵션을 알 수 있습니다. 대화만 하고 명령을 실행하지 못하는 AI는 쓸 수 없습니다.</p>
+
+  <h2 id="cli">명령줄로 변환</h2>
+  <p>NotePDF를 설치하면 확장 폴더에 <code>out/cli.js</code>가 함께 들어 있습니다. Node.js 18 이상으로 실행합니다. 페이지는 PC에 설치된 Chrome · Chromium · Edge 중 하나를 창 없이 띄워 그리며, 결과는 VS Code에서 변환한 것과 같습니다. <code>.pdf</code>에 필기 영역만 붙일 때는 브라우저가 필요 없습니다.</p>
+
+  <h3>맥 · 리눅스 터미널</h3>
+  <pre><code>CLI="$(ls -d ~/.vscode/extensions/leekh.ipynb-pdf-converter-*/out/cli.js | tail -1)"
+node "$CLI" convert 문서.md 노트북.ipynb   # PDF로 변환
+node "$CLI" note 슬라이드.pdf 문서.md      # 필기 영역 추가</code></pre>
+
+  <h3>윈도우 PowerShell</h3>
+  <pre><code>$cli = (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\leekh.ipynb-pdf-converter-*\out\cli.js" | Select-Object -Last 1).FullName
+node $cli convert 문서.md</code></pre>
+
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>옵션</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td><code>--password=&lt;비밀번호&gt;</code></td><td>그 비밀번호로 암호화. 값 없이 <code>--password</code>만 쓰면 <code>pdfPassword</code> 설정을 쓰고, 비어 있으면 오류</td></tr>
+      <tr><td><code>--mark &lt;all|hossam|jussam&gt;</code></td><td>강사 마크(통합 · 호쌤 · 쭈쌤)를 넣음. <code>teacherMode</code>와 상관없음</td></tr>
+      <tr><td><code>--source-password &lt;비밀번호&gt;</code></td><td><code>note</code>에서 비밀번호가 걸린 원본 PDF를 여는 비밀번호</td></tr>
+      <tr><td><code>--set &lt;이름&gt;=&lt;값&gt;</code></td><td>설정 하나를 덮어씀. 이름은 <code>notepdf.</code>을 뺀 것. 예: <code>--set pdfTheme=dark --set note.lineGap=20</code></td></tr>
+      <tr><td><code>--no-user-settings</code></td><td>VS Code의 <code>settings.json</code>을 읽지 않고 기본값에서 시작</td></tr>
+      <tr><td><code>--chrome &lt;경로&gt;</code></td><td>쓸 브라우저 실행 파일. 환경 변수 <code>NOTEPDF_CHROME</code>으로도 지정</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>설정은 VS Code 사용자 <code>settings.json</code> → 파일 위쪽의 가장 가까운 <code>.vscode/settings.json</code> → <code>--set</code> 순서로 읽고, 뒤의 것이 앞의 것을 덮어씁니다. <code>openAfterConvert</code>는 적용하지 않습니다.</li>
+    <li>저장한 PDF의 경로를 표준 출력에 한 줄씩 찍고, 진행 로그는 표준 오류로 냅니다. 하나라도 실패하면 종료 코드 1, 명령을 잘못 쓰면 2로 끝납니다.</li>
+    <li>결과 파일 이름과 위치는 우클릭 변환과 같습니다.</li>
+  </ul>
+
+  <h2 id="link">링크로 변환</h2>
+  <p>VS Code 밖에서 변환을 시작할 때 <code>vscode://</code> 링크를 엽니다. VS Code 창이 열려 있어야 하고, VS Code에 연 작업 폴더 안의 <code>.ipynb</code> · <code>.md</code> · <code>.html</code>만 변환합니다. 그 밖의 경로는 오류 알림을 띄웁니다.</p>
+  <pre><code>open "vscode://leekh.ipynb-pdf-converter/convert?file=/절대/경로/문서.md"          # macOS
+start "" "vscode://leekh.ipynb-pdf-converter/convert?file=C:/절대/경로/문서.md"     # Windows</code></pre>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>쿼리</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td><code>file</code></td><td>변환할 파일의 절대 경로. 여러 번 쓰면 차례로 변환. 경로의 한글 · 공백은 URL 인코딩</td></tr>
+      <tr><td><code>password=&lt;비밀번호&gt;</code></td><td>그 비밀번호로 암호화. 값 없이 <code>password</code>만 쓰면 <code>pdfPassword</code>를 쓰고, 비어 있으면 팝업으로 입력. 특수문자는 URL 인코딩</td></tr>
+      <tr><td><code>mark</code></td><td><code>all</code>(통합) · <code>hossam</code>(호쌤) · <code>jussam</code>(쭈쌤). 그 강사 마크를 넣음. <code>teacherMode</code>와 상관없음</td></tr>
+    </tbody>
+  </table></div>
+</div></article>
+</main>
+
+<footer class="colophon">
+  <p>이광호 · 아이티윌 수업용 · MIT License</p>
+  <p><a href="https://github.com/leekh4232/notepdf">GitHub</a> · <a href="https://hossam.kr/">hossam.kr</a></p>
+</footer>
+
+</body>
+</html>

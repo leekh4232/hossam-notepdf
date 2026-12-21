@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용 방법 · NotePDF</title>
+<meta name="description" content="NotePDF의 PDF 변환, 여러 파일 변환, 비밀번호, 마크다운 미리보기, 필기 영역, 피드백 모드, HTML 변환 사용법.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.png">
+<link rel="canonical" href="https://notepdf.hossam.kr/usage.html">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
+</head>
+<body>
+
+<a class="skip" href="#top">본문으로 건너뛰기</a>
+
+<header class="head">
+  <div class="head-in">
+    <a class="wordmark" href="./">NotePDF</a>
+    <nav class="site" aria-label="사이트 메뉴">
+      <a href="./">소개</a>
+      <a href="install.html">설치</a>
+      <a href="usage.html" aria-current="page">사용 방법</a>
+      <a href="markdown.html">마크다운 기본 뷰어</a>
+      <a href="settings.html">설정</a>
+      <a href="cli.html">명령줄 · AI</a>
+      <a href="windows.html">윈도우 기본 프로그램</a>
+      <a href="mac.html">맥 기본 프로그램</a>
+      <a href="trouble.html">문제 해결</a>
+    </nav>
+    <a class="away" href="https://hossam.kr/">hossam.kr
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6v6M9.2 1.8 1.5 9.5"/></svg>
+    </a>
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code에 설치</a>
+  </div>
+</header>
+
+<main class="desk" id="top">
+<article class="sheet"><div class="doc">
+  <h1>사용 방법</h1>
+  <p class="lede">NotePDF의 모든 기능을 VS Code 화면에서 쓰는 순서대로 설명합니다. 아직 설치하지 않았다면 <a href="install.html">설치</a>부터 따라 합니다.</p>
+
+  <ol class="toc">
+    <li><a href="#where">메뉴가 나오는 곳</a></li>
+    <li><a href="#convert">PDF로 변환</a></li>
+    <li><a href="#many">여러 파일 한꺼번에</a></li>
+    <li><a href="#password">비밀번호 걸기</a></li>
+    <li><a href="#preview">마크다운 미리보기</a></li>
+    <li><a href="#note">필기 영역 추가</a></li>
+    <li><a href="#feedback">피드백 모드</a></li>
+    <li><a href="#html">HTML 변환</a></li>
+    <li><a href="#notebook">노트북 전용 기능 (정답 셀 빼기 · 페이지 나누기)</a></li>
+    <li><a href="#result">결과 PDF에서 할 수 있는 일</a></li>
+    <li><a href="#teacher">강사 마크</a></li>
+    <li><a href="#log">진행 · 취소 · 로그</a></li>
+  </ol>
+
+  <h2 id="where">메뉴가 나오는 곳</h2>
+  <p>NotePDF 명령은 두 묶음입니다. <span class="ui">PDF로 변환</span>은 <code>.ipynb</code> · <code>.md</code> · <code>.html</code>에서, <span class="ui">필기 영역 추가</span>는 여기에 <code>.pdf</code>까지 더한 파일에서 나옵니다. 아래 어디서든 같은 명령을 씁니다.</p>
+  <ul>
+    <li><strong>탐색기</strong>: 왼쪽 파일 목록에서 파일을 우클릭</li>
+    <li><strong>편집기 탭</strong>: 위쪽에 열린 파일 탭을 우클릭</li>
+    <li><strong>편집기 본문</strong>: 열린 파일의 글 위에서 우클릭</li>
+    <li><strong>노트북 셀</strong>: 노트북을 열었을 때 셀 오른쪽 위 도구 모음의 <span class="ui">…</span> 메뉴</li>
+    <li><strong>명령 팔레트</strong>: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>(맥 <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>P</kbd>)를 누르고 <code>NotePDF:</code>를 입력. 지금 열린 파일에 적용</li>
+  </ul>
+  <p>VS Code 표시 언어가 한국어면 메뉴가 한글로, 그 밖의 언어면 영어로 나옵니다.</p>
+
+  <h2 id="convert">PDF로 변환</h2>
+  <ol class="steps">
+    <li><strong>파일 우클릭</strong>
+      <code>.ipynb</code> · <code>.md</code> · <code>.html</code> 파일을 우클릭합니다.</li>
+    <li><strong>명령 고르기</strong>
+      <span class="ui">PDF로 변환</span> → <span class="ui">노트북/마크다운/HTML을 PDF로 변환</span>을 누릅니다.</li>
+    <li><strong>결과 확인</strong>
+      원본과 같은 폴더에 같은 이름의 <code>.pdf</code>가 생깁니다.
+      <p class="ok">탐색기에서 원본 옆에 <code>.pdf</code> 파일이 보입니다. 같은 이름이 이미 있으면 덮어쓰지 않고 <code>이름 (1).pdf</code>, <code>이름 (2).pdf</code>처럼 번호를 붙입니다.</p>
+    </li>
+  </ol>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>한국어 메뉴</th><th>영어 메뉴</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>노트북/마크다운/HTML을 PDF로 변환</td><td>Convert Notebook/Markdown/HTML to PDF</td><td>비밀번호 없이 변환. 설정에 기본 비밀번호가 있어도 쓰지 않음</td></tr>
+      <tr><td>… (비밀번호)</td><td>… (with Password)</td><td>비밀번호를 걸어 변환. <a href="#password">비밀번호 걸기</a> 참고</td></tr>
+    </tbody>
+  </table></div>
+  <p>저장 위치, 파일 이름, 용지 크기, 테마, 머릿말 · 꼬릿말은 <a href="settings.html">설정</a>에서 바꿉니다. 마크다운 맨 위의 <code>---</code>로 감싼 머리글(YAML front matter)과 Slidev 슬라이드마다 붙는 <code>layout: two-cols</code> 같은 블록은 PDF에 넣지 않습니다.</p>
+
+  <h2 id="many">여러 파일 한꺼번에</h2>
+  <ol class="steps">
+    <li><strong>여러 파일 고르기</strong>
+      탐색기에서 <kbd>Ctrl</kbd>(맥 <kbd>⌘</kbd>)을 누른 채 파일을 하나씩 누르거나, <kbd>Shift</kbd>를 누른 채 처음과 끝 파일을 눌러 이어진 파일을 고릅니다.</li>
+    <li><strong>고른 파일 중 하나를 우클릭</strong>
+      <span class="ui">PDF로 변환</span>이나 <span class="ui">필기 영역 추가</span>에서 명령을 고릅니다.
+      <p class="ok">알림에 <code>(2/5)</code>처럼 순서가 보이고, 끝나면 요약 알림 하나가 뜹니다.</p>
+    </li>
+  </ol>
+  <p>비밀번호 명령이면 비밀번호를 한 번만 묻고 모든 PDF에 같은 비밀번호를 겁니다. 중간에 취소하면 남은 파일도 멈춥니다.</p>
+
+  <h2 id="password">비밀번호 걸기</h2>
+  <ol class="steps">
+    <li><strong>비밀번호 명령 고르기</strong>
+      <span class="ui">… (비밀번호)</span>로 끝나는 명령을 고릅니다. 변환과 필기 영역 추가 모두 있습니다.</li>
+    <li><strong>비밀번호 입력</strong>
+      설정 <code>notepdf.pdfPassword</code>가 비어 있으면 위쪽에 입력창이 뜹니다. 비밀번호를 적고 <kbd>Enter</kbd>를 누릅니다. 설정에 값이 있으면 묻지 않고 그 값을 씁니다.
+      <p class="ok">만든 PDF를 열면 비밀번호를 묻고, 맞는 비밀번호를 넣어야 내용이 보입니다.</p>
+    </li>
+  </ol>
+  <p>암호화 방식은 AES-256입니다. 열람자가 할 수 있는 일(인쇄 · 복사 · 수정 · 주석)은 설정 <code>notepdf.pdfPermissions</code>로 정하며 기본은 주석과 양식 입력만 허용입니다. 비밀번호를 설정에 넣으면 <code>settings.json</code>에 평문으로 저장되니 공용 PC에서는 비워 두고 매번 입력합니다.</p>
+
+  <h2 id="preview">마크다운 미리보기</h2>
+  <ol class="steps">
+    <li><strong>미리보기 열기</strong>
+      <code>.md</code> 파일을 열고 편집기 탭 오른쪽 위의 미리보기 단추를 누릅니다. 또는 파일을 우클릭해 <span class="ui">PDF 테마로 마크다운 미리보기</span>를 고릅니다.
+      <p class="ok">같은 편집기 그룹에 새 탭이 열리고 PDF와 같은 테마로 그린 문서가 보입니다.</p>
+    </li>
+    <li><strong>고치면서 보기</strong>
+      원본을 고치면 저장하지 않아도 0.3초 뒤 미리보기에 반영됩니다. 다른 프로그램에서 파일을 고쳐도 1초 안에 반영됩니다.</li>
+    <li><strong>원본으로 이동</strong>
+      미리보기의 문단 · 목록 항목 · 표 칸 · 코드 줄을 더블클릭하면 <code>.md</code>의 그 줄로 커서가 가고 더블클릭한 낱말이 선택됩니다.</li>
+  </ol>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>툴바</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td><code>−</code> · 배율 · <code>+</code></td><td>폭에 맞춤(처음 기본값) · 50 · 75 · 100 · 125 · 150 · 200%. <kbd>Ctrl/⌘</kbd>+휠, <kbd>Ctrl/⌘</kbd>+<kbd>+</kbd> · <kbd>-</kbd> · <kbd>0</kbd>(100%)도 됨. 마지막 배율을 기억함</td></tr>
+      <tr><td>PDF 변환 · 필기 영역</td><td>우클릭 메뉴의 명령과 같음. 묶음마다 <span class="ui">기본</span> · <span class="ui">비밀번호</span> 단추. 저장하지 않은 편집이 있으면 먼저 저장함</td></tr>
+      <tr><td>개요</td><td>오른쪽에 제목 목록. 누르면 그 제목으로 이동하고, 지금 보는 절이 강조됨</td></tr>
+    </tbody>
+  </table></div>
+  <p>미리보기는 쪽을 나누지 않고 PDF 본문 폭으로 이어서 보여 주며, 머릿말 · 꼬릿말은 그리지 않습니다. 배율을 바꿔도 줄바꿈 위치는 PDF와 같습니다.</p>
+  <p><code>.md</code>를 열 때마다 이 화면이 바로 뜨게 하려면 <a href="markdown.html">마크다운 기본 뷰어</a>를 따릅니다(0.25.0 이상).</p>
+
+  <h2 id="note">필기 영역 추가</h2>
+  <p>강의 자료 PDF의 쪽마다 줄노트를 붙여 태블릿에서 필기하기 좋게 만듭니다.</p>
+  <ol class="steps">
+    <li><strong>파일 우클릭</strong>
+      <code>.pdf</code> · <code>.ipynb</code> · <code>.md</code> · <code>.html</code> 파일을 우클릭합니다.</li>
+    <li><strong>명령 고르기</strong>
+      <span class="ui">필기 영역 추가</span> → <span class="ui">필기 영역 추가 (PDF)</span>를 누릅니다. 비밀번호를 걸려면 <span class="ui">필기 영역 추가 (PDF, 비밀번호)</span>를 고릅니다.</li>
+    <li><strong>결과 확인</strong>
+      같은 폴더에 <code>원본이름_note.pdf</code>가 생깁니다.
+      <p class="ok">가로로 긴 원본은 쪽 아래에, 세로로 긴 원본은 쪽 오른쪽에 줄노트가 붙어 있습니다.</p>
+    </li>
+  </ol>
+  <ul>
+    <li><code>.ipynb</code> · <code>.md</code> · <code>.html</code>은 메모리에서 먼저 PDF로 바꾼 뒤 붙이므로 중간 PDF가 따로 남지 않습니다.</li>
+    <li>원본의 글자는 그대로 남아 결과에서도 복사 · 검색이 됩니다.</li>
+    <li>비밀번호가 걸린 원본 PDF는 파일마다 원본 비밀번호를 묻습니다.</li>
+    <li>줄 간격, 용지 크기, 머릿말 · 꼬릿말은 <a href="settings.html#note">설정의 필기 영역</a>에서 바꿉니다.</li>
+  </ul>
+  <p><img src="assets/layout.png" alt="세 가지 레이아웃: 가로 원본은 세로 페이지에 위아래로, 세로 원본은 가로 페이지에 좌우로, 피드백 모드는 배너와 분리선" class="fig"></p>
+
+  <h2 id="feedback">피드백 모드</h2>
+  <p>과제 피드백처럼 원본 아래에 배너를 넣고 필기 영역을 좌우로 나눠 쓰는 배치입니다. 가로 원본에만 적용됩니다.</p>
+  <ol class="steps">
+    <li><strong>설정 열기</strong>
+      <a href="settings.html#open">설정 여는 법</a>대로 설정을 열고 검색창에 <code>notepdf.note.layoutMode</code>를 입력합니다.</li>
+    <li><strong>feedback 고르기</strong>
+      값을 <code>feedback</code>으로 바꿉니다. 배너 그림을 넣으려면 <code>notepdf.note.feedbackBannerImage</code>에 그림 경로를 적습니다. 비우면 분리선만 그립니다.</li>
+    <li><strong>필기 영역 추가</strong>
+      평소처럼 <span class="ui">필기 영역 추가 (PDF)</span>를 실행합니다.
+      <p class="ok">원본 아래에 배너가 있고, 그 아래 줄노트 가운데에 세로 분리선이 있습니다.</p>
+    </li>
+  </ol>
+
+  <h2 id="html">HTML 변환</h2>
+  <p><code>.html</code>은 NotePDF 테마를 입히지 않고 문서 자체의 스타일과 스크립트 결과 그대로 PDF로 바꿉니다. 방법은 <a href="#convert">PDF로 변환</a>과 같습니다.</p>
+  <ul>
+    <li>연결된 CSS · 스크립트 · 글꼴 · 이미지를 함께 넣습니다. 찾지 못한 파일은 경고합니다.</li>
+    <li>스크립트를 실행하고 로드가 끝난 뒤 0.5초 기다렸다가 캡처합니다.</li>
+    <li>인쇄 기준으로 그립니다. <code>@media print</code> 규칙은 적용하고 <code>@media screen</code> 규칙은 적용하지 않습니다.</li>
+    <li>화면 폭은 용지 폭에서 좌우 여백을 뺀 값입니다(A4 세로 · 여백 48이면 698 px).</li>
+    <li>인터넷의 CSS · 스크립트 · 글꼴 · 이미지는 <code>notepdf.allowRemoteImages</code>가 켜져 있을 때만 불러옵니다(기본 켜짐).</li>
+    <li>페이지 테마 · 코드 테마 · 글꼴 크기 · 표 · 줄 번호 · 표지 · 워터마크 설정은 적용하지 않습니다. 용지 · 여백 · 머릿말 · 꼬릿말 · 비밀번호는 적용합니다.</li>
+  </ul>
+
+  <h2 id="notebook">노트북 전용 기능 (정답 셀 빼기 · 페이지 나누기)</h2>
+  <p>노트북 셀에 단 태그(tag)로 PDF에 넣을 셀을 고를 수 있습니다. 셀에 태그를 다는 방법은 쓰는 노트북 도구(Jupyter 확장 등)에 따라 다릅니다.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>하고 싶은 일</th><th>설정</th></tr></thead>
+    <tbody>
+      <tr><td>정답 셀을 빼고 학생용 PDF 만들기</td><td><code>notepdf.excludeCellTags</code>에 <code>["answer"]</code>처럼 태그를 적고, 그 셀에 같은 태그를 담</td></tr>
+      <tr><td>특정 셀부터 새 페이지</td><td><code>notepdf.breakBeforeTags</code>에 <code>["pagebreak"]</code>처럼 적고, 그 셀에 태그를 담</td></tr>
+      <tr><td>제목마다 새 페이지</td><td><code>notepdf.pageBreakBefore</code>를 <code>h1</code> 또는 <code>h1-h2</code>로</td></tr>
+      <tr><td>코드는 숨기고 결과만</td><td><code>notepdf.hideCodeCells</code>를 켬</td></tr>
+      <tr><td>결과는 숨기고 코드만</td><td><code>notepdf.hideOutputs</code>를 켬</td></tr>
+    </tbody>
+  </table></div>
+  <p>셀을 실행하지 않고 노트북에 저장된 출력을 그대로 넣습니다. 출력을 바꾸려면 노트북에서 셀을 실행하고 저장한 뒤 변환합니다.</p>
+
+  <h2 id="result">결과 PDF에서 할 수 있는 일</h2>
+  <ul>
+    <li><strong>글자 복사 · 검색</strong>: 보이는 글자를 드래그해 복사하고 PDF 뷰어에서 검색할 수 있습니다. 코드 들여쓰기도 그대로 복사됩니다.</li>
+    <li><strong>개요(책갈피)</strong>: 1~6수준 제목이 PDF 개요로 들어가, 뷰어의 개요 창에서 눌러 그 위치로 이동합니다.</li>
+    <li><strong>잘리지 않는 쪽 나눔</strong>: 글줄 · 표 행 · 그림 중간에서 쪽이 끊기지 않습니다.</li>
+    <li><strong>이미지</strong>: 상대 · 절대 경로, <code>file:</code> · <code>http(s)</code> 주소, 노트북 셀 첨부 그림이 모두 들어갑니다. 못 찾은 그림은 경고 알림으로 알려 줍니다.</li>
+  </ul>
+
+  <h2 id="teacher">강사 마크</h2>
+  <p>설정 <code>notepdf.teacherMode</code>를 켜면 두 묶음에 <span class="ui">(강사 마크)</span> · <span class="ui">(강사 마크, 비밀번호)</span> 명령이 더해집니다. 실행하면 통합 · 호쌤 · 쭈쌤 중 하나를 고르고, 고른 마크를 모든 페이지 오른쪽 위에 넣습니다. 이때 머릿말은 표시하지 않고 꼬릿말은 그대로 둡니다. 수업 자료를 만드는 강사용 기능이라 학생은 켜지 않아도 됩니다.</p>
+
+  <h2 id="log">진행 · 취소 · 로그</h2>
+  <ul>
+    <li>변환 중에는 오른쪽 아래 알림에 진행률(렌더링 → 페이지 캡처 → PDF 조립 → 저장)이 보이고, 알림의 취소 단추로 멈출 수 있습니다.</li>
+    <li>출력 창은 자동으로 열리지 않습니다. 오류나 이미지 누락 알림의 <span class="ui">Show Log</span> 단추로 엽니다. 필기 영역 추가의 알림은 VS Code 표시 언어를 따라 한국어 화면에서 <span class="ui">로그 보기</span>로 나옵니다.</li>
+    <li>끝나면 PDF를 바로 열고 싶으면 <code>notepdf.openAfterConvert</code>를 켭니다. 시스템 기본 PDF 뷰어로 열립니다.</li>
+  </ul>
+</div></article>
+</main>
+
+<footer class="colophon">
+  <p>이광호 · 아이티윌 수업용 · MIT License</p>
+  <p><a href="https://github.com/leekh4232/notepdf">GitHub</a> · <a href="https://hossam.kr/">hossam.kr</a></p>
+</footer>
+
+</body>
+</html>

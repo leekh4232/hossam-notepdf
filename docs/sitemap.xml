@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://notepdf.hossam.kr/</loc></url>
+  <url><loc>https://notepdf.hossam.kr/install.html</loc></url>
+  <url><loc>https://notepdf.hossam.kr/usage.html</loc></url>
+  <url><loc>https://notepdf.hossam.kr/markdown.html</loc></url>
+  <url><loc>https://notepdf.hossam.kr/settings.html</loc></url>
+  <url><loc>https://notepdf.hossam.kr/cli.html</loc></url>
+  <url><loc>https://notepdf.hossam.kr/windows.html</loc></url>
+  <url><loc>https://notepdf.hossam.kr/mac.html</loc></url>
+  <url><loc>https://notepdf.hossam.kr/trouble.html</loc></url>
 </urlset>

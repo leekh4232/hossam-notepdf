@@ -1,0 +1,30 @@
+/* 모든 페이지 위쪽의 사이트 메뉴. 머릿말 아래 둘째 줄에 두고, 좁은 화면에서는 옆으로 밀어 본다. */
+.head { height: auto; }
+.head-in { flex-wrap: wrap; height: auto; }
+.wordmark { line-height: calc(var(--u) * 2); }
+.head nav.site {
+  display: flex;
+  order: 3;
+  flex: 0 0 100%;
+  height: 44px;
+  gap: 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+.head nav.site::-webkit-scrollbar { display: none; }
+.head nav.site a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.head nav.site a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.head nav.site a[aria-current="page"]:hover { text-decoration: none; }
+@media (max-width: 599px) {
+  .head nav.site { gap: 18px; }
+  .head nav.site a { font-size: 14px; }
+}

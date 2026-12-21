@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설정 · NotePDF</title>
+<meta name="description" content="NotePDF 설정 여는 법과 모든 설정의 기본값과 허용값.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/icon.png">
+<link rel="canonical" href="https://notepdf.hossam.kr/settings.html">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
+</head>
+<body>
+
+<a class="skip" href="#top">본문으로 건너뛰기</a>
+
+<header class="head">
+  <div class="head-in">
+    <a class="wordmark" href="./">NotePDF</a>
+    <nav class="site" aria-label="사이트 메뉴">
+      <a href="./">소개</a>
+      <a href="install.html">설치</a>
+      <a href="usage.html">사용 방법</a>
+      <a href="markdown.html">마크다운 기본 뷰어</a>
+      <a href="settings.html" aria-current="page">설정</a>
+      <a href="cli.html">명령줄 · AI</a>
+      <a href="windows.html">윈도우 기본 프로그램</a>
+      <a href="mac.html">맥 기본 프로그램</a>
+      <a href="trouble.html">문제 해결</a>
+    </nav>
+    <a class="away" href="https://hossam.kr/">hossam.kr
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6v6M9.2 1.8 1.5 9.5"/></svg>
+    </a>
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code에 설치</a>
+  </div>
+</header>
+
+<main class="desk" id="top">
+<article class="sheet"><div class="doc">
+  <h1>설정</h1>
+  <p class="lede">용지 크기, 테마, 저장 위치, 머릿말 · 꼬릿말, 비밀번호, 필기 영역 모양을 바꿉니다. 설정을 바꾸지 않아도 A4 세로 · <code>indigo</code> 테마로 바로 쓸 수 있습니다.</p>
+
+  <ol class="toc">
+    <li><a href="#open">설정 여는 법</a></li>
+    <li><a href="#json">settings.json으로 한꺼번에</a></li>
+    <li><a href="#folder">폴더마다 다르게</a></li>
+    <li><a href="#all">전체 설정</a></li>
+  </ol>
+
+  <h2 id="open">설정 여는 법</h2>
+  <ol class="steps">
+    <li><strong>설정 화면 열기</strong>
+      윈도우는 <span class="ui">파일</span> → <span class="ui">기본 설정</span> → <span class="ui">설정</span>, 맥은 <span class="ui">Code</span> → <span class="ui">기본 설정</span> → <span class="ui">설정</span>을 누릅니다. 단축키는 윈도우 <kbd>Ctrl</kbd>+<kbd>,</kbd>, 맥 <kbd>⌘</kbd>+<kbd>,</kbd>입니다.</li>
+    <li><strong>NotePDF 찾기</strong>
+      위쪽 검색창에 <code>notepdf</code>를 입력합니다. 왼쪽 목록의 <span class="ui">확장</span> 아래 <span class="ui">NotePDF</span>와 <span class="ui">필기 영역</span>을 눌러도 됩니다.
+      <p class="ok">NotePDF 설정이 중요한 것부터 차례로 나옵니다.</p>
+    </li>
+    <li><strong>값 바꾸기</strong>
+      목록에서 값을 고르거나 칸에 적습니다. 따로 저장할 필요 없이 바로 적용되며, 다음 변환부터 반영됩니다.</li>
+  </ol>
+  <p class="warn">VS Code 메뉴 이름은 판에 따라 조금 다를 수 있습니다. 맥의 첫 메뉴는 <span class="ui">Code</span>로 나옵니다.</p>
+
+  <h2 id="json">settings.json으로 한꺼번에</h2>
+  <p>명령 팔레트(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, 맥 <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>P</kbd>)에서 <code>Preferences: Open User Settings (JSON)</code>을 실행하면 설정 파일이 열립니다. 자주 쓰는 값만 적으면 됩니다.</p>
+  <pre><code>{
+  "notepdf.pdfTheme": "indigo",
+  "notepdf.codeTheme": "notepdf-dark",
+  "notepdf.pdfPageSize": "A4",
+  "notepdf.pdfPageOrientation": "portrait",
+  "notepdf.pdfPageMargin": 48,
+  "notepdf.headerText": "{file}",
+  "notepdf.footerText": "{page} / {total}",
+  "notepdf.pdfPassword": ""
+}</code></pre>
+
+  <h2 id="folder">폴더마다 다르게</h2>
+  <p>설정 화면 위쪽의 <span class="ui">작업 영역</span> 탭에서 바꾸면 지금 연 폴더에만 적용됩니다. 값은 그 폴더의 <code>.vscode/settings.json</code>에 저장되어, 과목별로 용지나 테마를 다르게 둘 수 있습니다.</p>
+
+  <h2 id="all">전체 설정</h2>
+  <p>설정 이름 앞에는 모두 <code>notepdf.</code>이 붙습니다(필기 영역은 <code>notepdf.note.</code>). <code>.md</code>를 NotePDF 뷰어로 여는 설정은 VS Code의 <code>workbench.editorAssociations</code>이며 <a href="markdown.html">마크다운 기본 뷰어</a>에 따로 설명합니다.</p>
+  <p><img src="assets/themes.png" alt="페이지 테마 비교" class="fig"></p>
+  <h3>모양 · 용지</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>pdfTheme</code></td><td><code>indigo</code></td><td><code>indigo</code> · <code>light</code> · <code>dark</code> · <code>default</code> 가운데 하나. <code>light</code> · <code>dark</code>는 청록 강조색 제목 · 가로줄만 있는 표 · 테두리 출력 상자(<code>dark</code>는 여백까지 어두움). <code>indigo</code>는 밝은 종이에 남색 강조선 제목 · 머리 줄만 옅게 칠한 표 · 색 박스 인용문 · 칩 모양 인라인 코드(본문 Noto Sans KR 10.5pt, 코드 D2Coding). 피드백 주석(`&lt;!-- feedback kind=verdict</td><td>critical</td><td>note --&gt;<code>) 뒤 인용문은 파랑 · 빨강 · 노랑 상자. </code>default<code>는 GitHub 문서 스타일. 코드 셀은 항상 </code>codeTheme`을 따름</td></tr>
+      <tr><td><code>codeTheme</code></td><td><code>notepdf-dark</code></td><td><code>notepdf-dark</code> · <code>notepdf-light</code> · <code>dracula</code> · <code>github</code> · <code>github-dark</code> · <code>atom-one-light</code> · <code>atom-one-dark</code> · <code>monokai</code> · <code>nord</code> · <code>vs2015</code> · <code>leekh</code>(<code>default</code> 테마에서 제목·표·출력까지 A4 인쇄 스타일로)</td></tr>
+      <tr><td><code>pdfPageSize</code></td><td><code>A4</code></td><td><code>A3</code> · <code>A5</code> · <code>B4</code>(JIS 257×364 mm) · <code>B5</code>(JIS 182×257 mm) · <code>Letter</code> · <code>Legal</code> · <code>Widescreen</code>(16:9 슬라이드, 가로 방향과 함께) · 태블릿 <code>iPadPro13</code> · <code>iPadPro11</code> · <code>iPadAir13</code> · <code>iPad11</code>(iPad/iPad Air 11") · <code>iPadMini</code> · <code>GalaxyTabS11</code>(11") · <code>GalaxyTabS11Ultra</code>(S11 Ultra/S12 Ultra). 태블릿은 화면의 논리 크기(CSS px, 예: Galaxy Tab S11 = 800×1280)라 100%에서 화면에 꽉 참</td></tr>
+      <tr><td><code>pdfPageOrientation</code></td><td><code>portrait</code></td><td><code>landscape</code></td></tr>
+      <tr><td><code>pdfPageMargin</code></td><td><code>48</code></td><td>페이지 여백(CSS px, 48 = 0.5 in). <code>light</code> · <code>dark</code>는 그 안쪽에 본문 여백을 더함(좌우 7 px는 모든 페이지, 위아래 30 px는 문서 처음·끝)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>출력 파일</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>outputDirectory</code></td><td>비움</td><td>변환 · 필기 영역 추가 공용. 비우면 원본 옆. 상대 경로(<code>pdf</code>)는 원본 폴더 기준, 절대 경로 가능. 없으면 만듦</td></tr>
+      <tr><td><code>outputFileName</code></td><td><code>{name}</code></td><td><code>{name}</code> 원본 이름, <code>{date}</code> 날짜(YYYY-MM-DD)</td></tr>
+      <tr><td><code>openAfterConvert</code></td><td><code>false</code></td><td>변환 · 필기 영역 추가가 끝나면 시스템 뷰어로 열기</td></tr>
+    </tbody>
+  </table></div>
+  <h3>머릿말 · 꼬릿말</h3>
+  <p>페이지 여백 띠 안, 회색</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>headerText</code></td><td><code>{file}</code></td><td><code>{file}</code> <code>{date}</code> <code>{page}</code> <code>{total}</code> 사용 가능. 비우면 표시 안 함</td></tr>
+      <tr><td><code>footerText</code></td><td><code>{page} / {total}</code></td><td>위와 같음</td></tr>
+      <tr><td><code>headerAlign</code> · <code>footerAlign</code></td><td><code>right</code></td><td><code>left</code> · <code>center</code> · <code>right</code></td></tr>
+      <tr><td><code>headerFooterFontSize</code></td><td><code>10</code></td><td>글자 크기(CSS px)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>페이지 나누기 · 내용 선택</h3>
+  <p>노트북</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>pageBreakBefore</code></td><td><code>none</code></td><td>제목 앞에서 나누지 않음. <code>h1</code>(<code>nb_convert.py</code> 규칙) · <code>h1-h2</code>. 문서 맨 위의 제목은 빈 페이지를 만들지 않음. 글줄·표 행·그림은 어떤 설정에서도 잘리지 않음</td></tr>
+      <tr><td><code>breakBeforeTags</code></td><td><code>[]</code></td><td>이 태그가 달린 셀부터 새 페이지(예 <code>["pagebreak"]</code>)</td></tr>
+      <tr><td><code>hideCodeCells</code></td><td><code>false</code></td><td>코드 셀 소스 숨김(출력은 유지)</td></tr>
+      <tr><td><code>hideOutputs</code></td><td><code>false</code></td><td>모든 출력 숨김</td></tr>
+      <tr><td><code>excludeCellTags</code></td><td><code>[]</code></td><td>이 태그가 달린 셀은 통째로 제외(예 <code>["hide", "answer"]</code>). 학생 배포본에서 정답 셀 빼기</td></tr>
+    </tbody>
+  </table></div>
+  <h3>표 · 코드 · 글꼴</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>tableNowrap</code></td><td><code>first</code></td><td>첫 열만 한 줄(<code>nb_convert.py</code>와 동일). <code>all</code>은 모든 셀 한 줄(넓은 표는 넘칠 수 있음). <code>none</code></td></tr>
+      <tr><td><code>showLineNumbers</code></td><td><code>auto</code></td><td><code>default</code> 테마에서만 표시. <code>on</code> · <code>off</code></td></tr>
+      <tr><td><code>baseFontSize</code></td><td><code>16</code></td><td>루트 글자 크기(CSS px). 문서의 모든 크기가 이 값에 비례</td></tr>
+      <tr><td><code>bodyFontFamily</code> · <code>codeFontFamily</code></td><td>비움</td><td>CSS font-family 문자열. 비우면 테마 기본(본문 Noto Sans KR 계열, 코드 D2Coding)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>이미지 품질 · 파일 크기</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>imageFormat</code></td><td><code>png</code></td><td>무손실. <code>jpeg</code>는 보통 1/4 이하 크기</td></tr>
+      <tr><td><code>jpegQuality</code></td><td><code>85</code></td><td>10-100</td></tr>
+      <tr><td><code>deviceScaleFactor</code></td><td><code>3</code></td><td>렌더링 배율 1-5</td></tr>
+    </tbody>
+  </table></div>
+  <h3>보안</h3>
+  <p><code>(비밀번호)</code> 명령에서만, 변환 · 필기 영역 추가 공용</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>pdfPassword</code></td><td>비움</td><td>비우면 실행 때마다 팝업. <code>settings.json</code>에 평문으로 저장됨. 암호화는 AES-256</td></tr>
+      <tr><td><code>pdfPermissions</code></td><td><code>["annot-forms"]</code></td><td>열람자에게 허용할 작업 <code>print</code> · <code>copy</code> · <code>modify</code> · <code>annot-forms</code>(<code>nb_convert.py</code>와 동일). 텍스트 복사를 허용하려면 <code>copy</code>를 넣음</td></tr>
+      <tr><td><code>ownerPassword</code></td><td>비움</td><td>비우면 PDF 비밀번호(<code>pdfPassword</code> 또는 팝업 입력값)와 같음. 이때는 그 비밀번호를 아는 사람에게 <code>pdfPermissions</code> 제한이 적용되지 않음</td></tr>
+    </tbody>
+  </table></div>
+  <h3>표지 · 워터마크</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>coverPage</code></td><td><code>false</code></td><td>한 페이지 표지</td></tr>
+      <tr><td><code>coverTitle</code> · <code>coverSubtitle</code> · <code>coverAuthor</code></td><td><code>{file}</code> · 비움 · 비움</td><td><code>{file}</code> <code>{date}</code> 사용 가능</td></tr>
+      <tr><td><code>watermarkImage</code></td><td>비움</td><td>첫 페이지 우측 상단에 고정할 이미지(원본 기준 상대 경로 · 절대 경로 · URL, <code>nb_convert.py --ssam</code>에 해당)</td></tr>
+      <tr><td><code>watermarkWidth</code></td><td><code>100</code></td><td>폭(CSS px)</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="note">필기 영역</h3>
+  <p><code>필기 영역 추가</code> 명령, 이름 앞에 <code>notepdf.note.</code></p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>paperSize</code></td><td><code>original</code></td><td>원본 100% 크기로 페이지를 키움. 용지 이름(<code>A0</code>-<code>A6</code> · <code>B0</code>-<code>B6</code> · <code>LETTER</code> · <code>LEGAL</code> · <code>TABLOID</code> · <code>LEDGER</code> · <code>iPadPro13</code> · <code>iPadPro11</code> · <code>iPadAir13</code> · <code>iPad11</code> · <code>iPadMini</code> · <code>GalaxyTabS11</code> · <code>GalaxyTabS11Ultra</code>)을 고르면 원본을 그 안에 맞춰 줄이며 판형은 자동(가로 원본 → 세로 용지, 세로 원본 → 가로 용지)</td></tr>
+      <tr><td><code>layoutMode</code></td><td><code>note</code></td><td><code>feedback</code>: 배너 + 분리선(가로 원본에서만)</td></tr>
+      <tr><td><code>feedbackBannerImage</code></td><td>비움</td><td>피드백 배너 이미지(원본 기준 상대 경로 · 절대 경로 · URL). 비우면 분리선만</td></tr>
+      <tr><td><code>lineGap</code></td><td><code>18</code></td><td>줄 간격(A4 세로 기준 pt, 6-60). 페이지 크기에 비례해 조절됨</td></tr>
+      <tr><td><code>headerText</code> · <code>footerText</code></td><td><code>{file}</code> · <code>{page} / {total}</code></td><td>새 페이지의 머릿말 · 꼬릿말. <code>{file}</code> <code>{date}</code> <code>{page}</code> <code>{total}</code> 사용 가능. 비우면 해당 띠를 만들지 않음. 변환 설정의 머릿말 · 꼬릿말은 쓰지 않음</td></tr>
+      <tr><td><code>headerAlign</code> · <code>footerAlign</code></td><td><code>left</code> · <code>right</code></td><td><code>left</code> · <code>center</code> · <code>right</code></td></tr>
+      <tr><td><code>headerFooterFontSize</code></td><td><code>10</code></td><td>글자 크기(pt, 6-24)</td></tr>
+      <tr><td><code>outputFileName</code></td><td><code>{name}_note</code></td><td><code>{name}</code> 원본 이름, <code>{date}</code> 날짜(YYYY-MM-DD)</td></tr>
+    </tbody>
+  </table></div>
+  <p>저장 위치 · 비밀번호 · 권한 · <code>teacherMode</code>는 변환과 같은 설정을 씁니다.</p>
+  <h3>고급 · teacher mode</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>allowRemoteImages</code></td><td><code>true</code></td><td>문서가 참조하는 http(s) 이미지 내려받기. <code>.html</code> 문서의 http(s) CSS · 스크립트 · 글꼴에도 적용</td></tr>
+      <tr><td><code>renderTimeoutSeconds</code></td><td><code>60</code></td><td>웹뷰 렌더링 제한 시간. 긴 노트북이면 올리기</td></tr>
+      <tr><td><code>teacherMode</code></td><td><code>false</code></td><td>우클릭 메뉴·명령 팔레트에 <code>(강사 마크)</code> · <code>(강사 마크, 비밀번호)</code> 변환 · 필기 영역 추가 명령 추가. 실행하면 팝업에서 통합 · 호쌤 · 쭈쌤 중 하나를 고르고, 고른 강사 마크(높이 20 px)를 모든 페이지 우측 상단 여백에 오른쪽 끝을 본문에 맞춰 그리며, 이때 <code>headerText</code>는 표시하지 않음(꼬릿말은 유지)</td></tr>
+    </tbody>
+  </table></div>
+</div></article>
+</main>
+
+<footer class="colophon">
+  <p>이광호 · 아이티윌 수업용 · MIT License</p>
+  <p><a href="https://github.com/leekh4232/notepdf">GitHub</a> · <a href="https://hossam.kr/">hossam.kr</a></p>
+</footer>
+
+</body>
+</html>
