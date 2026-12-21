@@ -215,3 +215,9 @@ pre {
 pre code { padding: 0; background: none; font-size: 1em; }
 .fig { display: block; max-width: 100%; height: auto; border-radius: 4px; }
 .faq dd ol { padding-left: 22px; margin-top: 4px; }
+
+/* 단계 그림: 폭 720px 기준, 좁은 화면에서는 폭에 맞게 줄어든다 */
+.figs-note { margin-top: 12px; font-size: 15px; line-height: 24px; color: var(--ink-3); }
+.shot { margin: 14px 0 0; max-width: 720px; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair); }
+.shot figcaption { margin-top: 6px; font-size: 15px; line-height: 24px; color: var(--ink-2); }

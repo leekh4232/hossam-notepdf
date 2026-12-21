@@ -32,10 +32,10 @@
       <a href="mac.html" aria-current="page">맥 기본 프로그램</a>
       <a href="trouble.html">문제 해결</a>
     </nav>
-    <a class="away" href="https://hossam.kr/">hossam.kr
+    <a class="away" href="https://hossam.kr/" target="_blank" rel="noopener">hossam.kr
       <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6v6M9.2 1.8 1.5 9.5"/></svg>
     </a>
-    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code에 설치</a>
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter" target="_blank" rel="noopener">VS Code에 설치</a>
   </div>
 </header>
 
@@ -43,6 +43,7 @@
 <article class="sheet"><div class="doc">
   <h1>맥 기본 프로그램</h1>
   <p class="lede"><code>.ipynb</code> 노트북과 <code>.md</code> 마크다운 파일을 더블클릭하면 VS Code로 열리게 지정합니다. 그러면 열린 VS Code에서 바로 NotePDF로 PDF를 만들 수 있습니다.</p>
+  <p class="figs-note">그림은 실제 화면을 단순하게 그린 것이며 OS · 프로그램 판에 따라 모양이 조금 다를 수 있습니다.</p>
 
   <p class="fact">NotePDF는 VS Code 안에서만 돌아가는 확장 프로그램이라 Finder의 <span class="ui">다음으로 열기</span> 목록에 스스로 나타날 수 없습니다. 기본 프로그램으로 지정하는 대상은 <strong>Visual Studio Code</strong>이고, 파일이 VS Code에서 열린 뒤 우클릭 메뉴로 NotePDF를 씁니다. 더블클릭만으로 PDF가 바로 만들어지지는 않습니다.</p>
 
@@ -59,19 +60,22 @@
     <li>VS Code가 <span class="ui">응용 프로그램</span> 폴더에 있어야 합니다. 다운로드 폴더에 있다면 먼저 응용 프로그램 폴더로 옮깁니다(<a href="install.html#vscode">설치</a> 참고).</li>
     <li>파일 이름 끝의 <code>.ipynb</code>가 안 보이면 Finder 메뉴 <span class="ui">Finder</span> → <span class="ui">설정...</span>(이전 macOS는 <span class="ui">환경설정...</span>) → <span class="ui">고급</span>에서 <span class="ui">모든 파일 확장자 보기</span>에 체크합니다.</li>
   </ul>
+  <figure class="shot"><img src="assets/img/mac-ext-show.svg" width="720" height="340" alt="Finder 설정의 고급에서 모든 파일 확장자 보기에 체크합니다." loading="lazy"><figcaption>Finder 설정의 고급에서 모든 파일 확장자 보기에 체크합니다.</figcaption></figure>
 
   <h2 id="all">같은 종류의 파일을 모두 VS Code로 열기 (모두 변경)</h2>
   <ol class="steps">
     <li><strong>파일 고르기</strong>
       Finder에서 <code>.ipynb</code> 파일 하나를 한 번 눌러 선택합니다.</li>
     <li><strong>정보 창 열기</strong>
-      메뉴 막대의 <span class="ui">파일</span> → <span class="ui">정보 가져오기</span>를 누르거나 <kbd>⌘</kbd>+<kbd>I</kbd>를 누릅니다. 파일을 우클릭(또는 <kbd>control</kbd>+클릭)해 <span class="ui">정보 가져오기</span>를 골라도 됩니다.</li>
+      메뉴 막대의 <span class="ui">파일</span> → <span class="ui">정보 가져오기</span>를 누르거나 <kbd>⌘</kbd>+<kbd>I</kbd>를 누릅니다. 파일을 우클릭(또는 <kbd>control</kbd>+클릭)해 <span class="ui">정보 가져오기</span>를 골라도 됩니다.<figure class="shot"><img src="assets/img/mac-getinfo-menu.svg" width="720" height="340" alt="파일을 고르고 파일 메뉴 → 정보 가져오기를 누릅니다." loading="lazy"><figcaption>파일을 고르고 파일 메뉴 → 정보 가져오기를 누릅니다.</figcaption></figure></li>
     <li><strong>다음으로 열기 펼치기</strong>
       정보 창에서 <span class="ui">다음으로 열기:</span> 항목 왼쪽의 삼각형을 눌러 펼칩니다.</li>
     <li><strong>VS Code 고르기</strong>
-      펼친 곳의 앱 이름 팝업 메뉴를 눌러 <span class="ui">Visual Studio Code</span>를 고릅니다. 목록에 없으면 맨 아래 <span class="ui">기타...</span>를 눌러 <span class="ui">응용 프로그램</span> 폴더의 <span class="ui">Visual Studio Code</span>를 고르고 <span class="ui">추가</span>를 누릅니다.</li>
+      펼친 곳의 앱 이름 팝업 메뉴를 눌러 <span class="ui">Visual Studio Code</span>를 고릅니다. 목록에 없으면 맨 아래 <span class="ui">기타...</span>를 눌러 <span class="ui">응용 프로그램</span> 폴더의 <span class="ui">Visual Studio Code</span>를 고르고 <span class="ui">추가</span>를 누릅니다.<figure class="shot"><img src="assets/img/mac-info-openwith.svg" width="720" height="420" alt="다음으로 열기를 펼치고 팝업 메뉴에서 Visual Studio Code를 고릅니다." loading="lazy"><figcaption>다음으로 열기를 펼치고 팝업 메뉴에서 Visual Studio Code를 고릅니다.</figcaption></figure></li>
     <li><strong>모두 변경</strong>
       바로 아래 <span class="ui">모두 변경...</span> 단추를 누릅니다. 같은 확장자의 모든 문서를 이 앱으로 열지 묻는 창이 뜨면 <span class="ui">계속</span>을 누릅니다.
+      <figure class="shot"><img src="assets/img/mac-info-changeall.svg" width="720" height="420" alt="모두 변경... 단추를 누릅니다." loading="lazy"><figcaption>모두 변경... 단추를 누릅니다.</figcaption></figure>
+      <figure class="shot"><img src="assets/img/mac-confirm.svg" width="720" height="280" alt="확인 창에서 계속을 누릅니다." loading="lazy"><figcaption>확인 창에서 계속을 누릅니다.</figcaption></figure>
       <p class="ok">정보 창 위쪽의 파일 아이콘이 VS Code 문서 아이콘으로 바뀌고, 같은 폴더의 다른 <code>.ipynb</code> 파일 아이콘도 함께 바뀝니다.</p>
     </li>
     <li><strong>마크다운도 같게</strong>
@@ -85,7 +89,7 @@
     <li><strong>파일 우클릭</strong>
       Finder에서 파일을 우클릭(또는 <kbd>control</kbd>+클릭)합니다.</li>
     <li><strong>다음으로 열기</strong>
-      <span class="ui">다음으로 열기</span> → <span class="ui">Visual Studio Code</span>를 고릅니다. 목록에 없으면 <span class="ui">기타...</span>에서 고릅니다.</li>
+      <span class="ui">다음으로 열기</span> → <span class="ui">Visual Studio Code</span>를 고릅니다. 목록에 없으면 <span class="ui">기타...</span>에서 고릅니다.<figure class="shot"><img src="assets/img/mac-ctx-openwith.svg" width="720" height="360" alt="파일을 우클릭해 다음으로 열기 → Visual Studio Code를 고릅니다." loading="lazy"><figcaption>파일을 우클릭해 다음으로 열기 → Visual Studio Code를 고릅니다.</figcaption></figure></li>
   </ol>
 
   <h2 id="check">제대로 바뀌었는지 확인</h2>
@@ -112,7 +116,7 @@
 
 <footer class="colophon">
   <p>이광호 · 아이티윌 수업용 · MIT License</p>
-  <p><a href="https://github.com/leekh4232/notepdf">GitHub</a> · <a href="https://hossam.kr/">hossam.kr</a></p>
+  <p><a href="https://github.com/leekh4232/notepdf" target="_blank" rel="noopener">GitHub</a> · <a href="https://hossam.kr/" target="_blank" rel="noopener">hossam.kr</a></p>
 </footer>
 
 </body>

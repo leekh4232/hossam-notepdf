@@ -32,10 +32,10 @@
       <a href="mac.html">맥 기본 프로그램</a>
       <a href="trouble.html">문제 해결</a>
     </nav>
-    <a class="away" href="https://hossam.kr/">hossam.kr
+    <a class="away" href="https://hossam.kr/" target="_blank" rel="noopener">hossam.kr
       <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6v6M9.2 1.8 1.5 9.5"/></svg>
     </a>
-    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter">VS Code에 설치</a>
+    <a class="btn" href="https://marketplace.visualstudio.com/items?itemName=leekh.ipynb-pdf-converter" target="_blank" rel="noopener">VS Code에 설치</a>
   </div>
 </header>
 
@@ -43,6 +43,7 @@
 <article class="sheet"><div class="doc">
   <h1>윈도우 기본 프로그램</h1>
   <p class="lede"><code>.ipynb</code> 노트북과 <code>.md</code> 마크다운 파일을 더블클릭하면 VS Code로 열리게 지정합니다. 그러면 열린 VS Code에서 바로 NotePDF로 PDF를 만들 수 있습니다.</p>
+  <p class="figs-note">그림은 실제 화면을 단순하게 그린 것이며 OS · 프로그램 판에 따라 모양이 조금 다를 수 있습니다.</p>
 
   <p class="fact">NotePDF는 VS Code 안에서만 돌아가는 확장 프로그램이라 윈도우의 기본 프로그램 목록에 스스로 나타날 수 없습니다. 기본 프로그램으로 지정하는 대상은 <strong>VS Code</strong>이고, 파일이 VS Code에서 열린 뒤 우클릭 메뉴로 NotePDF를 씁니다. 더블클릭만으로 PDF가 바로 만들어지지는 않습니다.</p>
 
@@ -63,6 +64,7 @@
       작업 표시줄의 폴더 아이콘을 누르거나 <kbd>Win</kbd>+<kbd>E</kbd>를 누릅니다.</li>
     <li><strong>확장명 켜기</strong>
       윈도우 11은 위쪽 <span class="ui">보기</span> → <span class="ui">표시</span> → <span class="ui">파일 확장명</span>을 눌러 체크합니다. 윈도우 10은 위쪽 <span class="ui">보기</span> 탭에서 <span class="ui">파일 확장명</span>에 체크합니다.
+      <figure class="shot"><img src="assets/img/win-ext-show.svg" width="720" height="360" alt="보기 → 표시 → 파일 확장명을 누릅니다." loading="lazy"><figcaption>보기 → 표시 → 파일 확장명을 누릅니다.</figcaption></figure>
       <p class="ok">파일 이름이 <code>lecture01</code>이 아니라 <code>lecture01.ipynb</code>로 보입니다.</p>
     </li>
   </ol>
@@ -76,11 +78,12 @@
     <li><strong>파일 우클릭</strong>
       파일 탐색기에서 <code>.ipynb</code> 파일을 우클릭합니다.</li>
     <li><strong>다른 앱 선택 열기</strong>
-      <span class="ui">연결 프로그램</span> → <span class="ui">다른 앱 선택</span>을 누릅니다. 윈도우 11에서 메뉴가 짧게 나오면 <span class="ui">추가 옵션 표시</span>를 눌러 전체 메뉴에서 찾습니다.</li>
+      <span class="ui">연결 프로그램</span> → <span class="ui">다른 앱 선택</span>을 누릅니다. 윈도우 11에서 메뉴가 짧게 나오면 <span class="ui">추가 옵션 표시</span>를 눌러 전체 메뉴에서 찾습니다.<figure class="shot"><img src="assets/img/win-openwith-menu.svg" width="720" height="380" alt="파일을 우클릭해 연결 프로그램 → 다른 앱 선택을 누릅니다." loading="lazy"><figcaption>파일을 우클릭해 연결 프로그램 → 다른 앱 선택을 누릅니다.</figcaption></figure></li>
     <li><strong>VS Code 고르기</strong>
-      목록에서 <span class="ui">Visual Studio Code</span>를 고릅니다. 목록에 없으면 아래 <a href="#stuck">자주 막히는 곳</a>의 첫 항목을 따릅니다.</li>
+      목록에서 <span class="ui">Visual Studio Code</span>를 고릅니다. 목록에 없으면 아래 <a href="#stuck">자주 막히는 곳</a>의 첫 항목을 따릅니다.<figure class="shot"><img src="assets/img/win-openwith-pick.svg" width="720" height="420" alt="Visual Studio Code를 고르고 항상을 누릅니다." loading="lazy"><figcaption>Visual Studio Code를 고르고 항상을 누릅니다.</figcaption></figure></li>
     <li><strong>항상 사용</strong>
       윈도우 11은 <span class="ui">항상</span> 단추를 누릅니다(<span class="ui">한 번만</span>을 누르면 이번에만 VS Code로 열립니다). 윈도우 10은 <span class="ui">항상 이 앱을 사용하여 .ipynb 파일 열기</span>에 체크하고 <span class="ui">확인</span>을 누릅니다.
+      <figure class="shot"><img src="assets/img/win-openwith-result.svg" width="720" height="300" alt="같은 종류 파일의 아이콘이 VS Code 모양으로 바뀝니다." loading="lazy"><figcaption>같은 종류 파일의 아이콘이 VS Code 모양으로 바뀝니다.</figcaption></figure>
       <p class="ok">파일이 VS Code에서 열리고, 파일 탐색기의 <code>.ipynb</code> 파일 아이콘이 VS Code 모양으로 바뀝니다.</p>
     </li>
     <li><strong>마크다운도 같게</strong>
@@ -93,11 +96,12 @@
     <li><strong>설정 열기</strong>
       <kbd>Win</kbd>+<kbd>I</kbd>를 누르거나 시작 메뉴에서 <span class="ui">설정</span>을 엽니다.</li>
     <li><strong>기본 앱으로 이동</strong>
-      왼쪽 <span class="ui">앱</span> → <span class="ui">기본 앱</span>을 누릅니다.</li>
+      왼쪽 <span class="ui">앱</span> → <span class="ui">기본 앱</span>을 누릅니다.<figure class="shot"><img src="assets/img/win-settings-apps.svg" width="720" height="360" alt="설정의 앱 → 기본 앱을 누릅니다." loading="lazy"><figcaption>설정의 앱 → 기본 앱을 누릅니다.</figcaption></figure></li>
     <li><strong>확장명 검색</strong>
-      <span class="ui">파일 형식 또는 링크 형식에 대한 기본값 설정</span> 입력란에 <code>.ipynb</code>를 입력합니다.</li>
+      <span class="ui">파일 형식 또는 링크 형식에 대한 기본값 설정</span> 입력란에 <code>.ipynb</code>를 입력합니다.<figure class="shot"><img src="assets/img/win-settings-search.svg" width="720" height="330" alt="입력란에 .ipynb를 넣고 나온 항목을 누릅니다." loading="lazy"><figcaption>입력란에 .ipynb를 넣고 나온 항목을 누릅니다.</figcaption></figure></li>
     <li><strong>VS Code 고르기</strong>
       아래 나온 <code>.ipynb</code> 항목을 누르고 <span class="ui">Visual Studio Code</span>를 고른 뒤 <span class="ui">기본값 설정</span>을 누릅니다.
+      <figure class="shot"><img src="assets/img/win-settings-pick.svg" width="720" height="420" alt="Visual Studio Code를 고르고 기본값 설정을 누릅니다." loading="lazy"><figcaption>Visual Studio Code를 고르고 기본값 설정을 누릅니다.</figcaption></figure>
       <p class="ok"><code>.ipynb</code> 항목 아래 앱 이름이 Visual Studio Code로 바뀝니다.</p>
     </li>
     <li><strong>마크다운도 같게</strong>
@@ -121,6 +125,7 @@
       다른 <code>.ipynb</code> 파일을 더블클릭합니다. VS Code에서 열리면 성공입니다.</li>
     <li><strong>속성 보기</strong>
       파일을 우클릭해 <span class="ui">속성</span>을 엽니다.
+      <figure class="shot"><img src="assets/img/win-props.svg" width="720" height="380" alt="연결 프로그램 옆에 Visual Studio Code가 보이면 성공입니다." loading="lazy"><figcaption>연결 프로그램 옆에 Visual Studio Code가 보이면 성공입니다.</figcaption></figure>
       <p class="ok"><span class="ui">일반</span> 탭의 <span class="ui">연결 프로그램</span> 옆에 Visual Studio Code가 보입니다.</p>
     </li>
     <li><strong>NotePDF 쓰기</strong>
@@ -130,7 +135,8 @@
   <h2 id="stuck">자주 막히는 곳</h2>
   <dl class="faq">
     <dt>목록에 Visual Studio Code가 없습니다.</dt>
-    <dd>다른 앱 선택 창 아래쪽의 <span class="ui">PC에서 앱 선택</span>(윈도우 10은 <span class="ui">추가 앱</span> → <span class="ui">이 PC에서 다른 앱 찾기</span>)을 누릅니다. 열린 창의 주소 표시줄에 <code>%LOCALAPPDATA%\Programs\Microsoft VS Code</code>를 붙여 넣고 <kbd>Enter</kbd>를 누른 뒤 <code>Code.exe</code>를 고릅니다. 모든 사용자용으로 설치했다면 <code>C:\Program Files\Microsoft VS Code\Code.exe</code>에 있습니다.</dd>
+    <dd>다른 앱 선택 창 아래쪽의 <span class="ui">PC에서 앱 선택</span>(윈도우 10은 <span class="ui">추가 앱</span> → <span class="ui">이 PC에서 다른 앱 찾기</span>)을 누릅니다. 열린 창의 주소 표시줄에 <code>%LOCALAPPDATA%\Programs\Microsoft VS Code</code>를 붙여 넣고 <kbd>Enter</kbd>를 누른 뒤 <code>Code.exe</code>를 고릅니다. 모든 사용자용으로 설치했다면 <code>C:\Program Files\Microsoft VS Code\Code.exe</code>에 있습니다.
+  <figure class="shot"><img src="assets/img/win-pc-app.svg" width="720" height="360" alt="PC에서 앱 선택 창의 주소 표시줄에 경로를 넣고 Code.exe를 고른 뒤 열기를 누릅니다." loading="lazy"><figcaption>PC에서 앱 선택 창의 주소 표시줄에 경로를 넣고 Code.exe를 고른 뒤 열기를 누릅니다.</figcaption></figure></dd>
     <dt>설정을 바꿨는데 여전히 Jupyter나 다른 프로그램이 열립니다.</dt>
     <dd>Anaconda 같은 다른 프로그램이 기본값을 다시 가져갔을 수 있습니다. 길 2로 <code>.ipynb</code>의 기본 앱을 다시 확인합니다.</dd>
     <dt>설정 화면이 회색이라 바꿀 수 없습니다.</dt>
@@ -143,7 +149,7 @@
 
 <footer class="colophon">
   <p>이광호 · 아이티윌 수업용 · MIT License</p>
-  <p><a href="https://github.com/leekh4232/notepdf">GitHub</a> · <a href="https://hossam.kr/">hossam.kr</a></p>
+  <p><a href="https://github.com/leekh4232/notepdf" target="_blank" rel="noopener">GitHub</a> · <a href="https://hossam.kr/" target="_blank" rel="noopener">hossam.kr</a></p>
 </footer>
 
 </body>
