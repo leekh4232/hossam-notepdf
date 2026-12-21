@@ -733,28 +733,6 @@ def _():
     return s + mark(1, 224, 102, 432, 24)
 
 
-@fig('md-pick-viewer', 320)
-def _():
-    s = md_editor(280)
-    s += palette(220, 60, 440, "'notes.md'에 대한 편집기 선택",
-                 ['텍스트 편집기    기본값', 'NotePDF 마크다운 뷰어', "'*.md'에 대한 기본 편집기 구성…"], sel=1)
-    return s + mark(1, 224, 128, 432, 24)
-
-
-@fig('md-viewer-open', 320)
-def _():
-    s = vscode(40, 20, 640, 280, files=('notes.md', 'readme.md'), sel='notes.md')
-    s += rect(296, 31, 150, 26, VS_BG) + t(310, 49, 'notes.md (NotePDF)', 12, '#fff')
-    s += rect(256, 58, 423, 30, '#2b2b2b')
-    for i, b in enumerate(('− 100% +', 'PDF 변환', '필기 영역', '개요')):
-        s += t(274 + i * 96, 78, b, 12, VS_TXT)
-    s += rect(300, 100, 330, 180, '#fff', None, 2)
-    s += rect(320, 118, 140, 10, '#3346b8', None, 2)
-    for i in range(5):
-        s += rect(320, 142 + i * 18, 280 - i * 30, 6, '#dfe2e8', None, 2)
-    return s + hl(256, 58, 423, 30) + badge(240, 73, 1)
-
-
 @fig('md-cmd-default', 300)
 def _():
     s = md_editor(260)
