@@ -6,6 +6,8 @@
   "cmd.convertToPdfTeacher.title": "Convert Notebook/Markdown/HTML to PDF (Teacher)",
   "cmd.convertToPdfTeacherWithPassword.title": "Convert Notebook/Markdown/HTML to PDF (Teacher, with Password)",
   "cmd.previewMarkdown.title": "Preview Markdown in PDF Theme",
+  "cmd.setDefaultMarkdownViewer.title": "Use NotePDF as Default Markdown Viewer",
+  "customEditor.markdownViewer.displayName": "NotePDF Markdown Viewer",
   "config.title": "NotePDF",
   "config.pdfTheme.description": "Overall page theme (paper, text, headings, tables, outputs). Code cells always use 'codeTheme'. The 'leekh' chrome (emoji headings) applies only with 'default'.",
   "config.pdfTheme.enum.0": "Default: GitHub document style (github-markdown.css)",

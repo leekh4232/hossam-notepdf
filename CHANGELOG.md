@@ -4,6 +4,12 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [미배포]
+
+### 추가
+- `.md` 파일을 미리보기 화면으로 바로 여는 편집기 **NotePDF 마크다운 뷰어**(`notepdf.markdownViewer`)를 추가했습니다. **Reopen Editor With…**에서 고를 수 있고, 기본 편집기로 지정하면 `.md`를 열 때마다 이 화면이 열립니다. 텍스트 편집기는 그대로 기본값입니다.
+- 명령 **NotePDF를 마크다운 기본 뷰어로 설정**(Use NotePDF as Default Markdown Viewer)을 추가했습니다. 사용자 설정 `workbench.editorAssociations`에 `"*.md": "notepdf.markdownViewer"`를 넣습니다.
+
 ## [0.24.0] - 2026-12-14
 
 ### 추가

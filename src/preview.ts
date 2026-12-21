@@ -1,21 +1,26 @@
 // Markdown preview in the PDF's page and code theme. Renders the open document
 // (unsaved edits included) with the same pipeline as the PDF, as one continuous
 // column, and follows edits, changes made to the file outside VS Code and
-// setting changes.
+// setting changes. The same view also opens as a custom editor for .md files
+// ("Open With…"), so it can be made the default editor for Markdown.
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { promises as fs } from 'fs';
 import { buildDocumentHtml, buildPreviewHtml, localDate, PreviewActionGroup, PreviewLabels, readSettings } from './convert';
 
 const COMMAND = 'ipynb-pdf-converter.previewMarkdown';
+const SET_DEFAULT_COMMAND = 'ipynb-pdf-converter.setDefaultMarkdownViewer';
+const VIEW_TYPE = 'notepdf.markdownViewer'; // the custom editor
+const PANEL_TYPE = 'notepdfPreview'; // the command's tab
 const RENDER_DELAY_MS = 300;
 // How often an open preview checks the file for changes made outside VS Code.
 const POLL_MS = 500;
 // The zoom last chosen in a preview ('fit' or a scale), kept across sessions.
 const ZOOM_KEY = 'previewZoom';
 
-// One panel per file; running the command again reveals it.
-const panels = new Map<string, vscode.WebviewPanel>();
+// Open views by file: the command's tab (one per file; running the command
+// again reveals it) and any number of NotePDF editors.
+const panels = new Map<string, Set<vscode.WebviewPanel>>();
 const timers = new Map<string, NodeJS.Timeout>();
 
 export function registerPreview(context: vscode.ExtensionContext, log: (line: string) => void): void {
@@ -28,6 +33,15 @@ export function registerPreview(context: vscode.ExtensionContext, log: (line: st
       }
       openPreview(context, uri.fsPath, log);
     }),
+    vscode.window.registerCustomEditorProvider(VIEW_TYPE, {
+      resolveCustomTextEditor: (document, panel) => attach(context, document.uri.fsPath, panel, log),
+    }),
+    vscode.commands.registerCommand(SET_DEFAULT_COMMAND, async () => {
+      const config = vscode.workspace.getConfiguration('workbench');
+      const associations = config.inspect<Record<string, string>>('editorAssociations')?.globalValue ?? {};
+      await config.update('editorAssociations', { ...associations, '*.md': VIEW_TYPE }, vscode.ConfigurationTarget.Global);
+      vscode.window.showInformationMessage(vscode.l10n.t('NotePDF now opens .md files. To undo, remove "*.md" from the workbench.editorAssociations setting.'));
+    }),
     vscode.workspace.onDidChangeTextDocument((event) => schedule(context, event.document.uri.fsPath, log)),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('notepdf')) {
@@ -38,21 +52,27 @@ export function registerPreview(context: vscode.ExtensionContext, log: (line: st
 }
 
 function openPreview(context: vscode.ExtensionContext, filePath: string, log: (line: string) => void): void {
-  const existing = panels.get(filePath);
+  const existing = [...(panels.get(filePath) ?? [])].find((p) => p.viewType === PANEL_TYPE);
   if (existing) {
     existing.reveal(undefined, false);
     return;
   }
   const mediaRoot = vscode.Uri.joinPath(context.extensionUri, 'media');
   const panel = vscode.window.createWebviewPanel(
-    'notepdfPreview',
+    PANEL_TYPE,
     `Preview ${path.basename(filePath)}`,
     // A tab in the current editor group, not a split.
-    { viewColumn: vscode.ViewColumn.Active, preserveFocus: false },
-    { enableScripts: true, localResourceRoots: [mediaRoot] }
+    { viewColumn: vscode.ViewColumn.Active, preserveFocus: false }
   );
   panel.iconPath = vscode.Uri.joinPath(mediaRoot, 'icon.png');
-  panels.set(filePath, panel);
+  attach(context, filePath, panel, log);
+}
+
+// Renders the file into the panel and keeps it current until the panel closes.
+function attach(context: vscode.ExtensionContext, filePath: string, panel: vscode.WebviewPanel, log: (line: string) => void): void {
+  panel.webview.options = { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] };
+  const open = panels.get(filePath) ?? new Set<vscode.WebviewPanel>();
+  panels.set(filePath, open.add(panel));
   panel.webview.onDidReceiveMessage((msg) => {
     if (msg?.type === 'run' && actionGroups(true).some((g) => g.actions.some((a) => a.command === msg.command))) {
       void runOnDocument(filePath, msg.command);
@@ -83,11 +103,14 @@ function openPreview(context: vscode.ExtensionContext, filePath: string, log: (l
   const poll = setInterval(() => void check(), POLL_MS);
   panel.onDidDispose(() => {
     clearInterval(poll);
-    panels.delete(filePath);
-    clearTimeout(timers.get(filePath));
-    timers.delete(filePath);
+    open.delete(panel);
+    if (open.size === 0) {
+      panels.delete(filePath);
+      clearTimeout(timers.get(filePath));
+      timers.delete(filePath);
+    }
   });
-  void render(context, filePath, log);
+  void render(context, filePath, panel, log);
 }
 
 function schedule(context: vscode.ExtensionContext, filePath: string, log: (line: string) => void): void {
@@ -99,16 +122,12 @@ function schedule(context: vscode.ExtensionContext, filePath: string, log: (line
     filePath,
     setTimeout(() => {
       timers.delete(filePath);
-      void render(context, filePath, log);
+      panels.get(filePath)?.forEach((panel) => void render(context, filePath, panel, log));
     }, RENDER_DELAY_MS)
   );
 }
 
-async function render(context: vscode.ExtensionContext, filePath: string, log: (line: string) => void): Promise<void> {
-  const panel = panels.get(filePath);
-  if (!panel) {
-    return;
-  }
+async function render(context: vscode.ExtensionContext, filePath: string, panel: vscode.WebviewPanel, log: (line: string) => void): Promise<void> {
   try {
     // Unsaved edits from the editor, otherwise the file on disk.
     const raw = await currentText(filePath);
@@ -118,7 +137,7 @@ async function render(context: vscode.ExtensionContext, filePath: string, log: (
     const body = await buildDocumentHtml(filePath, raw, settings, vars, (warning) => log(`⚠️ Preview: ${warning}`), true);
     const html = await buildPreviewHtml(context.asAbsolutePath('media'), body, settings, panel.webview.cspSource, labels(), actionGroups(settings.teacherMode), savedZoom(context));
     // The panel may have closed while rendering.
-    if (panels.get(filePath) === panel) {
+    if (panels.get(filePath)?.has(panel)) {
       panel.webview.html = html;
     }
   } catch (error) {

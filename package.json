@@ -84,6 +84,23 @@
         "title": "%cmd.previewMarkdown.title%",
         "category": "NotePDF",
         "icon": "$(open-preview)"
+      },
+      {
+        "command": "ipynb-pdf-converter.setDefaultMarkdownViewer",
+        "title": "%cmd.setDefaultMarkdownViewer.title%",
+        "category": "NotePDF"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "notepdf.markdownViewer",
+        "displayName": "%customEditor.markdownViewer.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          }
+        ],
+        "priority": "option"
       }
     ],
     "submenus": [
