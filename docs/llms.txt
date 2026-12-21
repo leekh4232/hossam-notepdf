@@ -22,7 +22,6 @@
 - 필기 영역: `.pdf` · `.ipynb` · `.md` · `.html` 우클릭 → **필기 영역 추가**(Add Note Area) 하위 메뉴. 가로 원본은 아래에, 세로 원본은 오른쪽에 줄노트를 붙인 `원본이름_note.pdf`를 만든다. 피드백 모드(배너 + 분리선), 용지 크기 지정, 비밀번호 걸린 원본 PDF도 지원한다.
 - 명령: 노트북/마크다운/HTML을 PDF로 변환 · (비밀번호), PDF 테마로 마크다운 미리보기, 필기 영역 추가 (PDF) · (PDF, 비밀번호). `teacherMode` 설정을 켜면 강사 마크를 넣는 (강사 마크) · (강사 마크, 비밀번호) 명령이 둘 다에 추가되고, 실행할 때 통합 · 호쌤 · 쭈쌤 중 하나를 고른다.
 - 미리보기: `.md` 에디터 탭 제목 줄의 미리보기 단추, 또는 우클릭 → **PDF 테마로 마크다운 미리보기**(Preview Markdown in PDF Theme). PDF와 같은 페이지 테마 · 코드 테마로 화면을 나누지 않고 새 탭에 그리고, 저장하지 않은 편집 · 다른 프로그램에서 고친 파일 · 설정 변경을 바로 반영한다. 쪽은 나누지 않는다. 문단 · 목록 항목 · 표 칸 · 코드 줄을 더블클릭하면 `.md`의 그 줄이 열리고 더블클릭한 낱말이 선택된다. 툴바에 확대/축소, 현재 위치를 강조하는 개요 사이드바, 우클릭 메뉴와 같은 PDF 변환 · 필기 영역 추가 단추(기본 · 비밀번호, `teacherMode`면 강사 마크 · 강사 마크+비밀번호)가 있다. 결과는 원본과 같은 폴더에 생긴다. 명령 팔레트에서는 모든 명령이 `NotePDF:` 범주다.
-- 마크다운 기본 뷰어(0.25.0 이상): `.md`를 PDF 테마 미리보기 편집기 **NotePDF 마크다운 뷰어**(viewType `notepdf.markdownViewer`, priority option)로 열 수 있다. 한 번만 열기는 Reopen Editor With… / Open With…, 기본 지정은 명령 **NotePDF: NotePDF를 마크다운 기본 뷰어로 설정**(`ipynb-pdf-converter.setDefaultMarkdownViewer`) 또는 사용자 설정 `"workbench.editorAssociations": { "*.md": "notepdf.markdownViewer" }`. 되돌리기는 그 항목을 지우거나 기본 편집기를 텍스트 편집기로 고른다.
 - 링크로 변환: `vscode://leekh.ipynb-pdf-converter/convert?file=<절대 경로>[&password=<비밀번호>][&mark=all|hossam|jussam]`을 열면 VS Code에 열린 작업 폴더 안의 파일을 PDF로 변환한다.
 - 명령줄(VS Code 없이): 확장 폴더의 `out/cli.js`를 Node.js 18 이상으로 실행한다. `node "$(ls -d ~/.vscode/extensions/leekh.ipynb-pdf-converter-*/out/cli.js | tail -1)" convert <파일…>`은 PDF로 변환하고, `note <파일…>`은 필기 영역을 붙인다. 옵션은 `--password[=<비밀번호>]` · `--mark <all|hossam|jussam>` · `--source-password <비밀번호>` · `--set <설정 이름>=<값>` · `--no-user-settings` · `--chrome <경로>`. PC의 Chrome · Chromium · Edge를 창 없이 띄워 그리고(`.pdf`에 필기 영역만 붙일 때는 불필요), 저장한 PDF 경로를 표준 출력에 찍는다.
 - HTML: `.html`은 페이지 테마 · 코드 테마를 입히지 않고 문서 자체의 스타일 그대로 변환한다. 연결된 CSS · 스크립트 · 글꼴 · 이미지를 함께 넣고 스크립트를 실행한 뒤 캡처한다. 미디어 쿼리는 인쇄 기준으로 적용한다(`@media print`는 적용, `@media screen`은 적용하지 않음).
@@ -35,10 +34,8 @@
 - [소개 페이지](https://notepdf.hossam.kr/): 기능 요약
 - [설치](https://notepdf.hossam.kr/install.html): VS Code 설치부터 확장 설치(Marketplace · VSIX), 첫 변환까지
 - [사용 방법](https://notepdf.hossam.kr/usage.html): 변환 · 비밀번호 · 미리보기 · 필기 영역 · 피드백 모드 · HTML 변환
-- [마크다운 기본 뷰어](https://notepdf.hossam.kr/markdown.html): `.md`를 NotePDF 뷰어로 열기 · 기본 지정 · 되돌리기
+- [마크다운 미리보기](https://notepdf.hossam.kr/markdown.html): `.md`를 PDF 테마로 미리 보기 · 여는 방법 · 도구 모음
 - [설정](https://notepdf.hossam.kr/settings.html): 설정 여는 법과 모든 설정의 기본값
-- [명령줄 · AI](https://notepdf.hossam.kr/cli.html): 명령줄 · `vscode://` 링크 · AI 에이전트
-- [윈도우 기본 프로그램](https://notepdf.hossam.kr/windows.html) · [맥 기본 프로그램](https://notepdf.hossam.kr/mac.html): `.ipynb` · `.md`를 VS Code로 열리게 지정(확장 자체는 OS 기본 프로그램이 될 수 없음)
 - [문제 해결](https://notepdf.hossam.kr/trouble.html): 메뉴가 안 보일 때 · 설치 · 결과 문제
 
 ## Optional
