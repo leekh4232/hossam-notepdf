@@ -7,6 +7,7 @@
   "cmd.convertToPdfTeacherWithPassword.title": "Convert Notebook/Markdown/HTML to PDF (Teacher, with Password)",
   "cmd.previewMarkdown.title": "Preview Markdown in PDF Theme",
   "cmd.setDefaultMarkdownViewer.title": "Use Hossam NotePDF as Default Markdown Viewer",
+  "cmd.sendFeedback.title": "Send Feedback",
   "customEditor.markdownViewer.displayName": "Hossam NotePDF Markdown Viewer",
   "config.title": "Hossam NotePDF",
   "config.pdfTheme.description": "Overall page theme (paper, text, headings, tables, outputs). Code cells always use 'codeTheme'. The 'leekh' chrome (emoji headings) applies only with 'default'.",

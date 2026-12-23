@@ -5,6 +5,7 @@ import { CaptureParams, CaptureResult, Host, OutlineItem, TextRun, buildCaptureH
 import { pickMark, registerNoteCommands } from './notes';
 import { Mark, parseMark } from './marks';
 import { registerPreview } from './preview';
+import { registerFeedback } from './feedback/form';
 import { RENAMED_THEMES } from './themes';
 
 let outputChannel: vscode.OutputChannel;
@@ -67,6 +68,7 @@ export function activate(context: vscode.ExtensionContext): void {
   });
 
   registerPreview(context, (line) => outputChannel.appendLine(line));
+  registerFeedback(context);
 
   context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: (uri) => handleConvertUri(context, uri) }));
 

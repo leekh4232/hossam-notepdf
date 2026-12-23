@@ -84,6 +84,7 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 - 텍스트 층용 한글 글꼴은 `media/fonts/NanumGothic.ttf`(SIL OFL, `media/fonts/NanumGothic-OFL.md`)입니다. PDF에는 쓰인 글자만 들어갑니다.
 - 필기 영역의 배치 규칙과 크기 상수는 `src/note.ts`, 명령 · 설정은 `src/notes.ts`에 있습니다. 필기 영역 명령의 알림 문구는 `vscode.l10n.t`로 쓰고 한글은 `l10n/bundle.l10n.ko.json`에 넣습니다.
 - 변환 파이프라인(`src/convert.ts`)과 필기 영역 파이프라인(`src/notefile.ts`)은 `vscode`를 import하지 않습니다. 확장(`src/extension.ts` · `src/notes.ts`, 웹뷰로 캡처)과 명령줄(`src/cli.ts`, `src/chrome.ts`의 헤드리스 Chrome으로 캡처)이 함께 씁니다. `npm run build`가 `out/extension.js`와 `out/cli.js`를 둘 다 만듭니다.
+- **불편한 점 보내기**는 `src/feedback/`에 모여 있습니다. 앱 이름 · 저장소 · 명령 ID는 `config.ts`만 고치면 되고, 동작은 hossam-repo-sync 저장소의 `docs/feedback-spec.md`를 따릅니다. 자동 시험은 `npm run test:feedback`이며 가짜 서버만 씁니다.
 - 캡처 페이지 HTML은 `src/convert.ts`의 템플릿 문자열 안에 있습니다. 그 안의 정규식 역슬래시는 두 번 써야 합니다.
 
 ## 수정사항 문서 반영

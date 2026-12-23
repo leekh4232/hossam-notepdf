@@ -89,6 +89,11 @@
         "command": "ipynb-pdf-converter.setDefaultMarkdownViewer",
         "title": "%cmd.setDefaultMarkdownViewer.title%",
         "category": "Hossam NotePDF"
+      },
+      {
+        "command": "ipynb-pdf-converter.sendFeedback",
+        "title": "%cmd.sendFeedback.title%",
+        "category": "Hossam NotePDF"
       }
     ],
     "customEditors": [
@@ -763,6 +768,7 @@
     "pretest": "npm run typecheck && npm run lint",
     "lint": "eslint src --ext ts",
     "test": "node ./out/test/runTest.js",
+    "test:feedback": "esbuild src/feedback/feedback.test.ts --bundle --outfile=out/test/feedback.test.js --platform=node --target=node18 --format=cjs && node --test out/test/feedback.test.js",
     "package": "vsce package --no-dependencies",
     "publish": "vsce publish --no-dependencies"
   },
