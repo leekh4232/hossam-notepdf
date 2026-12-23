@@ -21,7 +21,7 @@ VS Code 확장 **Hossam NotePDF**(`leekh.ipynb-pdf-converter`, 예전 이름 Ipy
 | 파일 | 내용 |
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 배지, 한눈에 보기 표, 사용 방법, 설정 표(`<details>`), API |
-| `docs/index.html` | GitHub Pages 소개 페이지 https://notepdf.hossam.kr (`docs/CNAME`). 다크 테마, 짧게 |
+| `docs/index.html` | GitHub Pages 소개 페이지 https://hnp.hossam.kr (`docs/CNAME`). 다크 테마, 짧게 |
 | `docs/llms.txt` · `docs/robots.txt` · `docs/sitemap.xml` | AI · 크롤러용. `llms.txt`는 사이트 요약(마크다운)과 문서 링크. 각 html `<head>`에는 JSON-LD 구조화 데이터와 `llms.txt` 링크가 있습니다 |
 | `docs/assets/` | 소개 페이지 그림. README 그림의 다크 버전과 `icon.png` |
 | `media/readme/*.svg` → `*.png` | README 그림 원본과 렌더링 결과 |
@@ -93,5 +93,5 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 이 저장소에서 고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같습니다.
 
 - README.md: 저장소 맨 위의 `README.md`
-- 앱 소개 웹 페이지: https://notepdf.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 앱 소개 웹 페이지: https://hnp.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
 - 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam NotePDF」 카드와 카드 그림 `assets/img/apps/notepdf.jpg` (고치지 않고 똘똘이에게 넘김)

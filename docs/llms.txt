@@ -31,12 +31,12 @@
 
 - [README (전체 설명 · 모든 설정의 기본값과 허용값)](https://raw.githubusercontent.com/leekh4232/notepdf/main/README.md): 사용 방법, 설정 표
 - [CHANGELOG](https://raw.githubusercontent.com/leekh4232/notepdf/main/CHANGELOG.md): 버전별 변경 사항
-- [소개 페이지](https://notepdf.hossam.kr/): 기능 요약
-- [설치](https://notepdf.hossam.kr/install.html): VS Code 설치부터 확장 설치(Marketplace · VSIX), 첫 변환까지
-- [사용 방법](https://notepdf.hossam.kr/usage.html): 변환 · 비밀번호 · 미리보기 · 필기 영역 · 피드백 모드 · HTML 변환
-- [마크다운 미리보기](https://notepdf.hossam.kr/markdown.html): `.md`를 PDF 테마로 미리 보기 · 여는 방법 · 도구 모음
-- [설정](https://notepdf.hossam.kr/settings.html): 설정 여는 법과 모든 설정의 기본값
-- [문제 해결](https://notepdf.hossam.kr/trouble.html): 메뉴가 안 보일 때 · 설치 · 결과 문제
+- [소개 페이지](https://hnp.hossam.kr/): 기능 요약
+- [설치](https://hnp.hossam.kr/install.html): VS Code 설치부터 확장 설치(Marketplace · VSIX), 첫 변환까지
+- [사용 방법](https://hnp.hossam.kr/usage.html): 변환 · 비밀번호 · 미리보기 · 필기 영역 · 피드백 모드 · HTML 변환
+- [마크다운 미리보기](https://hnp.hossam.kr/markdown.html): `.md`를 PDF 테마로 미리 보기 · 여는 방법 · 도구 모음
+- [설정](https://hnp.hossam.kr/settings.html): 설정 여는 법과 모든 설정의 기본값
+- [문제 해결](https://hnp.hossam.kr/trouble.html): 메뉴가 안 보일 때 · 설치 · 결과 문제
 
 ## Optional
 

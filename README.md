@@ -13,12 +13,12 @@ Python도 Chromium도 설치하지 않습니다. VS Code 안에서 렌더링부�
 [![Release](https://img.shields.io/github/v/release/leekh4232/notepdf?label=release&color=3f54b5)](https://github.com/leekh4232/notepdf/releases)
 ![VS Code ^1.84](https://img.shields.io/badge/VS%20Code-%5E1.84-007ACC)
 ![Python · Chromium not needed](https://img.shields.io/badge/Python%20%C2%B7%20Chromium-not%20needed-2ea44f)
-[![Homepage](https://img.shields.io/badge/%EC%86%8C%EA%B0%9C%20%ED%8E%98%EC%9D%B4%EC%A7%80-notepdf.hossam.kr-24292f)](https://notepdf.hossam.kr/)
+[![Homepage](https://img.shields.io/badge/%EC%86%8C%EA%B0%9C%20%ED%8E%98%EC%9D%B4%EC%A7%80-hnp.hossam.kr-24292f)](https://hnp.hossam.kr/)
 [![License MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-🌐 **소개 페이지 · [notepdf.hossam.kr](https://notepdf.hossam.kr/)**
+🌐 **소개 페이지 · [hnp.hossam.kr](https://hnp.hossam.kr/)**
 
-📘 **사용 안내서 · [설치와 사용 방법](https://notepdf.hossam.kr/install.html)**
+📘 **사용 안내서 · [설치와 사용 방법](https://hnp.hossam.kr/install.html)**
 
 </div>
 
@@ -43,7 +43,7 @@ AI가 터미널에서 Hossam NotePDF 명령줄을 실행하고, 출력된 PDF �
 
 - 되는 프로그램: Claude Code · Codex CLI · Gemini CLI처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI 에이전트
 - 안 되는 프로그램: 명령을 실행하지 못하고 대화만 하는 AI
-- 처음 쓸 때: AI에게 `https://notepdf.hossam.kr/llms.txt`를 읽으라고 하면 명령 위치와 옵션을 알 수 있음
+- 처음 쓸 때: AI에게 `https://hnp.hossam.kr/llms.txt`를 읽으라고 하면 명령 위치와 옵션을 알 수 있음
 
 ### AI 사용량 비교
 

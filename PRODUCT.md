@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-정적 HTML/CSS (GitHub Pages, `docs/` 폴더, 커스텀 도메인 `notepdf.hossam.kr`). 디자인 자산은 이 저장소 `docs/` 안에 둔다(hossam.kr에서 불러오지 않는다).
+정적 HTML/CSS (GitHub Pages, `docs/` 폴더, 커스텀 도메인 `hnp.hossam.kr`). 디자인 자산은 이 저장소 `docs/` 안에 둔다(hossam.kr에서 불러오지 않는다).
 
 ## Users
 
