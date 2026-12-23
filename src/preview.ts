@@ -19,7 +19,7 @@ const POLL_MS = 500;
 const ZOOM_KEY = 'previewZoom';
 
 // Open views by file: the command's tab (one per file; running the command
-// again reveals it) and any number of NotePDF editors.
+// again reveals it) and any number of Hossam NotePDF editors.
 const panels = new Map<string, Set<vscode.WebviewPanel>>();
 const timers = new Map<string, NodeJS.Timeout>();
 
@@ -40,7 +40,7 @@ export function registerPreview(context: vscode.ExtensionContext, log: (line: st
       const config = vscode.workspace.getConfiguration('workbench');
       const associations = config.inspect<Record<string, string>>('editorAssociations')?.globalValue ?? {};
       await config.update('editorAssociations', { ...associations, '*.md': VIEW_TYPE }, vscode.ConfigurationTarget.Global);
-      vscode.window.showInformationMessage(vscode.l10n.t('NotePDF now opens .md files. To undo, remove "*.md" from the workbench.editorAssociations setting.'));
+      vscode.window.showInformationMessage(vscode.l10n.t('Hossam NotePDF now opens .md files. To undo, remove "*.md" from the workbench.editorAssociations setting.'));
     }),
     vscode.workspace.onDidChangeTextDocument((event) => schedule(context, event.document.uri.fsPath, log)),
     vscode.workspace.onDidChangeConfiguration((event) => {

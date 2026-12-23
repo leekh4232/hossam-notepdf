@@ -2,7 +2,7 @@
 
 <img src="media/icon.png" width="112" alt="">
 
-# NotePDF
+# Hossam NotePDF
 
 **Jupyter 노트북(.ipynb) · 마크다운(.md) · HTML(.html)을 우클릭 한 번으로 종이 규격 PDF로. PDF에는 줄노트 필기 영역도 붙입니다.**
 
@@ -26,7 +26,7 @@ Python도 Chromium도 설치하지 않습니다. VS Code 안에서 렌더링부�
 
 ## AI로 쓰기
 
-Claude Code 같은 AI 에이전트에게 말로 부탁해 PDF 변환과 필기 영역 추가를 맡길 수 있습니다. AI가 변환 스크립트를 새로 짜지 않고 NotePDF 명령을 실행하므로 AI 사용량이 줄어듭니다.
+Claude Code 같은 AI 에이전트에게 말로 부탁해 PDF 변환과 필기 영역 추가를 맡길 수 있습니다. AI가 변환 스크립트를 새로 짜지 않고 Hossam NotePDF 명령을 실행하므로 AI 사용량이 줄어듭니다.
 
 - "`lecture01.ipynb`에서 `answer` 태그가 달린 정답 셀을 빼고 PDF로 바꿔 줘"
 - "이 폴더의 마크다운을 모두 B5 용지, 어두운 테마 PDF로 만들어 줘"
@@ -34,7 +34,7 @@ Claude Code 같은 AI 에이전트에게 말로 부탁해 PDF 변환과 필기 �
 
 ### 소통 방식
 
-AI가 터미널에서 NotePDF 명령줄을 실행하고, 출력된 PDF 경로로 결과를 확인합니다. AI와 프로그램을 잇는 규격인 MCP를 쓰지 않으므로 서버를 따로 등록하지 않습니다.
+AI가 터미널에서 Hossam NotePDF 명령줄을 실행하고, 출력된 PDF 경로로 결과를 확인합니다. AI와 프로그램을 잇는 규격인 MCP를 쓰지 않으므로 서버를 따로 등록하지 않습니다.
 
 | 방식 | 할 수 있는 일 | 필요한 것 |
 |:--|:--|:--|
@@ -50,7 +50,7 @@ AI가 터미널에서 NotePDF 명령줄을 실행하고, 출력된 PDF 경로로
 > [!IMPORTANT]
 > **실제로 측정한 값이 아니라 Claude Code가 추정한 값입니다. 작업과 모델, 대화 길이에 따라 달라집니다.**
 
-| 작업 | AI에게 직접 시킬 때 | NotePDF를 쓰게 할 때 | 예상 감소율 |
+| 작업 | AI에게 직접 시킬 때 | Hossam NotePDF를 쓰게 할 때 | 예상 감소율 |
 |:--|:--|:--|:--|
 | 노트북 · 마크다운을 쪽 나눔과 테마를 갖춘 PDF로 변환 | 변환 스크립트와 CSS를 쓰고, 오류와 잘린 쪽을 보며 고침 | `convert` 명령 한 번과 저장 경로 확인 | 60~85% |
 | PDF 쪽마다 필기 영역 추가 | 쪽 크기와 줄 간격을 계산하는 스크립트를 쓰고 고침 | `note` 명령 한 번과 저장 경로 확인 | 70~90% |
@@ -68,7 +68,7 @@ AI가 터미널에서 NotePDF 명령줄을 실행하고, 출력된 PDF 경로로
 
 | | |
 |:--|:--|
-| 🖱️ **우클릭 한 번** | 탐색기 · 에디터 탭 · 편집기 본문 · 노트북 셀 · 명령 팔레트(`NotePDF:`로 검색) 어디서든. 탐색기에서 여러 파일을 골라 한꺼번에 변환 |
+| 🖱️ **우클릭 한 번** | 탐색기 · 에디터 탭 · 편집기 본문 · 노트북 셀 · 명령 팔레트(`Hossam NotePDF:`로 검색) 어디서든. 탐색기에서 여러 파일을 골라 한꺼번에 변환 |
 | 📐 **용지 규격** | A3 · A4 · A5 · B4 · B5 · Letter · Legal · 16:9 와이드 · 태블릿 7종(iPad · Galaxy Tab), 세로/가로 |
 | ✂️ **똑똑한 페이지 나누기** | 글줄 · 표 행 · 그림 중간에서는 자르지 않음 |
 | 🎨 **테마** | 페이지 테마 3종, 코드 하이라이트 11종 |
@@ -86,7 +86,7 @@ AI가 터미널에서 NotePDF 명령줄을 실행하고, 출력된 PDF 경로로
 
 ## 설치
 
-Marketplace에서 **NotePDF**를 검색하거나, 명령 팔레트(`Ctrl/Cmd+P`)에서:
+Marketplace에서 **Hossam NotePDF**를 검색하거나, 명령 팔레트(`Ctrl/Cmd+P`)에서:
 
 ```
 ext install leekh.ipynb-pdf-converter
@@ -123,10 +123,10 @@ ext install leekh.ipynb-pdf-converter
 
 #### 기본 뷰어로 쓰기
 
-같은 미리보기를 `.md` 편집기(**NotePDF 마크다운 뷰어**, viewType `notepdf.markdownViewer`)로도 열 수 있음. 처음에는 텍스트 편집기가 기본이고, 아래 중 하나로 바꿈
+같은 미리보기를 `.md` 편집기(**Hossam NotePDF 마크다운 뷰어**, viewType `notepdf.markdownViewer`)로도 열 수 있음. 처음에는 텍스트 편집기가 기본이고, 아래 중 하나로 바꿈
 
-- 명령 팔레트 → **NotePDF: NotePDF를 마크다운 기본 뷰어로 설정**(Use NotePDF as Default Markdown Viewer). 사용자 설정에 아래 연결을 추가함
-- `.md` 탭 → 명령 팔레트 **Reopen Editor With…**(`workbench.action.reopenWithEditor`) → **Configure default editor for '*.md'…** → **NotePDF 마크다운 뷰어**
+- 명령 팔레트 → **Hossam NotePDF: Hossam NotePDF를 마크다운 기본 뷰어로 설정**(Use Hossam NotePDF as Default Markdown Viewer). 사용자 설정에 아래 연결을 추가함
+- `.md` 탭 → 명령 팔레트 **Reopen Editor With…**(`workbench.action.reopenWithEditor`) → **Configure default editor for '*.md'…** → **Hossam NotePDF 마크다운 뷰어**
 - `settings.json`에 직접 적음
 
 ```json
@@ -222,7 +222,7 @@ node $cli convert 문서.md
 
 ## 설정
 
-설정 UI에서 **NotePDF** 섹션(필기 영역 설정은 **필기 영역** 섹션)을 열면 중요도순으로 나옵니다. 자주 쓰는 값만 `settings.json`에 적으면:
+설정 UI에서 **Hossam NotePDF** 섹션(필기 영역 설정은 **필기 영역** 섹션)을 열면 중요도순으로 나옵니다. 자주 쓰는 값만 `settings.json`에 적으면:
 
 ```json
 {

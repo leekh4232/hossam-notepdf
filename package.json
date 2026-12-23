@@ -1,6 +1,6 @@
 {
   "name": "ipynb-pdf-converter",
-  "displayName": "NotePDF",
+  "displayName": "Hossam NotePDF",
   "description": "%description%",
   "version": "0.25.0",
   "publisher": "leekh",
@@ -42,53 +42,53 @@
       {
         "command": "ipynb-pdf-converter.convertToPdf",
         "title": "%cmd.convertToPdf.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.convertToPdfWithPassword",
         "title": "%cmd.convertToPdfWithPassword.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.convertToPdfTeacher",
         "title": "%cmd.convertToPdfTeacher.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.convertToPdfTeacherWithPassword",
         "title": "%cmd.convertToPdfTeacherWithPassword.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.addNotes",
         "title": "%note.cmd.addNotes.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.addNotesWithPassword",
         "title": "%note.cmd.addNotesWithPassword.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.addNotesTeacher",
         "title": "%note.cmd.addNotesTeacher.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.addNotesTeacherWithPassword",
         "title": "%note.cmd.addNotesTeacherWithPassword.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       },
       {
         "command": "ipynb-pdf-converter.previewMarkdown",
         "title": "%cmd.previewMarkdown.title%",
-        "category": "NotePDF",
+        "category": "Hossam NotePDF",
         "icon": "$(open-preview)"
       },
       {
         "command": "ipynb-pdf-converter.setDefaultMarkdownViewer",
         "title": "%cmd.setDefaultMarkdownViewer.title%",
-        "category": "NotePDF"
+        "category": "Hossam NotePDF"
       }
     ],
     "customEditors": [

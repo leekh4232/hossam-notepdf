@@ -10,7 +10,7 @@ import { expandPlaceholders, Host, isSupported, localDate, producePdf, readSetti
 import { addNotesToFile, readSettings as readNoteSettings, SUPPORTED as NOTE_SUPPORTED } from './notefile';
 import { Mark, parseMark } from './marks';
 
-const USAGE = `NotePDF command line: the conversions of the VS Code extension, without VS Code.
+const USAGE = `Hossam NotePDF command line: the conversions of the VS Code extension, without VS Code.
 
 Usage:
   node cli.js convert <file...> [options]   .ipynb / .md / .html → PDF

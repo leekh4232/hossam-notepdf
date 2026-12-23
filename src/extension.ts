@@ -23,7 +23,7 @@ const COMMANDS: { id: string; withPassword: boolean; teacher?: boolean }[] = [
 ];
 
 export function activate(context: vscode.ExtensionContext): void {
-  outputChannel = vscode.window.createOutputChannel('NotePDF');
+  outputChannel = vscode.window.createOutputChannel('Hossam NotePDF');
 
   for (const { id, withPassword, teacher } of COMMANDS) {
     context.subscriptions.push(
@@ -79,7 +79,7 @@ export function activate(context: vscode.ExtensionContext): void {
 // can open such a link, so only files inside an open workspace folder qualify.
 async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<void> {
   if (uri.path !== '/convert') {
-    vscode.window.showErrorMessage(`NotePDF: unknown link ${uri.path}`);
+    vscode.window.showErrorMessage(`Hossam NotePDF: unknown link ${uri.path}`);
     return;
   }
   const query = new URLSearchParams(uri.query);
@@ -94,8 +94,8 @@ async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Ur
   if (requested.length === 0 || rejected.length > 0) {
     vscode.window.showErrorMessage(
       requested.length === 0
-        ? 'NotePDF: the link names no file'
-        : `NotePDF: not a .ipynb, .md or .html file in an open workspace folder: ${rejected.join(', ')}`
+        ? 'Hossam NotePDF: the link names no file'
+        : `Hossam NotePDF: not a .ipynb, .md or .html file in an open workspace folder: ${rejected.join(', ')}`
     );
     return;
   }
@@ -103,7 +103,7 @@ async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Ur
   const markParam = query.get('mark');
   const mark = markParam === null ? undefined : parseMark(markParam);
   if (markParam !== null && mark === undefined) {
-    vscode.window.showErrorMessage(`NotePDF: unknown mark ${markParam} (use all, hossam or jussam)`);
+    vscode.window.showErrorMessage(`Hossam NotePDF: unknown mark ${markParam} (use all, hossam or jussam)`);
     return;
   }
   // password=<value> encrypts with that value; a bare "password" (empty value)
@@ -177,7 +177,7 @@ async function offerAutoUpdate(context: vscode.ExtensionContext): Promise<void> 
   await context.globalState.update(AUTO_UPDATE_OFFERED, true);
   const turnOn = 'Turn on auto-update';
   const choice = await vscode.window.showInformationMessage(
-    'NotePDF: extension auto-update is off, so fixes and new features will not arrive on their own. Turn it on for all extensions?',
+    'Hossam NotePDF: extension auto-update is off, so fixes and new features will not arrive on their own. Turn it on for all extensions?',
     turnOn,
     'Not now'
   );

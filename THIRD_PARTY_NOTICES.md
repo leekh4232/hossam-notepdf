@@ -1,10 +1,10 @@
 # Third-party notices
 
-NotePDF is released under the [MIT License](LICENSE). It includes the work below, each under its own license. The page themes `document.css` and `indigo.css` and the code themes `notepdf-dark.css` and `notepdf-light.css` are NotePDF's own.
+Hossam NotePDF is released under the [MIT License](LICENSE). It includes the work below, each under its own license. The page themes `document.css` and `indigo.css` and the code themes `notepdf-dark.css` and `notepdf-light.css` are Hossam NotePDF's own.
 
 ## highlight.js 11.11.1 (BSD-3-Clause)
 
-Bundled code, and the syntax theme sheets in `media/themes` other than NotePDF's own: `atom-one-dark`, `atom-one-light` (both by Daniel Gamage), `dracula`, `github`, `github-dark`, `monokai`, `nord`, `vs2015`. `leekh.css` is a changed copy of `github.css`.
+Bundled code, and the syntax theme sheets in `media/themes` other than Hossam NotePDF's own: `atom-one-dark`, `atom-one-light` (both by Daniel Gamage), `dracula`, `github`, `github-dark`, `monokai`, `nord`, `vs2015`. `leekh.css` is a changed copy of `github.css`.
 
 ```text
 BSD 3-Clause License

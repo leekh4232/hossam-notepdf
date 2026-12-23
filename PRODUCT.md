@@ -19,7 +19,7 @@ web
 
 ## Product Purpose
 
-NotePDF는 Jupyter 노트북(.ipynb)·마크다운(.md)·HTML(.html)을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF 페이지마다 줄노트 필기 영역을 붙이는 VS Code 확장이다. 소개 페이지는 hossam.kr 브랜딩 사이트의 하위 제품 페이지 중 첫 샘플이다. 제품마다 서로 다른 디자인을 적용한다(2026-12-09 사용자 결정). 나머지 제품 페이지(ipynb-md-view, open-with-slidev, vsmdir, repo-sync, soriamp)는 각자 다른 디자인 세계를 고른다. 모든 제품 페이지는 단일 페이지다.
+Hossam NotePDF는 Jupyter 노트북(.ipynb)·마크다운(.md)·HTML(.html)을 우클릭 한 번으로 종이 규격 PDF로 바꾸고, PDF 페이지마다 줄노트 필기 영역을 붙이는 VS Code 확장이다. 소개 페이지는 hossam.kr 브랜딩 사이트의 하위 제품 페이지 중 첫 샘플이다. 제품마다 서로 다른 디자인을 적용한다(2026-12-09 사용자 결정). 나머지 제품 페이지(ipynb-md-view, open-with-slidev, vsmdir, repo-sync, soriamp)는 각자 다른 디자인 세계를 고른다. 모든 제품 페이지는 단일 페이지다.
 
 ## Positioning
 
@@ -45,9 +45,9 @@ Python·nbconvert·Playwright·Chromium 없이 VS Code 안에서 렌더링부터
 
 ## Brand Commitments
 
-- 이름: NotePDF, 제작자 이광호(아이티윌 강사), 도메인 hossam.kr 계열
+- 이름: Hossam NotePDF, 제작자 이광호(아이티윌 강사), 도메인 hossam.kr 계열
 - 사용자가 원하는 방향: 모던하고 단정할 것. 너무 파격적이지 않을 것. 클로드가 만든 티가 나지 않을 것 (바인딩 제약으로만 기록하며 확장하지 않음)
-- NotePDF 페이지의 방향은 사용자가 "필기 여백"으로 고름 (2026-12-09). 페이지가 NotePDF 결과물 한 장처럼 놓이고, 왼쪽이 원본, 오른쪽이 줄노트 필기 영역임. 사용자가 완성본을 승인함 (2026-12-09)
+- Hossam NotePDF 페이지의 방향은 사용자가 "필기 여백"으로 고름 (2026-12-09). 페이지가 Hossam NotePDF 결과물 한 장처럼 놓이고, 왼쪽이 원본, 오른쪽이 줄노트 필기 영역임. 사용자가 완성본을 승인함 (2026-12-09)
 - 바이마르 카바레 전단 방향은 사용자가 철회함 (2026-12-09, 너무 파격적)
 - 미정: 제품 페이지들이 공유할 요소(hossam.kr 공통 메뉴의 모양과 위치)
 - 애플 감성은 사용자가 철회함 (2026-12-09). 방향 후보에 넣지 않는다

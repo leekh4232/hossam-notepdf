@@ -28,3 +28,7 @@
   .head nav.site { gap: 18px; }
   .head nav.site a { font-size: 14px; }
 }
+/* 휴대폰 폭에서는 이름과 설치 단추가 한 줄에 들어가게 hossam.kr 링크를 뺀다(바닥글에 같은 링크가 있음). */
+@media (max-width: 419px) {
+  .head .away { display: none; }
+}

@@ -407,10 +407,10 @@ def _():
 @fig('vsc-ext-search', 320)
 def _():
     s = vscode(40, 20, 640, 280, act=3, side_title='확장')
-    s += field(96, 82, 196, 'NotePDF', True)
+    s += field(96, 82, 196, 'Hossam NotePDF', True)
     s += rect(86, 122, 208, 70, '#37373d', None, 2)
     s += rect(96, 132, 36, 36, '#3346b8', None, 6) + t(114, 155, 'N', 16, '#fff', 700, 'middle')
-    s += t(142, 144, 'NotePDF', 14, '#fff', 700) + t(142, 162, 'leekh', 12, VS_DIM)
+    s += t(142, 144, 'Hossam NotePDF', 14, '#fff', 700) + t(142, 162, 'leekh', 12, VS_DIM)
     b, _ = button(240, 156, '설치', True, 48)
     s += b + mark(1, 96, 82, 196, 30) + mark(2, 240, 156, 48, 30, 'right')
     s += t(330, 176, '게시자가 leekh인지 확인', 13, '#cfd3dc')
@@ -422,7 +422,7 @@ def _():
     s = vscode(40, 20, 640, 280, act=3, side_title='설치됨')
     s += rect(86, 80, 208, 56, '#37373d', None, 2)
     s += rect(96, 88, 36, 36, '#3346b8', None, 6) + t(114, 111, 'N', 16, '#fff', 700, 'middle')
-    s += t(142, 102, 'NotePDF', 14, '#fff', 700) + t(142, 120, 'leekh', 12, VS_DIM)
+    s += t(142, 102, 'Hossam NotePDF', 14, '#fff', 700) + t(142, 120, 'leekh', 12, VS_DIM)
     s += t(272, 113, '⚙', 15, VS_TXT, 400, 'middle')
     return s + hl(86, 80, 208, 56) + badge(330, 108, 1) + t(350, 113, '설치됨 목록에 보이면 성공', 13, '#cfd3dc')
 

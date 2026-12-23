@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.25.1] - 2026-12-23
+
+### 변경
+- **확장 이름을 Hossam NotePDF로 바꿨습니다.** 명령 범주, 설정 섹션, 마크다운 뷰어, 출력 창 이름도 Hossam NotePDF입니다. 확장 ID(`leekh.ipynb-pdf-converter`)와 설정 이름(`notepdf.*`)은 그대로라 업데이트만 하면 됩니다.
+
 ## [0.25.0] - 2026-12-21
 
 ### 추가

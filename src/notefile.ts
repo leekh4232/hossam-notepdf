@@ -180,7 +180,7 @@ export async function addNotesToFile(
   try {
     fontBytes = await readTextFont(host.mediaDir);
   } catch {
-    throw new Error(t('Bundled font missing (media/fonts/NanumGothic.ttf). Reinstall the NotePDF extension.'));
+    throw new Error(t('Bundled font missing (media/fonts/NanumGothic.ttf). Reinstall the Hossam NotePDF extension.'));
   }
 
   // 3. Layout.
