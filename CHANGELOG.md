@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.25.3] - 2026-12-23
+
+### 변경
+- GitHub 저장소 이름을 [leekh4232/hossam-notepdf](https://github.com/leekh4232/hossam-notepdf)로 바꿨습니다. 옛 주소는 새 주소로 자동으로 넘어갑니다.
+
 ## [0.25.2] - 2026-12-23
 
 ### 변경

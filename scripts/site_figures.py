@@ -472,7 +472,7 @@ def _():
 
 @fig('gh-vsix', 300)
 def _():
-    s = chrome(40, 20, 640, 260, 'Releases · notepdf', 'github.com/leekh4232/notepdf/releases/latest')
+    s = chrome(40, 20, 640, 260, 'Releases · hossam-notepdf', 'github.com/leekh4232/hossam-notepdf/releases/latest')
     s += t(70, 116, 'v0.25.0', 22, INK, 700) + rect(160, 98, 54, 22, '#1a7f37', None, 11) + t(187, 114, 'Latest', 12, '#fff', 600, 'middle')
     s += t(70, 156, 'Assets', 15, INK, 700)
     s += rect(70, 168, 580, 34, '#fff', '#d0d7de', 6) + t(86, 190, 'ipynb-pdf-converter-0.25.0.vsix', 13, BLUE, 600)
