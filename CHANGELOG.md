@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.25.2] - 2026-12-23
+
+### 변경
+- 소개 페이지 주소를 [hnp.hossam.kr](https://hnp.hossam.kr/)로 옮겼습니다. 옛 주소 notepdf.hossam.kr은 더 이상 열리지 않습니다.
+
 ## [0.25.1] - 2026-12-23
 
 ### 변경
