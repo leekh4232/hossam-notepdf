@@ -4,7 +4,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.26.0] - 2026-12-23
 
 ### 추가
 - 명령 **불편한 점 보내기**(Send Feedback)를 추가했습니다. 제목과 내용을 적어 전송하면 [이 저장소](https://github.com/leekh4232/hossam-notepdf/issues)의 공개 이슈로 등록됩니다. 처음 보낼 때 브라우저에서 GitHub에 로그인하며, 로그인 정보는 VS Code의 비밀 저장소에만 보관합니다. 함께 보내는 정보는 확장 이름 · 버전과 운영체제 이름 · 버전뿐이고, 보내지 못하면 쓴 글이 그대로 남습니다.
