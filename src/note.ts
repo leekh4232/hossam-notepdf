@@ -1,7 +1,8 @@
 // Port of pdf2note.py: adds a ruled note area and a header band to every page.
 // Pure pdf-lib; no vscode API, so it can be exercised from Node.
-import { PDFDocument, PDFEmbeddedPage, PDFFont, PDFImage, PDFPage, degrees, rgb } from '@cantoo/pdf-lib';
+import { PDFDocument, PDFEmbeddedPage, PDFFont, PDFImage, PDFName, PDFNumber, PDFPage, PageBoundingBox, degrees, rgb } from '@cantoo/pdf-lib';
 import fontkit from '@cantoo/fontkit';
+import { drawAnnotations, drawFieldValues, hasBookmarks, Leftover } from './annotations';
 import { t } from './messages';
 
 // Everything in pt. The reference values apply to an A4-portrait body and are
@@ -18,6 +19,7 @@ const HEADER_COLOR = rgb(0.5, 0.5, 0.5);
 const HEADER_HEIGHT_RATIO = 1.5; // band height = font size × ratio
 const HEADER_PAD_X_RATIO = 24 / 18;
 const FEEDBACK_GAP = 14;
+const BANNER_MAX_SHARE = 0.5; // of the height below the original
 const DIVIDER_COLOR = rgb(0.75, 0.75, 0.75);
 
 const DIVIDER_WIDTH = 0.7;
@@ -73,13 +75,15 @@ export interface NoteOptions {
   banner: ImageBytes | null; // feedback mode, landscape pages only
   mark: ImageBytes | null; // teacher mode: replaces the header text
   markHeight: number; // reference pt (20)
-  onProgress?: (done: number, total: number) => void;
+  onProgress?: (done: number, total: number) => Promise<void> | void;
 }
 
 export interface NoteResult {
   doc: PDFDocument;
   pages: number;
   warnings: string[];
+  // What the source has and the note PDF does not.
+  leftover: Leftover & { bookmarks: boolean; lostPages: number };
 }
 
 // The source needs a password to open (owner-only protection is opened silently).
@@ -113,14 +117,14 @@ export async function loadSource(input: Uint8Array, password?: string): Promise<
     } else if (encrypted || /password/i.test(message)) {
       throw new WrongPasswordError();
     } else {
-      throw new Error(t('Not a readable PDF ({0})', message));
+      throw new Error(t('The PDF is damaged and cannot be read'));
     }
   }
   let pageCount: number;
   try {
     pageCount = doc.getPageCount(); // a truncated file parses but has no page tree
-  } catch (error) {
-    throw new Error(t('Not a readable PDF ({0})', error instanceof Error ? error.message : String(error)));
+  } catch {
+    throw new Error(t('The PDF is damaged and cannot be read'));
   }
   if (pageCount === 0) {
     throw new Error(t('The PDF has no pages'));
@@ -136,24 +140,49 @@ export async function addNoteArea(src: PDFDocument, options: NoteOptions): Promi
   const banner = options.banner ? await embedImage(out, options.banner.bytes, warnings, t('Feedback banner')) : null;
   const mark = options.mark ? await embedImage(out, options.mark.bytes, warnings, t('Instructor mark')) : null;
   const total = src.getPageCount();
+  await drawFieldValues(src, options.fontBytes);
+  // Pages a cut-off file lists but no longer holds are skipped by pdf-lib.
+  const listed = src.catalog.Pages().lookupMaybe(PDFName.of('Count'), PDFNumber)?.asNumber() ?? total;
+  const leftover = { links: 0, comments: 0, bookmarks: hasBookmarks(src), lostPages: Math.max(0, listed - total) };
 
   for (let i = 0; i < total; i++) {
-    const srcPage = src.getPage(i);
-    // A page without a content stream (a blank sheet) cannot be embedded
-    // (pdf-lib only complains at save time), so lay it out as an empty
-    // original of the same size.
-    let embedded: PDFEmbeddedPage | null = null;
-    if (srcPage.node.Contents()) {
-      try {
-        embedded = await out.embedPage(srcPage);
-      } catch (error) {
-        throw new Error(t('Page {0} cannot be embedded ({1})', i + 1, error instanceof Error ? error.message : String(error)));
-      }
+    try {
+      const srcPage = src.getPage(i);
+      const { links, comments } = drawAnnotations(srcPage);
+      leftover.links += links;
+      leftover.comments += comments;
+      // A page without a content stream (a blank sheet) cannot be embedded
+      // (pdf-lib only complains at save time), so lay it out as an empty
+      // original of the same size.
+      const box = visibleBox(srcPage);
+      const embedded = srcPage.node.Contents() ? await out.embedPage(srcPage, box) : null;
+      await embedded?.embed(); // here rather than while saving, to know the page a damage is on
+      buildNotePage(out, srcPage, box, embedded, i + 1, total, { font, banner, mark }, options);
+    } catch (error) {
+      throw error instanceof PaperTooSmallError ? error : new Error(t('Page {0} of the PDF is damaged and cannot be read', i + 1));
     }
-    buildNotePage(out, srcPage, embedded, i + 1, total, { font, banner, mark }, options);
-    options.onProgress?.(i + 1, total);
+    await options.onProgress?.(i + 1, total);
   }
-  return { doc: out, pages: total, warnings };
+  return { doc: out, pages: total, warnings, leftover };
+}
+
+class PaperTooSmallError extends Error {}
+
+// What a viewer shows of the page: the crop box, within the sheet.
+function visibleBox(page: PDFPage): PageBoundingBox {
+  const [media, crop] = [page.getMediaBox(), page.getCropBox()].map((box) => ({
+    left: Math.min(box.x, box.x + box.width),
+    bottom: Math.min(box.y, box.y + box.height),
+    right: Math.max(box.x, box.x + box.width),
+    top: Math.max(box.y, box.y + box.height),
+  }));
+  const box = {
+    left: Math.max(media.left, crop.left),
+    bottom: Math.max(media.bottom, crop.bottom),
+    right: Math.min(media.right, crop.right),
+    top: Math.min(media.top, crop.top),
+  };
+  return box.right > box.left && box.top > box.bottom ? box : media;
 }
 
 interface Assets {
@@ -173,6 +202,7 @@ function fitScale(w: number, h: number, boxW: number, boxH: number): number {
 function buildNotePage(
   out: PDFDocument,
   srcPage: PDFPage,
+  box: PageBoundingBox,
   embedded: PDFEmbeddedPage | null,
   pageNumber: number,
   total: number,
@@ -181,8 +211,8 @@ function buildNotePage(
 ): void {
   // /Rotate pages (scans) are laid out as they are displayed.
   const rotation = ((srcPage.getRotation().angle % 360) + 360) % 360;
-  const rawW = embedded ? embedded.width : srcPage.getWidth();
-  const rawH = embedded ? embedded.height : srcPage.getHeight();
+  const rawW = box.right - box.left;
+  const rawH = box.top - box.bottom;
   const w = rotation % 180 ? rawH : rawW;
   const h = rotation % 180 ? rawW : rawH;
 
@@ -228,7 +258,7 @@ function buildNotePage(
       ? fitScale(w, h, bodyW - margin * 2, (bodyH - margin * 2) / 2)
       : fitScale(w, h, (bodyW - margin * 2) / 2, bodyH - margin * 2);
     if (fit <= 0) {
-      throw new Error(t('Paper too small for the original: {0}x{1} pt', pageW.toFixed(0), pageH.toFixed(0)));
+      throw new PaperTooSmallError(t('Paper too small for the original: {0}x{1} pt', pageW.toFixed(0), pageH.toFixed(0)));
     }
   }
 
@@ -248,10 +278,12 @@ function buildNotePage(
     note = { x1: margin, x2: bodyW - margin, yEnd: origY - margin * 2 };
     if (o.mode === 'feedback') {
       if (assets.banner) {
-        const bannerW = bodyW - margin * 2;
-        const bannerH = (bannerW * assets.banner.height) / assets.banner.width;
+        // As wide as the page, unless a square or tall banner would leave no room for notes.
+        const bannerScale = fitScale(assets.banner.width, assets.banner.height, bodyW - margin * 2, (origY - by - margin) * BANNER_MAX_SHARE);
+        const bannerW = assets.banner.width * bannerScale;
+        const bannerH = assets.banner.height * bannerScale;
         const bannerY = origY - FEEDBACK_GAP - bannerH;
-        bannerBox = { x: margin, y: bannerY, w: bannerW, h: bannerH };
+        bannerBox = { x: (bodyW - bannerW) / 2, y: bannerY, w: bannerW, h: bannerH };
         note.yEnd = bannerY - FEEDBACK_GAP;
       }
       divider = { x: bodyW / 2, yStart: by + margin, yEnd: note.yEnd };
@@ -333,8 +365,14 @@ function drawBandText(
   zoneBottom: number,
   zone: number
 ): void {
-  const text = supportedChars(font, rawText.normalize('NFC'));
+  let text = supportedChars(font, rawText.normalize('NFC'));
   if (!text) return;
+  const room = pageW - padX * 2;
+  if (font.widthOfTextAtSize(text, size) > room) {
+    const chars = Array.from(text);
+    while (chars.length > 1 && font.widthOfTextAtSize(`${chars.join('')}…`, size) > room) chars.pop();
+    text = `${chars.join('')}…`;
+  }
   const ascent = font.heightAtSize(size, { descender: false });
   const full = font.heightAtSize(size);
   const descent = ascent - full; // negative

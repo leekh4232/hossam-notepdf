@@ -3,7 +3,7 @@
 // Chrome) share it; each supplies its own capture() through Host.
 import * as path from 'path';
 import { promises as fs } from 'fs';
-import { PDFDict, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage, PDFRef, TextRenderingMode, popGraphicsState, pushGraphicsState, setCharacterSqueeze } from '@cantoo/pdf-lib';
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef } from '@cantoo/pdf-lib';
 import fontkit from '@cantoo/fontkit';
 import { renderNotebook, renderMarkdown } from './render';
 import { parseNotebook } from './notebook';
@@ -16,6 +16,7 @@ import { CancelledError, messageOf, t } from './messages';
 import { ConfigLike, settingsReader } from './settings';
 import { permissionFlags } from './note';
 import { Mark, MARK_HEIGHT, markLabel, markPath } from './marks';
+import { PT_PER_CSS_PX, TextLayer } from './textlayer';
 
 const SUPPORTED_EXTENSIONS = ['.ipynb', '.md', '.html'];
 
@@ -1835,9 +1836,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-// pdf-lib works in points; the page and the runs are in CSS px (1/96 in).
-const PT_PER_CSS_PX = 0.75;
-
 export async function generatePdfFromPages(
   pages: string[],
   texts: TextRun[][],
@@ -1856,8 +1854,7 @@ export async function generatePdfFromPages(
   pdf.registerFontkit(fontkit);
   const hasText = texts.some((page) => page.length > 0);
   const font = options.fontBytes && hasText ? await pdf.embedFont(options.fontBytes, { subset: true }) : undefined;
-  const supported = font ? new Set(font.getCharacterSet()) : new Set<number>();
-  const widthCache = new Map<number, number>();
+  const layer = font && new TextLayer(pdf, font);
   const W = pageWidthCss * PT_PER_CSS_PX;
   const H = pageHeightCss * PT_PER_CSS_PX;
   // Each page image already carries margins, paper color, header and footer;
@@ -1868,9 +1865,10 @@ export async function generatePdfFromPages(
     const bytes = Buffer.from(data, 'base64');
     const image = meta.includes('image/jpeg') ? await pdf.embedJpg(bytes) : await pdf.embedPng(bytes);
     page.drawImage(image, { x: 0, y: 0, width: W, height: H });
-    if (font) drawTextLayer(page, font, texts[i] ?? [], H, supported, widthCache);
+    layer?.draw(page, texts[i] ?? [], H);
     await options.checkpoint?.();
   }
+  layer?.finish();
   addOutline(pdf, options.outline ?? [], H);
   // Default permissions mirror secure_pdf_with_pikepdf in nb_convert.py
   // (annotations/forms only). An empty ownerPassword falls back to the user
@@ -1942,55 +1940,4 @@ function addOutline(pdf: PDFDocument, items: OutlineItem[], pageHeightPt: number
   };
   write(root);
   pdf.catalog.set(PDFName.of('Outlines'), root.ref);
-}
-
-// Writes each run as invisible text (render mode 3) stretched horizontally to
-// the width it has on the image, so selection lines up with what is shown.
-// Characters the font lacks (e.g. emoji) are left out of the layer.
-function drawTextLayer(
-  page: PDFPage,
-  font: PDFFont,
-  runs: TextRun[],
-  pageHeightPt: number,
-  supported: Set<number>,
-  widthCache: Map<number, number>
-): void {
-  for (const run of runs) {
-    let text = '';
-    for (const ch of run.t.replace(/\t/g, '    ')) {
-      if (supported.has(ch.codePointAt(0) ?? 0)) text += ch;
-    }
-    if (!text.trim()) continue;
-    const size = Math.max(1, run.fs * PT_PER_CSS_PX);
-    const natural = textWidth(font, text, widthCache) * size;
-    const target = run.w * PT_PER_CSS_PX;
-    const squeeze = natural > 0 ? clamp((target / natural) * 100, 1, 1000) : 100;
-    // Baseline about a third of an em below the middle of the line box.
-    const baseline = run.y + run.h / 2 + run.fs * 0.35;
-    page.pushOperators(pushGraphicsState(), setCharacterSqueeze(squeeze));
-    page.drawText(text, {
-      x: run.x * PT_PER_CSS_PX,
-      y: pageHeightPt - baseline * PT_PER_CSS_PX,
-      size,
-      font,
-      renderMode: TextRenderingMode.Invisible,
-    });
-    page.pushOperators(popGraphicsState());
-  }
-}
-
-// Width at size 1, summed from per-character advances (cached), which is far
-// cheaper than shaping every run and accurate enough for the stretch factor.
-function textWidth(font: PDFFont, text: string, cache: Map<number, number>): number {
-  let width = 0;
-  for (const ch of text) {
-    const code = ch.codePointAt(0) ?? 0;
-    let w = cache.get(code);
-    if (w === undefined) {
-      w = font.widthOfTextAtSize(ch, 1);
-      cache.set(code, w);
-    }
-    width += w;
-  }
-  return width;
 }

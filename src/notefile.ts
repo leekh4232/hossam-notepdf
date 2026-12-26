@@ -168,7 +168,7 @@ export async function addNotesToFile(
       settings.lineGap
     )
   );
-  const { doc, pages, warnings: layoutWarnings } = await addNoteArea(src, {
+  const { doc, pages, warnings: layoutWarnings, leftover } = await addNoteArea(src, {
     vars: { file: vars.file, date: vars.date },
     header: { text: settings.headerText, align: settings.headerAlign },
     footer: { text: settings.footerText, align: settings.footerAlign },
@@ -180,12 +180,18 @@ export async function addNotesToFile(
     banner,
     mark: markImage,
     markHeight: MARK_HEIGHT,
-    onProgress: (done, total) => {
-      if (host.isCancelled()) throw new CancelledError();
+    onProgress: async (done, total) => {
+      await checkpoint(host);
       report(t('Adding note areas… ({0}/{1})', done, total), base + (done / total) * (0.9 - base));
     },
   });
   layoutWarnings.forEach(warn);
+  if (ext === '.pdf') {
+    if (leftover.lostPages > 0) warn(t('Damaged pages of the PDF are missing: {0}', leftover.lostPages));
+    if (leftover.comments > 0) warn(t('Comments that hold no picture of themselves are missing: {0}', leftover.comments));
+    if (leftover.links > 0) warn(t('Links of the PDF cannot be clicked in the note PDF: {0}', leftover.links));
+    if (leftover.bookmarks) warn(t('Bookmarks of the PDF are not in the note PDF'));
+  }
 
   // 4. Password (same rule as the converter; AES-256). An empty
   //    ownerPassword falls back to the user password.
@@ -201,8 +207,7 @@ export async function addNotesToFile(
   // 5. Save without overwriting: "name (1).pdf", "name (2).pdf", …
   report(t('Saving…'), 0.95);
   const bytes = await doc.save();
-  await new Promise((resolve) => setImmediate(resolve)); // let a cancel click in
-  if (host.isCancelled()) throw new CancelledError();
+  await checkpoint(host);
   const outputPath = await savePdf(filePath, settings, vars, bytes);
   report(t('Done'), 1);
   host.log(
@@ -210,6 +215,12 @@ export async function addNotesToFile(
   );
 
   return { outputPath, pages, warnings: warnings.length };
+}
+
+// The work keeps the thread busy, so let a cancel click in now and then.
+async function checkpoint(host: NoteHost): Promise<void> {
+  await new Promise((resolve) => setImmediate(resolve));
+  if (host.isCancelled()) throw new CancelledError();
 }
 
 // Opens the source PDF; a password-protected source asks for its password once.
