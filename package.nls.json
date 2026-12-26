@@ -7,6 +7,7 @@
   "cmd.convertToPdfTeacherWithPassword.title": "Convert Notebook/Markdown/HTML to PDF (Teacher, with Password)",
   "cmd.previewMarkdown.title": "Preview Markdown in PDF Theme",
   "cmd.setDefaultMarkdownViewer.title": "Use Hossam NotePDF as Default Markdown Viewer",
+  "cmd.openHelp.title": "Help",
   "cmd.sendFeedback.title": "Send Feedback",
   "customEditor.markdownViewer.displayName": "Hossam NotePDF Markdown Viewer",
   "config.title": "Hossam NotePDF",

@@ -91,6 +91,11 @@
         "category": "Hossam NotePDF"
       },
       {
+        "command": "ipynb-pdf-converter.openHelp",
+        "title": "%cmd.openHelp.title%",
+        "category": "Hossam NotePDF"
+      },
+      {
         "command": "ipynb-pdf-converter.sendFeedback",
         "title": "%cmd.sendFeedback.title%",
         "category": "Hossam NotePDF"
@@ -240,6 +245,11 @@
           "command": "ipynb-pdf-converter.convertToPdfTeacherWithPassword",
           "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode",
           "group": "2_teacher@3"
+        },
+        {
+          "command": "ipynb-pdf-converter.openHelp",
+          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "group": "9_help@0"
         }
       ],
       "ipynb-pdf-converter.noteSubmenu": [
@@ -262,6 +272,11 @@
           "command": "ipynb-pdf-converter.addNotesTeacherWithPassword",
           "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode",
           "group": "2_teacher@3"
+        },
+        {
+          "command": "ipynb-pdf-converter.openHelp",
+          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "group": "9_help@0"
         }
       ],
       "editor/title": [

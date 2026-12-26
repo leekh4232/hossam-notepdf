@@ -7,6 +7,7 @@
   "cmd.convertToPdfTeacherWithPassword.title": "노트북/마크다운/HTML을 PDF로 변환 (강사 마크, 비밀번호)",
   "cmd.previewMarkdown.title": "PDF 테마로 마크다운 미리보기",
   "cmd.setDefaultMarkdownViewer.title": "Hossam NotePDF를 마크다운 기본 뷰어로 설정",
+  "cmd.openHelp.title": "도움말",
   "cmd.sendFeedback.title": "불편한 점 보내기",
   "customEditor.markdownViewer.displayName": "Hossam NotePDF 마크다운 뷰어",
   "config.title": "Hossam NotePDF",

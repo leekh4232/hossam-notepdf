@@ -40,7 +40,7 @@
 <article class="sheet"><div class="doc">
   <h1>사용법</h1>
   <p class="lede">예제 파일을 내려받아 그림과 똑같이 따라 하면서 Hossam NotePDF를 익히는 매뉴얼입니다. 실습 1부터 차례로 하면 노트북을 PDF로 바꾸는 일부터 필기 영역 추가, 정답 빼기까지 할 수 있습니다.</p>
-  <p class="figs-note">그림은 Hossam NotePDF 0.26.0을 맥의 VS Code 1.151 한국어 화면에서 찍은 것입니다. 윈도우에서도 메뉴 이름은 같고, 단축키와 <span class="ui">Finder에 표시</span> 같은 몇몇 항목만 다르게 보입니다. 그림을 누르면 크게 볼 수 있고, 휴대폰에서는 넓은 그림을 옆으로 밀어 봅니다.</p>
+  <p class="figs-note">그림은 Hossam NotePDF 0.26을 맥의 VS Code 1.151 한국어 화면에서 찍은 것입니다. 윈도우에서도 메뉴 이름은 같고, 단축키와 <span class="ui">Finder에 표시</span> 같은 몇몇 항목만 다르게 보입니다. 그림을 누르면 크게 볼 수 있고, 휴대폰에서는 넓은 그림을 옆으로 밀어 봅니다.</p>
 
   <ol class="toc">
     <li><a href="#ready">준비물과 설치</a></li>
@@ -119,7 +119,7 @@
   <ul class="figs">
     <li><strong>편집기 탭 우클릭</strong><figure class="shot"><a href="assets/shots/menu-tab.webp"><img src="assets/shots/menu-tab.webp" width="1420" height="840" alt="편집기 탭을 우클릭해 PDF로 변환 하위 메뉴를 연 화면" loading="lazy"></a><figcaption>열린 파일의 탭을 우클릭합니다.</figcaption></figure></li>
     <li><strong>편집기 본문 우클릭</strong><figure class="shot wide"><a href="assets/shots/menu-body.webp"><img src="assets/shots/menu-body.webp" width="1440" height="1004" alt="편집기 본문을 우클릭해 PDF로 변환 하위 메뉴를 연 화면" loading="lazy"></a><figcaption>글 위에서 우클릭합니다.</figcaption></figure></li>
-    <li><strong>노트북 셀의 … 단추</strong><figure class="shot"><a href="assets/shots/menu-cell.webp"><img src="assets/shots/menu-cell.webp" width="1440" height="808" alt="노트북 셀 도구 모음의 점 세 개 단추에서 PDF로 변환을 연 화면" loading="lazy"></a><figcaption>노트북 셀 오른쪽 위의 「…」 단추를 누릅니다. 셀 하나가 아니라 노트북 전체를 변환합니다.</figcaption></figure></li>
+    <li><strong>노트북 셀의 … 단추</strong><figure class="shot"><a href="assets/shots/menu-cell.webp"><img src="assets/shots/menu-cell.webp" width="1440" height="808" alt="노트북 셀 도구 모음의 점 세 개 단추에서 PDF로 변환을 연 화면" loading="lazy"></a><figcaption>셀을 한 번 눌러 고른 뒤 셀 오른쪽 위의 「…」 단추를 누릅니다. 셀 하나가 아니라 노트북 전체를 변환합니다.</figcaption></figure></li>
     <li><strong>명령 팔레트</strong>: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>(맥 <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>P</kbd>)를 누르고 <code>PDF로 변환</code>을 입력<figure class="shot"><a href="assets/shots/menu-palette.webp"><img src="assets/shots/menu-palette.webp" width="1280" height="580" alt="명령 팔레트에서 PDF로 변환을 검색한 화면" loading="lazy"></a><figcaption>명령 팔레트는 명령을 이름으로 찾는 입력창입니다. 지금 열린 파일에 적용합니다.</figcaption></figure></li>
   </ul>
   <p>VS Code 표시 언어가 한국어면 메뉴가 한글로, 그 밖의 언어면 영어로 나옵니다. <span class="ui">PDF로 변환</span>은 <span class="ui">Convert to PDF</span>, <span class="ui">필기 영역 추가</span>는 <span class="ui">Add Note Area</span>입니다.</p>
@@ -412,6 +412,19 @@
   </ul>
   <figure class="shot"><a href="assets/shots/warning.webp"><img src="assets/shots/warning.webp" width="960" height="340" alt="그림 하나를 넣지 못했다는 경고 알림과 Show Log 단추" loading="lazy"></a><figcaption>그림을 찾지 못하면 PDF는 만들어지고 경고가 뜹니다.</figcaption></figure>
   <figure class="shot wide"><a href="assets/shots/log.webp"><img src="assets/shots/log.webp" width="1440" height="1004" alt="출력 창에 찾지 못한 그림의 경로가 나온 화면" loading="lazy"></a><figcaption>로그의 ⚠️ 줄에 찾지 못한 그림의 이름과 위치가 나옵니다.</figcaption></figure>
+
+  <h3 id="help">도움말 열기</h3>
+  <p>쓰다가 막히면 VS Code 안에서 이 매뉴얼을 바로 열 수 있습니다. 0.26.1부터 있는 메뉴입니다.</p>
+  <ol class="steps">
+    <li><strong>도움말 고르기</strong>
+      파일을 우클릭하고 <span class="ui">PDF로 변환</span>이나 <span class="ui">필기 영역 추가</span>에 마우스를 올린 뒤, 맨 아래의 <span class="ui">도움말</span>을 누릅니다.
+      <figure class="shot wide"><a href="assets/shots/help-menu.webp"><img src="assets/shots/help-menu.webp" width="1440" height="1004" alt="PDF로 변환 하위 메뉴의 맨 아래에 도움말이 있는 화면" loading="lazy"></a><figcaption>① PDF로 변환 → ② 도움말</figcaption></figure></li>
+    <li><strong>웹 사이트 열기</strong>
+      VS Code가 외부 웹 사이트를 열지 물으면 주소가 <code>https://hnp.hossam.kr/usage.html</code>인지 보고 <span class="ui">열기</span>를 누릅니다. 기본 브라우저에 이 페이지가 열립니다.
+      <figure class="shot"><a href="assets/shots/help-dialog.webp"><img src="assets/shots/help-dialog.webp" width="960" height="320" alt="외부 웹 사이트를 열지 묻는 창에 매뉴얼 주소와 열기 단추가 있는 화면" loading="lazy"></a><figcaption>「열기」를 누르면 브라우저로 넘어갑니다.</figcaption></figure></li>
+  </ol>
+  <p>열어 둔 파일이 없을 때는 명령 팔레트(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, 맥 <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>P</kbd>)에 <code>NotePDF: 도움말</code>을 입력해 <span class="ui">Hossam NotePDF: 도움말</span>을 고릅니다.</p>
+  <figure class="shot"><a href="assets/shots/help-palette.webp"><img src="assets/shots/help-palette.webp" width="1120" height="300" alt="명령 팔레트에서 Hossam NotePDF: 도움말을 찾은 화면" loading="lazy"></a><figcaption>명령 팔레트에서 찾기</figcaption></figure>
 
   <h3 id="send">불편한 점 보내기</h3>
   <ol class="steps">
