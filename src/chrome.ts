@@ -2,7 +2,7 @@
 // page (buildCaptureHtml) and hands back the page images. Chrome is driven
 // over the DevTools protocol on a pipe (--remote-debugging-pipe), so no
 // browser automation package is needed.
-import { ChildProcess, spawn } from 'child_process';
+import { ChildProcess, spawn, spawnSync } from 'child_process';
 import { existsSync, promises as fs, rmSync } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -85,7 +85,7 @@ export class Browser {
   private gone: Error | undefined;
   // Ctrl+C or a crash of ours must not leave the document's page behind.
   private readonly removeFiles = () => {
-    this.child.kill('SIGKILL');
+    this.kill();
     try {
       rmSync(path.join(this.tempDir, 'page.html'), { force: true });
       rmSync(this.tempDir, { recursive: true, force: true, maxRetries: 5 });
@@ -94,6 +94,14 @@ export class Browser {
       // seconds more. removeOldFiles() takes the rest.
     }
   };
+
+  // Windows ends only the process itself, and a page that is busy runs on in its own.
+  private kill(): void {
+    if (process.platform === 'win32' && this.child.pid && !this.gone) {
+      spawnSync('taskkill', ['/pid', String(this.child.pid), '/t', '/f'], { stdio: 'ignore', windowsHide: true });
+    }
+    this.child.kill('SIGKILL');
+  }
 
   private constructor(private readonly child: ChildProcess, private readonly tempDir: string) {
     const input = child.stdio[4] as Readable;
@@ -253,7 +261,7 @@ export class Browser {
       const exited = new Promise((resolve) => this.child.once('exit', resolve));
       this.send('Browser.close').catch(() => undefined);
       await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 3000))]);
-      this.child.kill('SIGKILL');
+      this.kill();
       // Until it is gone it writes to its profile, and the folder stays behind.
       await exited;
     }
