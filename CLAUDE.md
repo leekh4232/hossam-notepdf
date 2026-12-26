@@ -16,14 +16,14 @@ VS Code 확장 **Hossam NotePDF**(`leekh.ipynb-pdf-converter`, 예전 이름 Ipy
 
 ### 2. README와 소개 페이지 갱신
 
-기능이나 설정이 바뀌면 아래 파일을 모두 맞춥니다.
+기능이나 설정이 바뀌면 아래 파일을 모두 맞춥니다. `apps/`로 시작하는 파일은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소에 있고, 그 저장소의 `main`에 push하면 공개됩니다.
 
 | 파일 | 내용 |
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 배지, 한눈에 보기 표, 사용 방법, 설정 표(`<details>`), API |
-| `docs/index.html` | GitHub Pages 소개 페이지 https://hnp.hossam.kr (`docs/CNAME`). 다크 테마, 짧게 |
-| `docs/llms.txt` · `docs/robots.txt` · `docs/sitemap.xml` | AI · 크롤러용. `llms.txt`는 사이트 요약(마크다운)과 문서 링크. 각 html `<head>`에는 JSON-LD 구조화 데이터와 `llms.txt` 링크가 있습니다 |
-| `docs/assets/` | 소개 페이지 그림. README 그림의 다크 버전과 `icon.png` |
+| `apps/hossam-notepdf/index.html` | 소개 페이지 https://hossam.kr/apps/hossam-notepdf/. 다크 테마, 짧게 |
+| `apps/hossam-notepdf/llms.txt` | AI · 크롤러용. `llms.txt`는 사이트 요약(마크다운)과 문서 링크. 각 html `<head>`에는 JSON-LD 구조화 데이터와 `llms.txt` 링크가 있습니다 |
+| `apps/hossam-notepdf/assets/` | 소개 페이지 그림. README 그림의 다크 버전과 `icon.png` |
 | `media/readme/*.svg` → `*.png` | README 그림 원본과 렌더링 결과 |
 | `package.nls.json` · `package.nls.ko.json` | 명령 이름과 설정 설명(영어 · 한글) |
 
@@ -35,10 +35,10 @@ VS Code 확장 **Hossam NotePDF**(`leekh.ipynb-pdf-converter`, 예전 이름 Ipy
 ```sh
 rsvg-convert -z 2 media/readme/pipeline.svg -o media/readme/pipeline.png
 python3 scripts/darken_svg.py media/readme/pipeline.svg /tmp/pipeline-dark.svg
-rsvg-convert -z 2 /tmp/pipeline-dark.svg -o docs/assets/pipeline.png
+rsvg-convert -z 2 /tmp/pipeline-dark.svg -o <hossam-main 폴더>/apps/hossam-notepdf/assets/pipeline.png
 ```
 
-- 기능 · 명령 · 메뉴 · 요구 버전이 바뀌면 `docs/llms.txt`의 요약과 html `<head>`의 JSON-LD(`description` · `softwareRequirements`)도 맞춥니다. 페이지를 더하거나 빼면 `docs/sitemap.xml`도 고칩니다.
+- 기능 · 명령 · 메뉴 · 요구 버전이 바뀌면 `apps/hossam-notepdf/llms.txt`의 요약과 html `<head>`의 JSON-LD(`description` · `softwareRequirements`)도 맞춥니다. 페이지를 더하거나 빼면 hossam-main의 `sitemap.xml`도 고칩니다.
 - 바꾼 뒤 예전 표현이 남았는지 검색합니다 (예: 제거한 설정 이름, 옛 버전 번호).
 - `docs/**`와 `media/readme/**`는 `.vscodeignore`로 VSIX에서 빠집니다. 새 문서용 폴더를 만들면 거기에도 추가합니다.
 
@@ -91,8 +91,8 @@ git add -A && git commit -m "<type>: <요약>" && git push origin main
 
 > 앱 수정사항은 README.md와 앱 소개 웹 페이지까지만 반영함. HossamApps 카드와 블로그 글은 고치지 않고 총괄 팀장 똘똘이에게 넘김(2026-12-18 주인 결정)
 
-이 저장소에서 고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같습니다.
+고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같습니다.
 
 - README.md: 저장소 맨 위의 `README.md`
-- 앱 소개 웹 페이지: https://hnp.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 앱 소개 웹 페이지: https://hossam.kr/apps/hossam-notepdf/ , 원본은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소의 `apps/hossam-notepdf/` 폴더(2026-12-26에 이 저장소의 `docs/`에서 옮김)
 - 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam NotePDF」 카드와 카드 그림 `assets/img/apps/notepdf.jpg` (고치지 않고 똘똘이에게 넘김)
