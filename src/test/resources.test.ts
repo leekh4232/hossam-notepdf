@@ -5,6 +5,7 @@ import { promises as fs } from 'fs';
 import * as net from 'net';
 import * as path from 'path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'url';
 import { cli, code, convert, convertText, display, folder, notebook, pixels, RED_PNG, redSvg, warningsOf } from './helpers';
 
 const isRed = (page: string, least = 200) => assert.ok(pixels(page).count(255, 0, 0) >= least, 'the red picture is missing');
@@ -52,7 +53,7 @@ test('no other way of reading a local file or sending data out works', async () 
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as net.AddressInfo;
   const dir = await folder({ 'key.html': 'SECRET-2', 'key.txt': 'SECRET-2' });
-  const url = `file://${dir}/key.html`;
+  const url = pathToFileURL(path.join(dir, 'key.html')).href;
   await fs.writeFile(
     path.join(dir, 'doc.html'),
     `<iframe src="key.html"></iframe><iframe src="${url}"></iframe><object data="key.html"></object><embed src="key.html">
@@ -175,12 +176,13 @@ test('addresses in CSS are read like a browser does', async () => {
 
 test('a browser that does not start fails every file with exit code 1', async () => {
   const dir = await folder({ 'a.md': 'a', 'b.md': 'b' });
-  const result = await cli(['convert', path.join(dir, 'a.md'), path.join(dir, 'b.md'), '--no-user-settings', '--chrome', '/usr/bin/false']);
+  const result = await cli(['convert', path.join(dir, 'a.md'), path.join(dir, 'b.md'), '--no-user-settings', '--chrome', process.execPath]);
   assert.equal(result.exit, 1);
   assert.equal(result.stderr.match(/❌/g)?.length, 2);
 });
 
-test('stopping the command line removes its temporary files', async () => {
+// On Windows kill() ends the process at once, unlike Ctrl+C.
+test('stopping the command line removes its temporary files', { skip: process.platform === 'win32' }, async () => {
   const dir = await folder({ 'a.html': '<script>const end = Date.now() + 8000; while (Date.now() < end);</script>' });
   const tmp = await folder();
   const env = process.env.TMPDIR;

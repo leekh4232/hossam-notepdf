@@ -80,7 +80,7 @@ test('two conversions at once never share a file name', async () => {
   assert.ok(files.includes(path.join(dir, 'out', 'a.pdf')) && files.includes(path.join(dir, 'out', 'a (7).pdf')));
 });
 
-test('a PDF that cannot be written whole is not left behind', async () => {
+test('a PDF that cannot be written whole is not left behind', { skip: process.platform === 'win32' }, async () => {
   const dir = await folder({ 'a.pdf': await pdf() });
   // A file size limit stands in for a full disk.
   const command = `ulimit -f 1; trap '' XFSZ; "${process.execPath}" "${path.join(__dirname, '..', 'cli.js')}" note "${path.join(dir, 'a.pdf')}" --no-user-settings`;
@@ -94,8 +94,11 @@ test('common file errors are put into words', async () => {
   const reason = (work: Promise<unknown>) => work.then(() => '', messageOf);
   assert.match(await reason(fs.readFile(path.join(dir, 'none.md'))), /^File or folder not found: .*none\.md$/);
   assert.match(await reason(fs.readFile(dir)), /^This is a folder/);
-  await fs.chmod(dir, 0o555);
-  assert.match(await reason(savePdf(path.join(dir, 'a.md'), { outputDirectory: '', outputFileName: 'x' }, { name: 'a' }, Buffer.from(''))), /^No permission/);
-  await fs.chmod(dir, 0o755);
+  // Windows ignores the mode of a folder.
+  if (process.platform !== 'win32') {
+    await fs.chmod(dir, 0o555);
+    assert.match(await reason(savePdf(path.join(dir, 'a.md'), { outputDirectory: '', outputFileName: 'x' }, { name: 'a' }, Buffer.from(''))), /^No permission/);
+    await fs.chmod(dir, 0o755);
+  }
   assert.match(messageOf(Object.assign(new Error('x'), { code: 'ENOSPC' })), /disk is full/);
 });
