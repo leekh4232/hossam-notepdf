@@ -86,7 +86,13 @@ export class Browser {
   // Ctrl+C or a crash of ours must not leave the document's page behind.
   private readonly removeFiles = () => {
     this.child.kill('SIGKILL');
-    rmSync(this.tempDir, { recursive: true, force: true, maxRetries: 5 });
+    try {
+      rmSync(path.join(this.tempDir, 'page.html'), { force: true });
+      rmSync(this.tempDir, { recursive: true, force: true, maxRetries: 5 });
+    } catch {
+      // On Windows the processes of the browser hold its profile for some
+      // seconds more. removeOldFiles() takes the rest.
+    }
   };
 
   private constructor(private readonly child: ChildProcess, private readonly tempDir: string) {
@@ -123,7 +129,18 @@ export class Browser {
     return !this.gone;
   }
 
+  // What an earlier run could not remove. A day old, so nobody uses it now.
+  private static async removeOldFiles(): Promise<void> {
+    for (const name of await fs.readdir(os.tmpdir())) {
+      const dir = path.join(os.tmpdir(), name);
+      if (/^notepdf-\w{6}$/.test(name) && Date.now() - (await fs.stat(dir)).mtimeMs > 24 * 60 * 60 * 1000) {
+        await fs.rm(dir, { recursive: true, force: true }).catch(() => undefined);
+      }
+    }
+  }
+
   static async launch(chromePath: string): Promise<Browser> {
+    await Browser.removeOldFiles().catch(() => undefined);
     const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'notepdf-'));
     const args = [
       '--headless=new',

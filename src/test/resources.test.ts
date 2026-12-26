@@ -3,10 +3,11 @@
 import * as assert from 'node:assert/strict';
 import { promises as fs } from 'fs';
 import * as net from 'net';
+import * as os from 'os';
 import * as path from 'path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'url';
-import { Browser } from '../chrome';
+import { Browser, findChrome } from '../chrome';
 import { cli, code, convert, convertText, display, folder, notebook, pixels, RED_PNG, redSvg, warningsOf } from './helpers';
 
 const isRed = (page: string, least = 200) => assert.ok(pixels(page).count(255, 0, 0) >= least, 'the red picture is missing');
@@ -196,6 +197,17 @@ test('stopping the command line removes its temporary files', { skip: process.pl
     if (env === undefined) delete process.env.TMPDIR;
     else process.env.TMPDIR = env;
   }
+});
+
+test('files an earlier run left are removed a day later', async () => {
+  const make = () => fs.mkdtemp(path.join(os.tmpdir(), 'notepdf-'));
+  const [old, recent] = [await make(), await make()];
+  const twoDaysAgo = Date.now() / 1000 - 2 * 24 * 60 * 60;
+  await fs.writeFile(path.join(old, 'x'), '');
+  await fs.utimes(old, twoDaysAgo, twoDaysAgo);
+  await (await Browser.launch(findChrome())).close();
+  await assert.rejects(fs.access(old));
+  await fs.rm(recent, { recursive: true });
 });
 
 test('a browser slow to close leaves no files behind', { skip: process.platform === 'win32' }, async () => {
