@@ -143,5 +143,12 @@
   "Converted {0} of {1} files to PDF (password protected)": "{1}개 중 {0}개 파일을 PDF로 변환했습니다(비밀번호 보호)",
   ", {0} with images that could not be embedded": ", {0}개는 넣지 못한 이미지 있음",
   "Hossam NotePDF works only in trusted folders. If you trust this folder, trust it and run the command again.": "Hossam NotePDF는 신뢰하는 폴더에서만 동작합니다. 믿을 수 있는 폴더라면 신뢰로 바꾼 뒤 다시 실행하세요.",
-  "Manage Workspace Trust": "작업 영역 신뢰 관리"
+  "Manage Workspace Trust": "작업 영역 신뢰 관리",
+  "Hossam NotePDF: unknown link {0}": "Hossam NotePDF: 알 수 없는 링크입니다: {0}",
+  "Hossam NotePDF: the link names no file": "Hossam NotePDF: 링크에 변환할 파일이 없습니다",
+  "Hossam NotePDF: not a .ipynb, .md or .html file in an open workspace folder: {0}": "Hossam NotePDF: 열어 둔 폴더 안의 .ipynb, .md, .html 파일이 아닙니다: {0}",
+  "Hossam NotePDF: unknown mark {0} (use all, hossam or jussam)": "Hossam NotePDF: 알 수 없는 강사 마크입니다: {0} (all, hossam, jussam 중 하나를 쓰세요)",
+  "Hossam NotePDF: extension auto-update is off, so fixes and new features will not arrive on their own. Turn it on for all extensions?": "Hossam NotePDF: 확장 자동 업데이트가 꺼져 있어 고친 내용과 새 기능이 저절로 설치되지 않습니다. 모든 확장의 자동 업데이트를 켤까요?",
+  "Turn on auto-update": "자동 업데이트 켜기",
+  "Not now": "나중에"
 }

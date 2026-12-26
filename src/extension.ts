@@ -95,7 +95,7 @@ export function activate(context: vscode.ExtensionContext): void {
 // can open such a link, so only files inside an open workspace folder qualify.
 async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<void> {
   if (uri.path !== '/convert') {
-    vscode.window.showErrorMessage(`Hossam NotePDF: unknown link ${uri.path}`);
+    vscode.window.showErrorMessage(vscode.l10n.t('Hossam NotePDF: unknown link {0}', uri.path));
     return;
   }
   if (!requireTrust()) {
@@ -113,8 +113,8 @@ async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Ur
   if (requested.length === 0 || rejected.length > 0) {
     vscode.window.showErrorMessage(
       requested.length === 0
-        ? 'Hossam NotePDF: the link names no file'
-        : `Hossam NotePDF: not a .ipynb, .md or .html file in an open workspace folder: ${rejected.join(', ')}`
+        ? vscode.l10n.t('Hossam NotePDF: the link names no file')
+        : vscode.l10n.t('Hossam NotePDF: not a .ipynb, .md or .html file in an open workspace folder: {0}', rejected.join(', '))
     );
     return;
   }
@@ -122,7 +122,7 @@ async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Ur
   const markParam = query.get('mark');
   const mark = markParam === null ? undefined : parseMark(markParam);
   if (markParam !== null && mark === undefined) {
-    vscode.window.showErrorMessage(`Hossam NotePDF: unknown mark ${markParam} (use all, hossam or jussam)`);
+    vscode.window.showErrorMessage(vscode.l10n.t('Hossam NotePDF: unknown mark {0} (use all, hossam or jussam)', markParam));
     return;
   }
   // password=<value> encrypts with that value; a bare "password" (empty value)
@@ -194,11 +194,13 @@ async function offerAutoUpdate(context: vscode.ExtensionContext): Promise<void> 
     return;
   }
   await context.globalState.update(AUTO_UPDATE_OFFERED, true);
-  const turnOn = 'Turn on auto-update';
+  const turnOn = vscode.l10n.t('Turn on auto-update');
   const choice = await vscode.window.showInformationMessage(
-    'Hossam NotePDF: extension auto-update is off, so fixes and new features will not arrive on their own. Turn it on for all extensions?',
+    vscode.l10n.t(
+      'Hossam NotePDF: extension auto-update is off, so fixes and new features will not arrive on their own. Turn it on for all extensions?'
+    ),
     turnOn,
-    'Not now'
+    vscode.l10n.t('Not now')
   );
   if (choice === turnOn) {
     const on = config.inspect('autoUpdate')?.defaultValue === true ? true : 'on';
