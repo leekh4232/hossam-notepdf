@@ -121,6 +121,13 @@ blockquote {
   color: var(--code-fg, #f8f8f2);
   border: 1px solid var(--code-border, #44475a);
 }
+/* Paper does not scroll: a long line wraps, as in code cells. */
+.markdown-body pre,
+.markdown-body pre code,
+.jp-RenderedHTML pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* VS Code's default webview style gives <code> the editor theme's colour. */
 .markdown-body pre.hljs code {
   color: inherit;

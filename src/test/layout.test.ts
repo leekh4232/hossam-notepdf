@@ -63,6 +63,17 @@ test('an HTML document wider than the paper is shrunk to fit', async () => {
   assert.equal((await convertText('a.html', '<p>x</p>')).texts[0][0].fs, 16);
 });
 
+test('a long line of code wraps in every theme', async () => {
+  const line = `${'word '.repeat(60)}CODEEND`;
+  const raw = notebook({ cell_type: 'markdown', source: `\`\`\`\n${line}\n\`\`\`\n\n    ${'w'.repeat(300)}INDENTEND` }, code('1', [display({ 'text/html': `<pre>${line.replace('CODE', 'HTML')}</pre>` })]));
+  for (const pdfTheme of THEMES) {
+    const result = await convertText('a.ipynb', raw, { pdfTheme });
+    assert.ok(Math.max(...runEnds(result)) <= PAGE_W - MARGIN + 2, pdfTheme);
+    assert.match(result.text.replace(/\n/g, ''), /CODEEND.*INDENTEND.*HTMLEND/);
+    assert.deepEqual(warningsOf(result), []);
+  }
+});
+
 test('Markdown content past the right edge is reported', async () => {
   const result = await convertText('a.md', '<div style="width:1200px">wide box</div>');
   assert.equal(warningsOf(result).length, 1);
