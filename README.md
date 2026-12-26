@@ -324,7 +324,7 @@ node $cli convert 문서.md
 
 | 설정 | 기본값 | 설명 |
 |:--|:--|:--|
-| `imageFormat` | `png` | 무손실. `jpeg`는 보통 1/4 이하 크기 |
+| `imageFormat` | `png` | 무손실이며 글 위주 문서에서는 대개 더 작음. `jpeg`는 사진이 많은 문서의 크기를 크게 줄임 |
 | `jpegQuality` | `85` | 10-100 |
 | `deviceScaleFactor` | `3` | 렌더링 배율 1-5 |
 
