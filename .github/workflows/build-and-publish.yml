@@ -7,6 +7,8 @@ on:
 jobs:
   build-and-publish:
     if: contains(github.event.head_commit.message, 'build')
+    # One release at a time; a waiting one starts from what the last one pushed.
+    concurrency: release
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -14,6 +16,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -69,17 +73,18 @@ jobs:
           path: "*.vsix"
           if-no-files-found: error
 
-      # Trusted Publishing: needs a policy for this repo and workflow on the Marketplace publisher page
-      - name: Publish to VSCode Marketplace
-        run: npx --no-install vsce publish --no-dependencies --oidc
-
+      # Before publishing, which cannot be undone: when main has moved on, this
+      # push is refused and nothing is published. Then run the job again.
       - name: Commit and tag version bump
         run: |
           git add package.json package-lock.json
           git commit -m "chore: release v${{ steps.pkg.outputs.version }} [skip ci]"
           git tag "v${{ steps.pkg.outputs.version }}"
-          git push origin HEAD:main
-          git push origin "v${{ steps.pkg.outputs.version }}"
+          git push --atomic origin HEAD:main "v${{ steps.pkg.outputs.version }}"
+
+      # Trusted Publishing: needs a policy for this repo and workflow on the Marketplace publisher page
+      - name: Publish to VSCode Marketplace
+        run: npx --no-install vsce publish --no-dependencies --oidc
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
