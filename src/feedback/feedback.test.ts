@@ -8,6 +8,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 import https = require('https');
+import diskFs = require('fs');
 import { CLIENT_ID, REPO } from './config';
 import { Account, Cancelled, DeviceCode, Draft, DraftFile, EMPTY_DRAFT, FeedbackError, Issue, issueBody, Job, MaybeRegistered, SecretStore, send } from './github';
 import { FileLock } from './lock';
@@ -280,6 +281,23 @@ test('the draft already says "unknown" while the request is on its way', async (
   };
   await run(signedIn());
   assert.deepEqual(during, UNCERTAIN);
+});
+
+test('a draft that cannot be written leaves the last one whole', (t) => {
+  drafts.save(UNCERTAIN);
+  t.mock.method(diskFs, 'writeFileSync', (file: string) => {
+    fs.closeSync(fs.openSync(file, 'w')); // a full disk: opened and emptied, then refused
+    throw Object.assign(new Error('full'), { code: 'ENOSPC' });
+  });
+  drafts.save({ ...DRAFT, title: '새 제목' });
+  assert.deepEqual(drafts.load(), UNCERTAIN);
+});
+
+test('a draft file with missing or odd fields gives empty text', () => {
+  for (const content of ['{}', '[]', 'null', '{"title":null,"body":5}', '{"title":"잘린']) {
+    fs.writeFileSync(path.join(dir, 'draft.json'), content);
+    assert.deepEqual(drafts.load(), EMPTY_DRAFT, content);
+  }
 });
 
 test('a lock is held against live processes and taken over from dead ones', () => {

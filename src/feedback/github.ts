@@ -64,20 +64,25 @@ export class DraftFile {
   load(): Draft {
     try {
       const { title, body, uncertain } = JSON.parse(fs.readFileSync(this.file, 'utf-8'));
-      return { title: String(title), body: String(body), uncertain: uncertain === true };
+      const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+      return { title: text(title), body: text(body), uncertain: uncertain === true };
     } catch {
       return EMPTY_DRAFT;
     }
   }
 
   // The text is still in the form when this fails, so a failure stops nothing.
+  // Written next to the file and renamed: a full disk leaves the last draft whole.
   save(draft: Draft): void {
+    const next = `${this.file}.new`;
     try {
       if (draft.title.trim() || draft.body.trim()) {
         fs.mkdirSync(path.dirname(this.file), { recursive: true });
-        fs.writeFileSync(this.file, JSON.stringify(draft));
+        fs.writeFileSync(next, JSON.stringify(draft));
+        fs.renameSync(next, this.file);
       } else {
         fs.rmSync(this.file, { force: true });
+        fs.rmSync(next, { force: true });
       }
     } catch {
       // see above
