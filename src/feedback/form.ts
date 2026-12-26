@@ -63,7 +63,14 @@ class FeedbackForm implements vscode.Disposable {
       return;
     }
     if (!this.job) {
-      if (!this.formLock.tryAcquire()) {
+      let free: boolean;
+      try {
+        free = this.formLock.tryAcquire();
+      } catch (error) {
+        void cannotOpen(error);
+        return;
+      }
+      if (!free) {
         vscode.window.showInformationMessage(vscode.l10n.t('Send Feedback is already open in another VS Code window.'));
         return;
       }
@@ -345,6 +352,21 @@ function unexpected(job: Job): FeedbackError {
   return job.posting
     ? new MaybeRegistered(vscode.l10n.t('An unexpected error occurred while sending.'))
     : new FeedbackError(vscode.l10n.t('Not sent because of an unexpected error.'));
+}
+
+// The folder of this extension cannot be written to, so neither the lock nor the draft can be kept.
+async function cannotOpen(error: unknown): Promise<void> {
+  const github = vscode.l10n.t('Write on GitHub');
+  const choice = await vscode.window.showErrorMessage(
+    vscode.l10n.t(
+      'Send Feedback could not be opened because its files cannot be saved on this computer ({0}). Check the free disk space and the folder permissions and try again, or write on GitHub.',
+      (error as NodeJS.ErrnoException).code ?? '?'
+    ),
+    github
+  );
+  if (choice === github) {
+    openUrl(`${ISSUES_PAGE}/new`);
+  }
 }
 
 function maybeRegistered(): Part[] {

@@ -68,6 +68,8 @@
   "Add Note Area (Teacher, with Password)": "필기 영역 추가 (강사 마크, 비밀번호)",
   "Send Feedback": "불편한 점 보내기",
   "Send Feedback is already open in another VS Code window.": "다른 VS Code 창에서 「불편한 점 보내기」가 열려 있습니다.",
+  "Send Feedback could not be opened because its files cannot be saved on this computer ({0}). Check the free disk space and the folder permissions and try again, or write on GitHub.": "이 컴퓨터에 파일을 저장할 수 없어 「불편한 점 보내기」를 열지 못했습니다 ({0}). 디스크의 남은 공간과 폴더 권한을 확인한 뒤 다시 열거나, GitHub에서 직접 적어 주세요.",
+  "Write on GitHub": "GitHub에서 적기",
   "This will be posted as a public issue in this app's GitHub repository. Anyone can see the title, the description and the GitHub account that sent it, so do not include passwords or personal information.": "이 앱의 GitHub 저장소에 공개 이슈로 등록됩니다. 제목과 내용, 보낸 GitHub 계정은 누구나 볼 수 있으니 비밀번호나 개인 정보는 적지 마세요.",
   "Title": "제목",
   "A one-line summary": "한 줄로 줄인 제목",
