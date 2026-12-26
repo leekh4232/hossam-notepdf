@@ -1019,13 +1019,49 @@ ${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
     return tops.concat(bottoms).filter((y) => y > firstTop + 2);
   }
 
-  function computeCuts(totalH, pageH, boxes, forced) {
+  // Where the content ends (CSS px from the top of the root), without the space
+  // that only trails it: the margins of the last blocks, which reach into the
+  // boxes around them, and the leading under the last line. A page break drops
+  // such space, so it must not start a page of its own. Height, padding, a
+  // background or a border count as content.
+  function contentBottom(root, boxes) {
+    const rootTop = root.getBoundingClientRect().top;
+    const lastBox = boxes.reduce((max, b) => Math.max(max, b.bottom), 0);
+    // margin: the largest one at the end of el, as margins collapse
+    const trim = (el) => {
+      const cs = getComputedStyle(el);
+      let bottom = el.getBoundingClientRect().bottom - rootTop;
+      let margin = parseFloat(cs.marginBottom) || 0;
+      const solid =
+        parseFloat(cs.paddingBottom) > 0 ||
+        parseFloat(cs.borderBottomWidth) > 0 ||
+        (el !== root && cs.backgroundColor !== 'rgba(0, 0, 0, 0)');
+      if (solid) return { bottom, margin };
+      const last = Array.from(el.childNodes).reverse().find((node) => {
+        if (node.nodeType === Node.TEXT_NODE) return node.data.trim();
+        if (node.nodeType !== Node.ELEMENT_NODE) return false;
+        const { display, position } = getComputedStyle(node);
+        return display !== 'none' && position !== 'absolute' && position !== 'fixed';
+      });
+      if (!last) return { bottom, margin };
+      if (last.nodeType === Node.TEXT_NODE || getComputedStyle(last).display.startsWith('inline')) {
+        if (bottom - lastBox < parseFloat(cs.lineHeight) / 2) bottom = lastBox;
+        return { bottom, margin };
+      }
+      const inner = trim(last);
+      if (bottom - (last.getBoundingClientRect().bottom - rootTop) < inner.margin + 1) bottom = inner.bottom;
+      return { bottom, margin: Math.max(margin, inner.margin) };
+    };
+    return Math.max(trim(root).bottom, lastBox);
+  }
+
+  function computeCuts(totalH, contentEnd, pageH, boxes, forced) {
     const cuts = [];
     // A forced break that would leave the page empty (e.g. a heading right
     // after the cover, or two breaks back to back) is skipped.
     const hasContent = (from, to) => boxes.some((b) => b.top >= from - 0.5 && b.top < to);
     let y = 0;
-    while (y < totalH - 0.5) {
+    while (y < Math.min(contentEnd, totalH) - 0.5) {
       let end = Math.min(y + pageH, totalH);
       const nextForced = forced.find((f) => f > y + 1 && f < end && hasContent(y, f));
       if (nextForced !== undefined) {
@@ -1291,7 +1327,7 @@ ${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
     const originY = rect.top + view.scrollY;
     // A root element with a fixed height (html { height: 100% }) is shorter than its content.
     const totalH = framed ? Math.max(rect.height, target.scrollHeight) : rect.height;
-    const cuts = computeCuts(totalH, contentH, boxes, forced);
+    const cuts = computeCuts(totalH, contentBottom(target, boxes), contentH, boxes, forced);
     if (cuts.length === 0) cuts.push([0, 1]); // empty document: still one page
     const outline = collectOutline(target, cuts);
     const chunks = groupCuts(cuts, MAX_CHUNK_PX / scale);
