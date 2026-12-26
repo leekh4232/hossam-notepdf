@@ -70,7 +70,7 @@ export async function inlineImages(
 // Loads one image (path, file: or http(s) URL) as a data: URL; throws when it
 // cannot be read or is not an image.
 export async function loadAsDataUrl(src: string, baseDir: string): Promise<string> {
-  const bare = src.split(/[?#]/)[0];
+  let file = src.split(/[?#]/)[0];
   let bytes: Buffer;
   let mime: string | undefined;
   if (/^https?:/i.test(src)) {
@@ -81,11 +81,13 @@ export async function loadAsDataUrl(src: string, baseDir: string): Promise<strin
     bytes = Buffer.from(await response.arrayBuffer());
     const type = response.headers.get('content-type')?.split(';')[0].trim();
     mime = type?.startsWith('image/') ? type : undefined;
-  } else {
-    const file = src.startsWith('file:') ? fileURLToPath(src) : path.resolve(baseDir, safeDecode(bare));
+  } else if (src.startsWith('file:')) {
+    file = fileURLToPath(src);
     bytes = await fs.readFile(file);
+  } else {
+    ({ file, bytes } = await readLocal(src, file, baseDir));
   }
-  mime = mime ?? MIME_BY_EXT[path.extname(bare).toLowerCase()] ?? sniffMime(bytes);
+  mime = mime ?? MIME_BY_EXT[path.extname(file).toLowerCase()] ?? sniffMime(bytes);
   if (!mime) {
     throw new Error('not a recognised image format');
   }
@@ -105,13 +107,34 @@ function sniffMime(bytes: Buffer): string | undefined {
   return undefined;
 }
 
-// marked percent-encodes URLs; raw <img> tags may carry them unencoded.
-function safeDecode(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
+// In a path, "#", "?" and "%" may belong to a folder or file name ("C# notes")
+// or be URL syntax ("a.png?v=2", "%20"). The whole path is tried first, then
+// without a query on its last part, then cut at the first "?" or "#"; each
+// decoded, then as written.
+async function readLocal(src: string, bare: string, baseDir: string): Promise<{ file: string; bytes: Buffer }> {
+  let firstError: unknown;
+  const paths = [src, src.replace(/[?#][^/\\]*$/, ''), bare];
+  for (const candidate of new Set(paths.flatMap((p) => [decodePath(p), p]))) {
+    const file = path.resolve(baseDir, candidate);
+    try {
+      return { file, bytes: await fs.readFile(file) };
+    } catch (error) {
+      firstError ??= error;
+    }
   }
+  throw firstError;
+}
+
+// marked percent-encodes URLs but leaves a "%" of the name as it is, so only
+// the parts that decode are decoded.
+function decodePath(value: string): string {
+  return value.replace(/(?:%[0-9a-f]{2})+/gi, (encoded) => {
+    try {
+      return decodeURIComponent(encoded);
+    } catch {
+      return encoded;
+    }
+  });
 }
 
 function decodeEntities(value: string): string {

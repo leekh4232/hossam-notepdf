@@ -228,6 +228,9 @@ html, body {
 .jp-RenderedHTML th,
 .jp-RenderedHTML td {
   padding: 6px 12px;
+}
+
+.jp-RenderedHTML :is(th, td):where(:not([align])) {
   text-align: left;
 }
 

@@ -236,6 +236,9 @@
   border-bottom: 1px solid var(--indigo-line);
   padding: 0.4em 0.6em;
   vertical-align: top;
+}
+/* A cell with its own align (:--:, --:) keeps it. */
+[data-page-theme="indigo"] .np-document :is(th, td):where(:not([align])) {
   text-align: left;
 }
 /* Columns take the browser's automatic widths; the first column is not

@@ -26,7 +26,8 @@ out/test/**
 media/readme/**
 docs/**
 CLAUDE.md
-scripts/darken_svg.py
+AGENTS.md
+scripts/**
 .impeccable/**
 PRODUCT.md
 DESIGN.md
