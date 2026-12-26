@@ -2,7 +2,7 @@
   "name": "ipynb-pdf-converter",
   "displayName": "Hossam NotePDF",
   "description": "%description%",
-  "version": "0.26.1",
+  "version": "0.26.2",
   "publisher": "leekh",
   "icon": "media/icon.png",
   "repository": {
