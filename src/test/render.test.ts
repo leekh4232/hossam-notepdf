@@ -1,7 +1,9 @@
 // Notebooks and Markdown to HTML: what is shown, in which form.
+// The front matter examples are those of Hossam MD Viewer, which must agree.
 import * as assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildDocumentHtml, defaultSettings, Settings } from '../convert';
+import { renderMarkdown } from '../render';
 import { code, convertText, display, notebook, RED_GIF, warningsOf } from './helpers';
 
 const html = async (name: string, raw: string, settings: Partial<Settings> = {}): Promise<string> =>
@@ -14,6 +16,7 @@ test('text between two rules stays, front matter goes', async () => {
   for (const [source, ...words] of [
     ['---\n\n# 제목\n\n첫 문단\n\n---\n\n둘째\n', '제목', '첫 문단', '둘째'],
     ['---\n# 제목\n첫 문단\n---\n둘째\n', '제목', '첫 문단'],
+    ['---\n# 제목\n\n비고: 확인할 것\n\n---\n', '제목', '확인할 것'],
     ['---\n1. 이름: 가\n2. 값: 나\n---\n', '이름: 가', '값: 나'],
     ['# 글\n\n---\nTODO: 꼭 읽을 것\n---\n\n끝\n', '꼭 읽을 것'],
     ['---\ntitle: 글\nlayout: post\n---\n\n---\nNote: 꼭 읽을 것\n---\n\n끝\n', '꼭 읽을 것'],
@@ -23,7 +26,9 @@ test('text between two rules stays, front matter goes', async () => {
   }
   for (const source of [
     '---\ntitle: HIDE\ntags:\n- HIDE\nnested:\n  key: HIDE\n\n# HIDE\n---\n\n본문',
-    '---\n만든 날짜: HIDE\n링크: https://HIDE\n---\n본문',
+    '---\n제목: HIDE\n만든 날짜: HIDE\n목록: [\n  HIDE,\n]\n링크: https://HIDE\n---\n본문',
+    '---\ntitle: HIDE\n...\n본문',
+    '---\n# HIDE a comment\ntheme: HIDE\ninfo: |\n  ## HIDE\n\n  HIDE\n---\n본문',
     '\ufeff---\r\ntitle: HIDE\r\n---\r\n본문',
     '---\ntheme: HIDE\n---\n본문\n\n---\nlayout: HIDE\nimage: HIDE\n---\n\n가\n\n---\nname: HIDE\n---\n',
     '본문\n\n---\nlayout: HIDE\nclass: HIDE\n---\n\n가\n',
@@ -32,6 +37,8 @@ test('text between two rules stays, front matter goes', async () => {
     assert.doesNotMatch(out, /HIDE/);
     assert.match(out, /본문/);
   }
+  // Dropped lines still count, for the double click in the preview.
+  assert.match(renderMarkdown('---\na: 1\n---\n글\n', { sourceLines: true }), /<p data-line="3"/);
 });
 
 test('unusual notebook files are read or explained', async () => {
