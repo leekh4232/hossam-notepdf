@@ -1,10 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="236" viewBox="0 0 720 236" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif">
-  <!-- README: the three page themes side by side. -->
+  <!-- README: the four page themes side by side. -->
   <rect x="0.5" y="0.5" width="719" height="235" rx="14" fill="#ffffff" stroke="#d0d7de"/>
   <text x="20" y="22" font-size="12" font-weight="700" fill="#8c96a8">pdfTheme</text>
 
+  <!-- indigo -->
+  <g transform="translate(37 30)">
+    <rect x="0" y="0" width="106" height="150" rx="3" fill="#ffffff" stroke="#b6bec9"/>
+    <rect x="12" y="13" width="2.5" height="8" fill="#3b4cca"/><rect x="18" y="14" width="44" height="6" rx="2" fill="#242a33"/>
+    <rect x="12" y="26" width="70" height="3" rx="1.5" fill="#c7cdd8"/>
+    <rect x="12" y="33" width="58" height="3" rx="1.5" fill="#c7cdd8"/>
+    <rect x="12" y="44" width="82" height="28" rx="3" fill="#1c212c"/>
+    <rect x="18" y="50" width="12" height="3" rx="1.5" fill="#d4a9ea"/>
+    <rect x="33" y="50" width="22" height="3" rx="1.5" fill="#c8cdda"/>
+    <rect x="18" y="58" width="8" height="3" rx="1.5" fill="#c8cdda"/>
+    <rect x="29" y="58" width="30" height="3" rx="1.5" fill="#9ec889"/>
+    <rect x="18" y="66" width="36" height="3" rx="1.5" fill="#97b4f7"/>
+    <rect x="12" y="78" width="82" height="18" rx="2" fill="#e8eefc"/><rect x="12" y="78" width="2" height="18" fill="#2f4fb5"/>
+    <rect x="19" y="83" width="40" height="2.5" rx="1" fill="#9aa6c2"/>
+    <rect x="19" y="89" width="56" height="2.5" rx="1" fill="#9aa6c2"/>
+    <g stroke="#d0d7de" stroke-width="0.8">
+      <rect x="12" y="104" width="82" height="30" fill="#ffffff" stroke="none"/><line x1="12" y1="104" x2="94" y2="104"/><line x1="12" y1="134" x2="94" y2="134"/>
+      <rect x="12" y="104" width="82" height="8" fill="#f1f3f8" stroke="none"/>
+      <line x1="12" y1="112" x2="94" y2="112"/>
+      <line x1="12" y1="120" x2="94" y2="120"/>
+      <line x1="12" y1="127" x2="94" y2="127"/>
+    </g>
+    <text x="102" y="146" text-anchor="end" font-size="5" fill="#8c96a8">1 / 3</text>
+  </g>
+  <text x="90" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">indigo</text>
+  <text x="90" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">기본값 · 남색 강조선 제목</text>
+
   <!-- light -->
-  <g transform="translate(67 30)">
+  <g transform="translate(217 30)">
     <rect x="0" y="0" width="106" height="150" rx="3" fill="#ffffff" stroke="#b6bec9"/>
     <rect x="12" y="14" width="44" height="6" rx="2" fill="#242a33"/><rect x="12" y="22.5" width="82" height="1.2" fill="#1d6a73"/>
     <rect x="12" y="26" width="70" height="3" rx="1.5" fill="#c7cdd8"/>
@@ -27,11 +54,11 @@
     </g>
     <text x="102" y="146" text-anchor="end" font-size="5" fill="#8c96a8">1 / 3</text>
   </g>
-  <text x="120" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">light</text>
-  <text x="120" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">청록 제목 · 가로줄 표</text>
+  <text x="270" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">light</text>
+  <text x="270" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">청록 제목 · 가로줄 표</text>
 
   <!-- dark -->
-  <g transform="translate(307 30)">
+  <g transform="translate(397 30)">
     <rect x="0" y="0" width="106" height="150" rx="3" fill="#15191e" stroke="#353d46"/>
     <rect x="12" y="14" width="44" height="6" rx="2" fill="#dde2e7"/><rect x="12" y="22.5" width="82" height="1.2" fill="#7fc6cc"/>
     <rect x="12" y="26" width="70" height="3" rx="1.5" fill="#5c6570"/>
@@ -54,11 +81,11 @@
     </g>
     <text x="102" y="146" text-anchor="end" font-size="5" fill="#7d8694">1 / 3</text>
   </g>
-  <text x="360" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">dark</text>
-  <text x="360" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">같은 레이아웃 · 여백까지 어두움</text>
+  <text x="450" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">dark</text>
+  <text x="450" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">여백까지 어두운 종이</text>
 
   <!-- default -->
-  <g transform="translate(547 30)">
+  <g transform="translate(577 30)">
     <rect x="0" y="0" width="106" height="150" rx="3" fill="#ffffff" stroke="#b6bec9"/>
     <rect x="12" y="14" width="44" height="6" rx="2" fill="#24292f"/>
     <line x1="12" y1="23" x2="94" y2="23" stroke="#d0d7de" stroke-width="0.8"/>
@@ -87,6 +114,6 @@
     </g>
     <text x="102" y="146" text-anchor="end" font-size="5" fill="#8c96a8">1 / 3</text>
   </g>
-  <text x="600" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">default</text>
-  <text x="600" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">GitHub 문서 스타일 · 코드 줄 번호</text>
+  <text x="630" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#24292f">default</text>
+  <text x="630" y="222" text-anchor="middle" font-size="11.5" fill="#57606a">GitHub 스타일 · 줄 번호</text>
 </svg>
