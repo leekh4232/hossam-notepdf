@@ -33,6 +33,7 @@ export class Panel {
   disposed = new Emitter<void>();
   closed = false;
   active = false;
+  visible = true;
   viewColumn = 1;
   pages: string[] = []; // every html it was given
   options = {};

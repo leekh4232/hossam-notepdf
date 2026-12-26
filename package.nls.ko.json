@@ -82,7 +82,7 @@
   "config.watermarkImage.description": "첫 페이지 우측 상단에 고정할 이미지 (nb_convert.py의 --ssam 마크). 원본 파일 기준 상대 경로, 절대 경로 또는 http(s) URL. 비우면 없음.",
   "config.watermarkWidth.description": "워터마크 폭 (CSS px).",
   "config.allowRemoteImages.description": "문서가 참조하는 http(s) 이미지를 내려받습니다 (각 15초 제한). 끄면 빼고 출력 채널에 목록을 남깁니다. .html 문서의 http(s) CSS · 스크립트 · 글꼴에도 적용됩니다.",
-  "config.renderTimeoutSeconds.description": "웹뷰가 문서를 렌더링·캡처할 수 있는 최대 시간. 아주 긴 노트북이면 올리세요.",
+  "config.renderTimeoutSeconds.description": "웹뷰가 문서를 렌더링·캡처할 수 있는 최대 시간. 변환 탭이 가려진 동안은 세지 않습니다. 아주 긴 노트북이면 올리세요.",
   "config.teacherMode.description": "우클릭 메뉴와 명령 팔레트에 강사 마크 변환 · 필기 영역 추가 명령(각각 비밀번호 유무)을 추가합니다. 명령을 실행하면 통합 · 호쌤 · 쭈쌤 중 하나를 고르고, 고른 강사 마크(높이 20 px)를 모든 페이지 우측 상단에 headerText 대신 그립니다.",
   "config.pdfPageSize.enum.8": "iPad Pro 13\" (M4/M5, 패널 2752 × 2064 px)",
   "config.pdfPageSize.enum.9": "iPad Pro 11\" (M4/M5, 패널 2420 × 1668 px)",

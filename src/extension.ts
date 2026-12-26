@@ -385,15 +385,17 @@ async function captureInWebview(
   return new Promise((resolve, reject) => {
     const disposables: vscode.Disposable[] = [];
     const finish = (settle: () => void) => {
-      clearTimeout(timeout);
+      clearInterval(timer);
       disposables.forEach((d) => d.dispose());
       panel.dispose();
       settle();
     };
-    const timeout = setTimeout(
-      () => finish(() => reject(new Error(vscode.l10n.t('Rendering timed out after {0}s (notepdf.renderTimeoutSeconds)', timeoutSeconds)))),
-      timeoutSeconds * 1000
-    );
+    // Only the time in view counts: on a busy Windows PC the renderer of a hidden tab may get no CPU at all.
+    let waited = 0;
+    const timer = setInterval(() => {
+      if (!panel.visible || ++waited < timeoutSeconds) return;
+      finish(() => reject(new Error(vscode.l10n.t('Rendering timed out after {0}s (notepdf.renderTimeoutSeconds)', timeoutSeconds))));
+    }, 1000);
 
     disposables.push(
       panel.webview.onDidReceiveMessage((msg) => {

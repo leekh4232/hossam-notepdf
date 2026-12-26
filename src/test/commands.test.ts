@@ -61,6 +61,22 @@ test('closing the conversion tab cancels', async () => {
   }
 });
 
+test('the time limit counts only while the conversion tab is in view', async (t) => {
+  const dir = await folder({ 'a.md': 'a' });
+  state.config['notepdf.renderTimeoutSeconds'] = 10;
+  state.onHtml = () => undefined;
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const done = run(CONVERT, dir, 'a.md');
+  await until(() => state.panels[0]?.pages.length === 1);
+  state.panels[0].visible = false;
+  t.mock.timers.tick(60000);
+  assert.equal(state.panels[0].closed, false);
+  state.panels[0].visible = true;
+  t.mock.timers.tick(10000);
+  await done;
+  assert.match(state.shown.join(), /timed out after 10s/);
+});
+
 test('a link takes the password and the file name as written', async () => {
   const dir = await folder({ 'a+b & 100%.md': 'a', 'c d.md': 'c' });
   workspace.workspaceFolders = [{ uri: Uri.file(dir) }];
