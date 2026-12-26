@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-정적 HTML/CSS (GitHub Pages, `docs/` 폴더, 커스텀 도메인 `hnp.hossam.kr`). 디자인 자산은 이 저장소 `docs/` 안에 둔다(hossam.kr에서 불러오지 않는다).
+정적 HTML/CSS (hossam-main 저장소의 `apps/hossam-notepdf/` 폴더, 주소 `https://hossam.kr/apps/hossam-notepdf/`). 디자인 자산은 그 폴더 안에 둔다. 맨 위 「hossam.kr · 블로그」 메뉴의 모양만 `apps/hossam-nav.css`에서 불러온다.
 
 ## Users
 
@@ -54,8 +54,8 @@ Python·nbconvert·Playwright·Chromium 없이 VS Code 안에서 렌더링부터
 
 ## Evidence on Hand
 
-- 아이콘: `docs/assets/icon.png`
-- 그림: `docs/assets/pipeline.png`(og:image로 씀), `layout.png`, `themes.png` (다크 버전. 새 페이지는 그림을 인라인 SVG로 그려서 `layout.png`·`themes.png`를 쓰지 않음)
+- 아이콘: `apps/hossam-notepdf/assets/icon.png`
+- 그림: `apps/hossam-notepdf/assets/pipeline.png`(og:image로 씀), `layout.png`, `themes.png` (다크 버전. 새 페이지는 그림을 인라인 SVG로 그려서 `layout.png`·`themes.png`를 쓰지 않음)
 - README 원본 그림: `media/readme/*.svg`·`*.png`
 - Marketplace 배지·설치 수는 라이브 값만 사용한다. 후기·고객사·벤치마크는 없으며 지어내지 않는다.
 - 스크린샷: 실제 제품 화면 캡처는 아직 없음 (필요하면 사용자가 제공)
