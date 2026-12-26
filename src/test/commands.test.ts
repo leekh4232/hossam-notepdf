@@ -165,3 +165,17 @@ test('a slow older rendering does not replace a newer preview', async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test('a password of digits works without its quotes', async () => {
+  for (const id of [`${CONVERT}WithPassword`, `${NOTES}WithPassword`]) {
+    state.reset();
+    state.config['notepdf.pdfPassword'] = 1234;
+    const dir = await folder({ 'a.md': 'a' });
+    await run(id, dir, 'a.md');
+    const [name] = await pdfs(dir);
+    assert.ok(name, state.shown.join());
+    const bytes = await fs.readFile(path.join(dir, name));
+    await assert.rejects(PDFDocument.load(bytes));
+    assert.equal((await PDFDocument.load(bytes, { password: '1234' })).getPageCount(), 1);
+  }
+});

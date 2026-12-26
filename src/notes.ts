@@ -6,7 +6,7 @@ import { addNotesToFile, NoteHost, readSettings, Settings, SUPPORTED } from './n
 import { Mark, MARKS } from './marks';
 import { CancelledError, messageOf } from './messages';
 import { requireTrust } from './trust';
-import { commandTargets, openSaved, saveEdits } from './documents';
+import { commandTargets, openSaved, resolvePassword, saveEdits } from './documents';
 
 let outputChannel: vscode.OutputChannel;
 
@@ -55,21 +55,6 @@ export function registerNoteCommands(context: vscode.ExtensionContext, channel: 
       })
     );
   }
-}
-
-// Same rule as the converter: the configured default, else a prompt.
-async function resolvePassword(): Promise<string | undefined> {
-  const configured = vscode.workspace.getConfiguration('notepdf').get<string>('pdfPassword', '');
-  if (configured) {
-    return configured;
-  }
-  return vscode.window.showInputBox({
-    title: vscode.l10n.t('PDF Password'),
-    prompt: vscode.l10n.t('No default password is set (notepdf.pdfPassword). Enter a password for this PDF.'),
-    password: true,
-    ignoreFocusOut: true,
-    validateInput: (value) => (value ? undefined : vscode.l10n.t('Password cannot be empty')),
-  });
 }
 
 type RunResult = 'ok' | 'warned' | 'failed' | 'cancelled';

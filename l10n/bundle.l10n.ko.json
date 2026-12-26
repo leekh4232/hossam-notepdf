@@ -182,5 +182,6 @@
   "not stored in the notebook": "노트북에 저장되어 있지 않음",
   "remote resources are turned off (allowRemoteImages)": "원격 자원을 꺼 둠(allowRemoteImages)",
   "not a {0} file": "{0} 파일이 아님",
-  "Preview: {0}": "미리보기: {0}"
+  "Preview: {0}": "미리보기: {0}",
+  "Could not migrate setting {0}: {1}": "설정 {0}을(를) 새 이름으로 옮기지 못했습니다: {1}"
 }

@@ -5,7 +5,7 @@ import { CaptureParams, CaptureResult, Host, buildCaptureHtml, captureError, cap
 import { pickMark, registerNoteCommands } from './notes';
 import { Mark, parseMark } from './marks';
 import { registerPreview } from './preview';
-import { commandTargets, openSaved, saveEdits } from './documents';
+import { commandTargets, openSaved, resolvePassword, saveEdits } from './documents';
 import { savePdf } from './save';
 import { registerFeedback } from './feedback/form';
 import { RENAMED_THEMES } from './themes';
@@ -177,7 +177,7 @@ async function migrateSettings(context: vscode.ExtensionContext): Promise<void> 
         }
         await oldConfig.update(key, undefined, target);
       } catch (error) {
-        outputChannel.appendLine(`⚠️ Could not migrate setting ${key}: ${messageOf(error)}`);
+        outputChannel.appendLine(`⚠️ ${vscode.l10n.t('Could not migrate setting {0}: {1}', key, messageOf(error))}`);
       }
     }
   }
@@ -188,7 +188,7 @@ async function migrateSettings(context: vscode.ExtensionContext): Promise<void> 
       try {
         await newConfig.update('codeTheme', renamed, target);
       } catch (error) {
-        outputChannel.appendLine(`⚠️ Could not rename the codeTheme setting: ${messageOf(error)}`);
+        outputChannel.appendLine(`⚠️ ${vscode.l10n.t('Could not migrate setting {0}: {1}', 'codeTheme', messageOf(error))}`);
       }
     }
   }
@@ -222,24 +222,6 @@ async function offerAutoUpdate(context: vscode.ExtensionContext): Promise<void> 
     const on = config.inspect('autoUpdate')?.defaultValue === true ? true : 'on';
     await config.update('autoUpdate', on, vscode.ConfigurationTarget.Global);
   }
-}
-
-// The "with Password" command uses the configured default and prompts only when
-// it is empty. The plain command never encrypts, even if a default is set.
-async function resolvePassword(): Promise<string | undefined> {
-  const configured = vscode.workspace
-    .getConfiguration('notepdf')
-    .get<string>('pdfPassword', '');
-  if (configured) {
-    return configured;
-  }
-  return vscode.window.showInputBox({
-    title: vscode.l10n.t('PDF Password'),
-    prompt: vscode.l10n.t('No default password is set (notepdf.pdfPassword). Enter a password for this PDF.'),
-    password: true,
-    ignoreFocusOut: true,
-    validateInput: (value) => (value ? undefined : vscode.l10n.t('Password cannot be empty')),
-  });
 }
 
 // Converts the files one after another. A single file reports its own result;
@@ -387,6 +369,7 @@ async function captureInWebview(
   token: vscode.CancellationToken,
   onProgress: (done: number, total: number) => void
 ): Promise<CaptureResult> {
+  const html = await buildCaptureHtml(context.asAbsolutePath('media'), params);
   const panel = vscode.window.createWebviewPanel(
     'ipynbPdfRenderer',
     vscode.l10n.t('Converting to PDF…'),
@@ -397,14 +380,6 @@ async function captureInWebview(
       localResourceRoots: [],
     }
   );
-
-  let html: string;
-  try {
-    html = await buildCaptureHtml(context.asAbsolutePath('media'), params);
-  } catch (error) {
-    panel.dispose();
-    throw error;
-  }
 
   const timeoutSeconds = params.settings.renderTimeoutSeconds;
   return new Promise((resolve, reject) => {

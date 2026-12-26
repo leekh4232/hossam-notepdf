@@ -54,3 +54,20 @@ export async function openSaved(filePath: string, log: (line: string) => void): 
   log(`⚠️ ${message}${reason ? ` (${reason})` : ''}`);
   vscode.window.showWarningMessage(message);
 }
+
+// The "with Password" commands use the configured default and prompt only when it
+// is empty. The plain commands never encrypt, even if a default is set.
+export async function resolvePassword(): Promise<string | undefined> {
+  // A password of digits may stand in settings.json without its quotes.
+  const configured = String(vscode.workspace.getConfiguration('notepdf').get<string | number>('pdfPassword', ''));
+  if (configured) {
+    return configured;
+  }
+  return vscode.window.showInputBox({
+    title: vscode.l10n.t('PDF Password'),
+    prompt: vscode.l10n.t('No default password is set (notepdf.pdfPassword). Enter a password for this PDF.'),
+    password: true,
+    ignoreFocusOut: true,
+    validateInput: (value) => (value ? undefined : vscode.l10n.t('Password cannot be empty')),
+  });
+}

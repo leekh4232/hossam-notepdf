@@ -290,7 +290,7 @@ async function main(argv: string[]): Promise<number> {
       const fileName = path.basename(filePath);
       try {
         const config = await loadConfig(filePath, options, overrides, log);
-        const password = options.password === '' ? config.get<string>('pdfPassword', '') : options.password;
+        const password = options.password === '' ? String(config.get<string | number>('pdfPassword', '')) : options.password;
         if (options.password === '' && !password) {
           throw new Error('--password without a value needs notepdf.pdfPassword; pass --password=<pw>');
         }
