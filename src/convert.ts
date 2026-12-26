@@ -12,14 +12,15 @@ import { resolvePageDimensions } from './paper';
 import { loadAsDataUrl } from './images';
 import { inlineResources } from './htmlsource';
 import { decodeText, escapeHtml, scanTags } from './html';
-import { messageOf, t } from './messages';
+import { CancelledError, messageOf, t } from './messages';
+import { ConfigLike, settingsReader } from './settings';
 import { permissionFlags } from './note';
 import { Mark, MARK_HEIGHT, markLabel, markPath } from './marks';
 
 const SUPPORTED_EXTENSIONS = ['.ipynb', '.md', '.html'];
 
 export function isSupported(fsPath: string): boolean {
-  return SUPPORTED_EXTENSIONS.some((ext) => fsPath.endsWith(ext));
+  return SUPPORTED_EXTENSIONS.includes(path.extname(fsPath).toLowerCase());
 }
 
 // Vendored CSS assets never change during a session, so cache reads by path.
@@ -147,30 +148,10 @@ export function defaultSettings(): Settings {
   };
 }
 
-interface ConfigLike {
-  get<T>(key: string, defaultValue: T): T;
-}
-
 // Reads and validates every setting; anything malformed falls back to its default.
 export function readSettings(config: ConfigLike): Settings {
   const d = defaultSettings();
-  const str = (key: keyof Settings): string => {
-    const value = config.get<unknown>(key, d[key]);
-    return typeof value === 'string' ? value : String(d[key]);
-  };
-  const bool = (key: keyof Settings): boolean => Boolean(config.get<unknown>(key, d[key]));
-  const num = (key: keyof Settings, min: number, max: number): number => {
-    const value = Number(config.get<unknown>(key, d[key]));
-    return clamp(Number.isFinite(value) ? value : (d[key] as number), min, max);
-  };
-  const list = (key: keyof Settings): string[] => {
-    const value = config.get<unknown>(key, d[key]);
-    return Array.isArray(value) ? value.map(String).filter(Boolean) : [];
-  };
-  const pick = <T extends string>(key: keyof Settings, allowed: readonly T[]): T => {
-    const value = str(key);
-    return (allowed as readonly string[]).includes(value) ? (value as T) : (d[key] as T);
-  };
+  const { str, bool, num, list, pick } = settingsReader(config, d);
   return {
     pdfTheme: str('pdfTheme'),
     codeTheme: str('codeTheme'),
@@ -238,6 +219,7 @@ export function localDate(): string {
 export interface Host {
   mediaDir: string;
   log(line: string): void;
+  isCancelled?(): boolean;
   capture(params: CaptureParams, onProgress: (done: number, total: number) => void): Promise<CaptureResult>;
 }
 
@@ -306,24 +288,23 @@ export async function producePdf(
 
   report(t('Assembling PDF…'), 0.9);
   host.log(password ? t('Assembling PDF (pages: {0}, password protected)', pages.length) : t('Assembling PDF (pages: {0})', pages.length));
+  // Assembling keeps the thread busy: between pages, let a cancel click in.
+  const checkpoint = async () => {
+    await new Promise((resolve) => setImmediate(resolve));
+    if (host.isCancelled?.()) throw new CancelledError();
+  };
+  await checkpoint();
   const buffer = await generatePdfFromPages(pages, texts, layout.widthPx, layout.heightPx, {
     fontBytes: await readTextFont(host.mediaDir),
     outline,
     password,
     ownerPassword: settings.ownerPassword,
     permissions: settings.pdfPermissions,
+    checkpoint,
   });
+  await checkpoint();
   report(t('Assembled'), 1);
   return { buffer, pages: pages.length, warnings };
-}
-
-export async function uniquePdfPath(dir: string, name: string): Promise<string> {
-  const exists = (p: string) => fs.access(p).then(() => true, () => false);
-  let candidate = path.join(dir, `${name}.pdf`);
-  for (let n = 1; await exists(candidate); n++) {
-    candidate = path.join(dir, `${name} (${n}).pdf`);
-  }
-  return candidate;
 }
 
 // ---------------------------------------------------------------------------
@@ -1868,6 +1849,7 @@ export async function generatePdfFromPages(
     password?: string;
     ownerPassword?: string;
     permissions?: Permission[];
+    checkpoint?: () => Promise<void>;
   }
 ): Promise<Buffer> {
   const pdf = await PDFDocument.create();
@@ -1887,6 +1869,7 @@ export async function generatePdfFromPages(
     const image = meta.includes('image/jpeg') ? await pdf.embedJpg(bytes) : await pdf.embedPng(bytes);
     page.drawImage(image, { x: 0, y: 0, width: W, height: H });
     if (font) drawTextLayer(page, font, texts[i] ?? [], H, supported, widthCache);
+    await options.checkpoint?.();
   }
   addOutline(pdf, options.outline ?? [], H);
   // Default permissions mirror secure_pdf_with_pikepdf in nb_convert.py

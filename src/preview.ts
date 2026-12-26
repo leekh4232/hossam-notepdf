@@ -7,6 +7,9 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { promises as fs } from 'fs';
 import { buildDocumentHtml, buildPreviewHtml, localDate, PreviewActionGroup, PreviewLabels, readSettings } from './convert';
+import { openText, previews } from './documents';
+import { decodeText } from './html';
+import { messageOf } from './messages';
 import { requireTrust } from './trust';
 
 const COMMAND = 'ipynb-pdf-converter.previewMarkdown';
@@ -19,9 +22,9 @@ const POLL_MS = 500;
 // The zoom last chosen in a preview ('fit' or a scale), kept across sessions.
 const ZOOM_KEY = 'previewZoom';
 
-// Open views by file: the command's tab (one per file; running the command
-// again reveals it) and any number of Hossam NotePDF editors.
-const panels = new Map<string, Set<vscode.WebviewPanel>>();
+// The number of the newest rendering of each preview: a slow older one (a remote
+// image) must not replace it.
+const renderings = new WeakMap<vscode.WebviewPanel, number>();
 const timers = new Map<string, NodeJS.Timeout>();
 
 export function registerPreview(context: vscode.ExtensionContext, log: (line: string) => void): void {
@@ -57,14 +60,14 @@ export function registerPreview(context: vscode.ExtensionContext, log: (line: st
     vscode.workspace.onDidChangeTextDocument((event) => schedule(context, event.document.uri.fsPath, log)),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('notepdf')) {
-        panels.forEach((_, filePath) => schedule(context, filePath, log));
+        previews.forEach((_, filePath) => schedule(context, filePath, log));
       }
     })
   );
 }
 
 function openPreview(context: vscode.ExtensionContext, filePath: string, log: (line: string) => void): void {
-  const existing = [...(panels.get(filePath) ?? [])].find((p) => p.viewType === PANEL_TYPE);
+  const existing = [...(previews.get(filePath) ?? [])].find((p) => p.viewType === PANEL_TYPE);
   if (existing) {
     existing.reveal(undefined, false);
     return;
@@ -83,11 +86,13 @@ function openPreview(context: vscode.ExtensionContext, filePath: string, log: (l
 // Renders the file into the panel and keeps it current until the panel closes.
 function attach(context: vscode.ExtensionContext, filePath: string, panel: vscode.WebviewPanel, log: (line: string) => void): void {
   panel.webview.options = { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] };
-  const open = panels.get(filePath) ?? new Set<vscode.WebviewPanel>();
-  panels.set(filePath, open.add(panel));
+  const open = previews.get(filePath) ?? new Set<vscode.WebviewPanel>();
+  previews.set(filePath, open.add(panel));
   panel.webview.onDidReceiveMessage((msg) => {
     if (msg?.type === 'run' && actionGroups(true).some((g) => g.actions.some((a) => a.command === msg.command))) {
-      void runOnDocument(filePath, msg.command);
+      // The same command as in the right-click menu, so the result lands where
+      // that command puts it.
+      void vscode.commands.executeCommand(msg.command, vscode.Uri.file(filePath));
     } else if (msg?.type === 'reveal' && typeof msg.start === 'number' && typeof msg.end === 'number') {
       void revealSource(filePath, msg, panel.viewColumn);
     } else if (msg?.type === 'zoom' && isZoom(msg.zoom)) {
@@ -117,7 +122,7 @@ function attach(context: vscode.ExtensionContext, filePath: string, panel: vscod
     clearInterval(poll);
     open.delete(panel);
     if (open.size === 0) {
-      panels.delete(filePath);
+      previews.delete(filePath);
       clearTimeout(timers.get(filePath));
       timers.delete(filePath);
     }
@@ -126,7 +131,7 @@ function attach(context: vscode.ExtensionContext, filePath: string, panel: vscod
 }
 
 function schedule(context: vscode.ExtensionContext, filePath: string, log: (line: string) => void): void {
-  if (!panels.has(filePath)) {
+  if (!previews.has(filePath)) {
     return;
   }
   clearTimeout(timers.get(filePath));
@@ -134,34 +139,36 @@ function schedule(context: vscode.ExtensionContext, filePath: string, log: (line
     filePath,
     setTimeout(() => {
       timers.delete(filePath);
-      panels.get(filePath)?.forEach((panel) => void render(context, filePath, panel, log));
+      previews.get(filePath)?.forEach((panel) => void render(context, filePath, panel, log));
     }, RENDER_DELAY_MS)
   );
 }
 
 async function render(context: vscode.ExtensionContext, filePath: string, panel: vscode.WebviewPanel, log: (line: string) => void): Promise<void> {
+  const rendering = (renderings.get(panel) ?? 0) + 1;
+  renderings.set(panel, rendering);
   try {
     // Unsaved edits from the editor, otherwise the file on disk.
     const raw = await currentText(filePath);
     const settings = readSettings(vscode.workspace.getConfiguration('notepdf'));
     const name = path.basename(filePath).replace(/\.md$/i, '');
     const vars = { file: name, name, date: localDate() };
-    const body = await buildDocumentHtml(filePath, raw, settings, vars, (warning) => log(`⚠️ Preview: ${warning}`), true);
+    const body = await buildDocumentHtml(filePath, raw, settings, vars, (warning) => log(`⚠️ ${vscode.l10n.t('Preview: {0}', warning)}`), true);
     const html = await buildPreviewHtml(context.asAbsolutePath('media'), body, settings, panel.webview.cspSource, labels(), actionGroups(settings.teacherMode), savedZoom(context));
     // The panel may have closed while rendering.
-    if (panels.get(filePath)?.has(panel)) {
+    if (renderings.get(panel) === rendering && previews.get(filePath)?.has(panel)) {
       panel.webview.html = html;
     }
   } catch (error) {
-    log(`❌ Preview: ${error instanceof Error ? error.message : String(error)}`);
+    log(`❌ ${vscode.l10n.t('Preview: {0}', messageOf(error))}`);
   }
 }
 
 // Unsaved edits come from the editor. Otherwise the file is read from disk: an
 // open editor may not have reloaded a change made outside VS Code yet.
 async function currentText(filePath: string): Promise<string> {
-  const open = vscode.workspace.textDocuments.find((doc) => doc.uri.fsPath === filePath);
-  return open?.isDirty ? open.getText() : fs.readFile(filePath, 'utf-8');
+  const open = openText(filePath);
+  return open?.isDirty ? open.getText() : decodeText(await fs.readFile(filePath));
 }
 
 interface RevealRequest {
@@ -266,16 +273,4 @@ function actionGroups(teacherMode: boolean): PreviewActionGroup[] {
       vscode.l10n.t('Add Note Area (Teacher, with Password)'),
     ]),
   ];
-}
-
-// Runs the same command as the right-click menu on the file, so the result
-// lands where that command puts it (next to the source unless
-// notepdf.outputDirectory is set). The commands read the file from disk, so
-// unsaved edits are saved first.
-async function runOnDocument(filePath: string, command: string): Promise<void> {
-  const open = vscode.workspace.textDocuments.find((doc) => doc.uri.fsPath === filePath);
-  if (open?.isDirty && !(await open.save())) {
-    return;
-  }
-  await vscode.commands.executeCommand(command, vscode.Uri.file(filePath));
 }

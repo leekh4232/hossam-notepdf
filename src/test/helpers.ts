@@ -1,6 +1,7 @@
 // Shared by the conversion tests: documents written to a temporary folder,
 // converted with the real pipeline in headless Chrome, and read back.
 import * as assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -64,6 +65,17 @@ export async function convert(file: string, settings: Partial<Settings> = {}): P
 export async function convertText(name: string, content: string | Uint8Array, settings?: Partial<Settings>, files: Record<string, string | Uint8Array> = {}): Promise<Converted> {
   return convert(path.join(await folder({ ...files, [name]: content }), name), settings);
 }
+
+// Runs the command line (out/cli.js).
+export const cli = (args: string[], onStart?: (kill: (signal: NodeJS.Signals) => void) => void) =>
+  new Promise<{ exit: number | null; stdout: string; stderr: string }>((resolve) => {
+    const child = spawn(process.execPath, [path.join(__dirname, '..', 'cli.js'), ...args]);
+    let [stdout, stderr] = ['', ''];
+    child.stdout.on('data', (chunk) => (stdout += chunk));
+    child.stderr.on('data', (chunk) => (stderr += chunk));
+    child.on('close', (exit) => resolve({ exit, stdout, stderr }));
+    onStart?.((signal) => child.kill(signal));
+  });
 
 export const warningsOf = (result: Converted): string[] => result.log.filter((line) => line.startsWith('⚠️'));
 

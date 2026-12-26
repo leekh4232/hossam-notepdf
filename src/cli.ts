@@ -6,10 +6,13 @@ import * as os from 'os';
 import * as path from 'path';
 import { promises as fs } from 'fs';
 import { Browser, findChrome } from './chrome';
-import { expandPlaceholders, Host, isSupported, localDate, producePdf, readSettings, uniquePdfPath } from './convert';
+import { Host, isSupported, localDate, producePdf, readSettings } from './convert';
 import { addNotesToFile, readSettings as readNoteSettings, SUPPORTED as NOTE_SUPPORTED } from './notefile';
 import { Mark, parseMark } from './marks';
 import { messageOf } from './messages';
+import { savePdf } from './save';
+import { splitList } from './settings';
+import { RENAMED_THEMES } from './themes';
 
 const USAGE = `Hossam NotePDF command line: the conversions of the VS Code extension, without VS Code.
 
@@ -43,7 +46,7 @@ interface Options {
   password?: string;
   mark?: Mark;
   sourcePassword?: string;
-  overrides: Record<string, unknown>;
+  sets: [key: string, value: string][];
   userSettings: boolean;
   chrome?: string;
 }
@@ -53,7 +56,7 @@ function parseArgs(argv: string[]): Options {
   if (command !== 'convert' && command !== 'note') {
     throw new UsageError(command ? `Unknown command: ${command}` : 'No command given');
   }
-  const options: Options = { command, files: [], overrides: {}, userSettings: true };
+  const options: Options = { command, files: [], sets: [], userSettings: true };
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i];
     if (!arg.startsWith('--')) {
@@ -86,15 +89,7 @@ function parseArgs(argv: string[]): Options {
       if (at < 1) {
         throw new UsageError(`--set wants key=value, got ${pair}`);
       }
-      const raw = pair.slice(at + 1);
-      // Numbers, booleans and arrays as JSON; anything else is a string.
-      let parsed: unknown = raw;
-      try {
-        parsed = JSON.parse(raw);
-      } catch {
-        // a plain string
-      }
-      options.overrides[`notepdf.${pair.slice(0, at)}`] = parsed;
+      options.sets.push([pair.slice(0, at), pair.slice(at + 1)]);
     } else if (name === '--no-user-settings') {
       options.userSettings = false;
     } else if (name === '--chrome') {
@@ -112,6 +107,60 @@ function parseArgs(argv: string[]): Options {
     throw new UsageError(`Not a ${command === 'convert' ? '.ipynb, .md or .html' : '.pdf, .ipynb, .md or .html'} file: ${rejected.join(', ')}`);
   }
   return options;
+}
+
+// How package.json declares a setting.
+interface Property {
+  type: string;
+  enum?: string[];
+  items?: { enum?: string[] };
+  minimum?: number;
+  maximum?: number;
+}
+
+interface Manifest {
+  version: string;
+  contributes: { configuration: { properties: Record<string, Property> }[] };
+}
+
+// The --set values as the type each setting has: a text stays as typed even when
+// it looks like a number. What cannot be right is reported, since nobody else would.
+function parseSets(sets: [string, string][], manifest: Manifest, log: (line: string) => void): Record<string, unknown> {
+  const properties = Object.assign({}, ...manifest.contributes.configuration.map((c) => c.properties)) as Record<string, Property>;
+  const values: Record<string, unknown> = {};
+  for (const [key, raw] of sets) {
+    const name = `notepdf.${key}`;
+    const property = properties[name];
+    if (!property) {
+      log(`⚠️ --set: unknown setting ${key}, ignored`);
+      continue;
+    }
+    const refuse = (wanted: string) => log(`⚠️ --set: ${raw} is not a value for ${key} (${wanted})`);
+    if (property.type === 'array') {
+      const list = splitList(raw);
+      const allowed = property.items?.enum;
+      if (allowed && !list.every((item) => allowed.includes(item))) refuse(allowed.join(', '));
+      values[name] = list;
+    } else if (property.type === 'number' || property.type === 'integer') {
+      const value = raw.trim() === '' ? NaN : Number(raw);
+      if (Number.isNaN(value) || value < (property.minimum ?? -Infinity) || value > (property.maximum ?? Infinity)) {
+        refuse(`${property.minimum} to ${property.maximum}`);
+      }
+      values[name] = value;
+    } else if (property.type === 'boolean') {
+      if (!/^(true|false)$/i.test(raw)) {
+        refuse('true or false');
+        continue;
+      }
+      values[name] = raw.toLowerCase() === 'true';
+    } else {
+      const value = raw.replace(/^"([\s\S]*)"$/, '$1');
+      const isAllowed = property.enum?.some((item) => item === value || (key === 'note.paperSize' && item.toLowerCase() === value.toLowerCase()));
+      if (property.enum && !isAllowed && !(key === 'codeTheme' && RENAMED_THEMES[value])) refuse(property.enum.join(', '));
+      values[name] = value;
+    }
+  }
+  return values;
 }
 
 // settings.json allows comments and trailing commas.
@@ -185,12 +234,12 @@ async function workspaceSettingsPath(filePath: string): Promise<string | undefin
 }
 
 // The notepdf.* values that apply to one file, as VS Code would resolve them.
-async function loadConfig(filePath: string, options: Options, log: (line: string) => void) {
+async function loadConfig(filePath: string, options: Options, overrides: Record<string, unknown>, log: (line: string) => void) {
   const workspace = options.userSettings ? await workspaceSettingsPath(filePath) : undefined;
   const values: Record<string, unknown> = {
     ...(options.userSettings ? await readSettingsFile(userSettingsPath(), log) : {}),
     ...(workspace ? await readSettingsFile(workspace, log) : {}),
-    ...options.overrides,
+    ...overrides,
   };
   return {
     get<T>(key: string, defaultValue: T): T {
@@ -205,14 +254,15 @@ async function main(argv: string[]): Promise<number> {
     console.log(USAGE);
     return 0;
   }
+  const manifest = JSON.parse(await fs.readFile(path.join(__dirname, '..', 'package.json'), 'utf-8')) as Manifest;
   if (argv.includes('-v') || argv.includes('--version')) {
-    const pkg = JSON.parse(await fs.readFile(path.join(__dirname, '..', 'package.json'), 'utf-8')) as { version: string };
-    console.log(pkg.version);
+    console.log(manifest.version);
     return 0;
   }
   const options = parseArgs(argv);
   const log = (line: string) => console.error(line);
   const mediaDir = path.join(__dirname, '..', 'media');
+  const overrides = parseSets(options.sets, manifest, log);
 
   // Started on first use: "note" on a .pdf never needs the browser.
   let browser: Browser | undefined;
@@ -239,7 +289,7 @@ async function main(argv: string[]): Promise<number> {
     for (const filePath of options.files) {
       const fileName = path.basename(filePath);
       try {
-        const config = await loadConfig(filePath, options, log);
+        const config = await loadConfig(filePath, options, overrides, log);
         const password = options.password === '' ? config.get<string>('pdfPassword', '') : options.password;
         if (options.password === '' && !password) {
           throw new Error('--password without a value needs notepdf.pdfPassword; pass --password=<pw>');
@@ -251,15 +301,10 @@ async function main(argv: string[]): Promise<number> {
         if (options.command === 'convert') {
           log(`📝 Converting: ${fileName} → PDF`);
           const { buffer, pages, warnings } = await producePdf(host, filePath, settings, vars, password, options.mark, () => undefined);
-          const sourceDir = path.dirname(filePath);
-          const outputDir = settings.outputDirectory ? path.resolve(sourceDir, settings.outputDirectory) : sourceDir;
-          const outputName = (expandPlaceholders(settings.outputFileName, vars) || baseName).replace(/\.pdf$/i, '');
-          await fs.mkdir(outputDir, { recursive: true });
-          const outputPath = await uniquePdfPath(outputDir, outputName);
-          await fs.writeFile(outputPath, buffer);
+          const outputPath = await savePdf(filePath, settings, vars, buffer);
           log(`✅ Saved: ${outputPath} (${pages} page${pages === 1 ? '' : 's'}${password ? ', password protected' : ''})`);
           if (warnings > 0) {
-            log(`⚠️ ${warnings} image${warnings === 1 ? '' : 's'} could not be embedded`);
+            log(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}, see above`);
           }
           console.log(outputPath);
         } else {

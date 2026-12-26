@@ -8,7 +8,9 @@ import { addNoteArea, loadSource, permissionFlags, resolvePaper, Align, SourceEn
 import type { PDFDocument } from '@cantoo/pdf-lib';
 import { Mark, MARK_HEIGHT, markLabel, markPath } from './marks';
 import { CancelledError, messageOf, t } from './messages';
-import { expandPlaceholders, localDate, readTextFont, uniquePdfPath } from './convert';
+import { savePdf } from './save';
+import { ConfigLike, settingsReader } from './settings';
+import { localDate, readTextFont } from './convert';
 
 export const SUPPORTED = ['.pdf', '.ipynb', '.md', '.html'];
 
@@ -59,25 +61,8 @@ function defaultSettings(): Settings {
 const SHARED_KEYS: (keyof Settings)[] = ['outputDirectory', 'openAfterConvert', 'pdfPermissions', 'ownerPassword', 'teacherMode'];
 const keyOf = (key: keyof Settings) => (SHARED_KEYS.includes(key) ? key : `note.${key}`);
 
-interface ConfigLike {
-  get<T>(key: string, defaultValue: T): T;
-}
-
 export function readSettings(config: ConfigLike): Settings {
-  const d = defaultSettings();
-  const str = (key: keyof Settings): string => {
-    const value = config.get<unknown>(keyOf(key), d[key]);
-    return typeof value === 'string' ? value : String(d[key]);
-  };
-  const num = (key: keyof Settings, min: number, max: number): number => {
-    const value = Number(config.get<unknown>(keyOf(key), d[key]));
-    return Math.max(min, Math.min(max, Number.isFinite(value) ? value : (d[key] as number)));
-  };
-  const pick = <T extends string>(key: keyof Settings, allowed: readonly T[]): T => {
-    const value = str(key);
-    return (allowed as readonly string[]).includes(value) ? (value as T) : (d[key] as T);
-  };
-  const permissions = config.get<unknown>('pdfPermissions', d.pdfPermissions);
+  const { str, bool, num, list, pick } = settingsReader(config, defaultSettings(), keyOf);
   return {
     paperSize: str('paperSize'),
     layoutMode: pick('layoutMode', LAYOUT_MODES),
@@ -89,13 +74,11 @@ export function readSettings(config: ConfigLike): Settings {
     footerAlign: pick('footerAlign', ALIGNMENTS),
     headerFooterFontSize: num('headerFooterFontSize', 6, 24),
     outputDirectory: str('outputDirectory').trim(),
-    outputFileName: str('outputFileName').trim() || d.outputFileName,
-    openAfterConvert: Boolean(config.get<unknown>('openAfterConvert', false)),
-    pdfPermissions: Array.isArray(permissions)
-      ? permissions.map(String).filter((p) => (PERMISSIONS as readonly string[]).includes(p))
-      : d.pdfPermissions,
+    outputFileName: str('outputFileName').trim() || defaultSettings().outputFileName,
+    openAfterConvert: bool('openAfterConvert'),
+    pdfPermissions: list('pdfPermissions').filter((p) => (PERMISSIONS as readonly string[]).includes(p)),
     ownerPassword: str('ownerPassword'),
-    teacherMode: Boolean(config.get<unknown>('teacherMode', false)),
+    teacherMode: bool('teacherMode'),
   };
 }
 
@@ -218,11 +201,9 @@ export async function addNotesToFile(
   // 5. Save without overwriting: "name (1).pdf", "name (2).pdf", …
   report(t('Saving…'), 0.95);
   const bytes = await doc.save();
-  const outputDir = settings.outputDirectory ? path.resolve(sourceDir, settings.outputDirectory) : sourceDir;
-  const outputName = (expandPlaceholders(settings.outputFileName, vars) || `${baseName}_note`).replace(/\.pdf$/i, '');
-  await fs.mkdir(outputDir, { recursive: true });
-  const outputPath = await uniquePdfPath(outputDir, outputName);
-  await fs.writeFile(outputPath, bytes);
+  await new Promise((resolve) => setImmediate(resolve)); // let a cancel click in
+  if (host.isCancelled()) throw new CancelledError();
+  const outputPath = await savePdf(filePath, settings, vars, bytes);
   report(t('Done'), 1);
   host.log(
     `✅ ${pages === 1 ? t('Saved: {0} (1 page)', outputPath) : t('Saved: {0} ({1} pages)', outputPath, pages)}`

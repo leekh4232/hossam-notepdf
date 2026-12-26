@@ -133,51 +133,51 @@
       "explorer/context": [
         {
           "command": "ipynb-pdf-converter.previewMarkdown",
-          "when": "resourceExtname == .md",
+          "when": "resourceExtname =~ /^\\.(md)$/i",
           "group": "navigation@97"
         },
         {
           "submenu": "ipynb-pdf-converter.submenu",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i",
           "group": "navigation@98"
         },
         {
           "submenu": "ipynb-pdf-converter.noteSubmenu",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i",
           "group": "navigation@90"
         }
       ],
       "editor/title/context": [
         {
           "command": "ipynb-pdf-converter.previewMarkdown",
-          "when": "resourceExtname == .md",
+          "when": "resourceExtname =~ /^\\.(md)$/i",
           "group": "navigation@97"
         },
         {
           "submenu": "ipynb-pdf-converter.submenu",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i",
           "group": "navigation@98"
         },
         {
           "submenu": "ipynb-pdf-converter.noteSubmenu",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i",
           "group": "navigation@90"
         }
       ],
       "editor/context": [
         {
           "command": "ipynb-pdf-converter.previewMarkdown",
-          "when": "resourceExtname == .md",
+          "when": "resourceExtname =~ /^\\.(md)$/i",
           "group": "navigation@97"
         },
         {
           "submenu": "ipynb-pdf-converter.submenu",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i",
           "group": "navigation@98"
         },
         {
           "submenu": "ipynb-pdf-converter.noteSubmenu",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i",
           "group": "navigation@90"
         }
       ],
@@ -196,99 +196,99 @@
       "commandPalette": [
         {
           "command": "ipynb-pdf-converter.convertToPdf",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || activeEditor == 'workbench.editor.notebook'"
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i || activeEditor == 'workbench.editor.notebook'"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfWithPassword",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || activeEditor == 'workbench.editor.notebook'"
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i || activeEditor == 'workbench.editor.notebook'"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfTeacher",
-          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || activeEditor == 'workbench.editor.notebook') && config.notepdf.teacherMode"
+          "when": "(resourceExtname =~ /^\\.(ipynb|md|html)$/i || activeEditor == 'workbench.editor.notebook') && config.notepdf.teacherMode"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfTeacherWithPassword",
-          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || activeEditor == 'workbench.editor.notebook') && config.notepdf.teacherMode"
+          "when": "(resourceExtname =~ /^\\.(ipynb|md|html)$/i || activeEditor == 'workbench.editor.notebook') && config.notepdf.teacherMode"
         },
         {
           "command": "ipynb-pdf-converter.addNotes",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html"
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i"
         },
         {
           "command": "ipynb-pdf-converter.addNotesWithPassword",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html"
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i"
         },
         {
           "command": "ipynb-pdf-converter.addNotesTeacher",
-          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode"
+          "when": "(resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i) && config.notepdf.teacherMode"
         },
         {
           "command": "ipynb-pdf-converter.addNotesTeacherWithPassword",
-          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode"
+          "when": "(resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i) && config.notepdf.teacherMode"
         },
         {
           "command": "ipynb-pdf-converter.previewMarkdown",
-          "when": "resourceExtname == .md"
+          "when": "resourceExtname =~ /^\\.(md)$/i"
         }
       ],
       "ipynb-pdf-converter.submenu": [
         {
           "command": "ipynb-pdf-converter.convertToPdf",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i || notebookType == jupyter-notebook",
           "group": "1_default@0"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfWithPassword",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i || notebookType == jupyter-notebook",
           "group": "1_default@1"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfTeacher",
-          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
+          "when": "(resourceExtname =~ /^\\.(ipynb|md|html)$/i || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@2"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfTeacherWithPassword",
-          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
+          "when": "(resourceExtname =~ /^\\.(ipynb|md|html)$/i || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@3"
         },
         {
           "command": "ipynb-pdf-converter.openHelp",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
+          "when": "resourceExtname =~ /^\\.(ipynb|md|html)$/i || notebookType == jupyter-notebook",
           "group": "9_help@0"
         }
       ],
       "ipynb-pdf-converter.noteSubmenu": [
         {
           "command": "ipynb-pdf-converter.addNotes",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i || notebookType == jupyter-notebook",
           "group": "1_default@0"
         },
         {
           "command": "ipynb-pdf-converter.addNotesWithPassword",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i || notebookType == jupyter-notebook",
           "group": "1_default@1"
         },
         {
           "command": "ipynb-pdf-converter.addNotesTeacher",
-          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
+          "when": "(resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@2"
         },
         {
           "command": "ipynb-pdf-converter.addNotesTeacherWithPassword",
-          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
+          "when": "(resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@3"
         },
         {
           "command": "ipynb-pdf-converter.openHelp",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
+          "when": "resourceExtname =~ /^\\.(pdf|ipynb|md|html)$/i || notebookType == jupyter-notebook",
           "group": "9_help@0"
         }
       ],
       "editor/title": [
         {
           "command": "ipynb-pdf-converter.previewMarkdown",
-          "when": "resourceExtname == .md",
+          "when": "resourceExtname =~ /^\\.(md)$/i",
           "group": "navigation"
         }
       ]

@@ -6,6 +6,7 @@ import { addNotesToFile, NoteHost, readSettings, Settings, SUPPORTED } from './n
 import { Mark, MARKS } from './marks';
 import { CancelledError, messageOf } from './messages';
 import { requireTrust } from './trust';
+import { commandTargets, openSaved, saveEdits } from './documents';
 
 let outputChannel: vscode.OutputChannel;
 
@@ -36,16 +37,7 @@ export function registerNoteCommands(context: vscode.ExtensionContext, channel: 
         if (!requireTrust()) {
           return;
         }
-        // The explorer passes the clicked Uri plus every selected Uri; other
-        // menus pass one Uri, and notebook cell menus a cell context, so fall
-        // back to the active tab's file.
-        const targets =
-          Array.isArray(selected) && selected.length > 0 && selected.every((u) => u instanceof vscode.Uri)
-            ? (selected as vscode.Uri[])
-            : [arg instanceof vscode.Uri ? arg : resolveActiveUri()];
-        const filePaths = targets.flatMap((u) =>
-          u && SUPPORTED.includes(path.extname(u.fsPath).toLowerCase()) ? [u.fsPath] : []
-        );
+        const filePaths = commandTargets(arg, selected).filter((file) => SUPPORTED.includes(path.extname(file).toLowerCase()));
         if (filePaths.length === 0) {
           vscode.window.showErrorMessage(vscode.l10n.t('Please select a .pdf, .ipynb, .md or .html file'));
           return;
@@ -63,11 +55,6 @@ export function registerNoteCommands(context: vscode.ExtensionContext, channel: 
       })
     );
   }
-}
-
-function resolveActiveUri(): vscode.Uri | undefined {
-  const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input as { uri?: vscode.Uri } | undefined;
-  return input?.uri instanceof vscode.Uri ? input.uri : vscode.window.activeTextEditor?.document.uri;
 }
 
 // Same rule as the converter: the configured default, else a prompt.
@@ -154,9 +141,10 @@ async function run(
         reached = next;
       };
       try {
+        await saveEdits(filePath);
         const { outputPath, warnings } = await addNotesToFile(hostFor(context, token), filePath, password, mark, settings, report);
         if (settings.openAfterConvert) {
-          await vscode.env.openExternal(vscode.Uri.file(outputPath));
+          await openSaved(outputPath, (line) => outputChannel.appendLine(line));
         }
         if (notify) {
           notifySaved(path.basename(outputPath), password !== undefined, warnings);

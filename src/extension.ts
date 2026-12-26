@@ -1,10 +1,12 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { promises as fs } from 'fs';
-import { CaptureParams, CaptureResult, Host, buildCaptureHtml, captureError, captureResult, isSupported, localDate, producePdf, readSettings, expandPlaceholders, uniquePdfPath, Settings } from './convert';
+import { CaptureParams, CaptureResult, Host, buildCaptureHtml, captureError, captureResult, isSupported, localDate, producePdf, readSettings, Settings } from './convert';
 import { pickMark, registerNoteCommands } from './notes';
 import { Mark, parseMark } from './marks';
 import { registerPreview } from './preview';
+import { commandTargets, openSaved, saveEdits } from './documents';
+import { savePdf } from './save';
 import { registerFeedback } from './feedback/form';
 import { RENAMED_THEMES } from './themes';
 import { requireTrust } from './trust';
@@ -38,14 +40,7 @@ export function activate(context: vscode.ExtensionContext): void {
         if (!requireTrust()) {
           return;
         }
-        // The explorer passes the clicked Uri plus every selected Uri; other
-        // menus pass one Uri, and notebook cell menus a cell context, so fall
-        // back to the active editor's file.
-        const targets =
-          Array.isArray(selected) && selected.length > 0 && selected.every((u) => u instanceof vscode.Uri)
-            ? (selected as vscode.Uri[])
-            : [arg instanceof vscode.Uri ? arg : resolveActiveSourceUri()];
-        const filePaths = targets.flatMap((u) => (u && isSupported(u.fsPath) ? [u.fsPath] : []));
+        const filePaths = commandTargets(arg, selected).filter(isSupported);
         if (filePaths.length === 0) {
           vscode.window.showErrorMessage(vscode.l10n.t('Please select a .ipynb, .md or .html file'));
           return;
@@ -104,14 +99,14 @@ async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Ur
   if (!requireTrust()) {
     return;
   }
-  const query = new URLSearchParams(uri.query);
+  const query = parseLinkQuery(uri.query);
   const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath);
   const inWorkspace = (p: string): boolean =>
     folders.some((root) => {
       const rel = path.relative(root, p);
       return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
     });
-  const requested = query.getAll('file').map((p) => path.resolve(p));
+  const requested = await Promise.all(query.files.map(linkedFile));
   const rejected = requested.filter((p) => !isSupported(p) || !inWorkspace(p));
   if (requested.length === 0 || rejected.length > 0) {
     vscode.window.showErrorMessage(
@@ -122,20 +117,38 @@ async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Ur
     return;
   }
   // mark: all | hossam | jussam, or the labels 통합 | 호쌤 | 쭈쌤.
-  const markParam = query.get('mark');
-  const mark = markParam === null ? undefined : parseMark(markParam);
-  if (markParam !== null && mark === undefined) {
+  const markParam = query.mark;
+  const mark = markParam === undefined ? undefined : parseMark(markParam);
+  if (markParam !== undefined && mark === undefined) {
     vscode.window.showErrorMessage(vscode.l10n.t('Hossam NotePDF: unknown mark {0} (use all, hossam or jussam)', markParam));
     return;
   }
   // password=<value> encrypts with that value; a bare "password" (empty value)
   // behaves like the (with Password) command: pdfPassword, else a prompt.
-  const passwordParam = query.get('password');
-  const password = passwordParam === null ? undefined : passwordParam || (await resolvePassword());
-  if (passwordParam !== null && password === undefined) {
+  const password = query.password === undefined ? undefined : query.password || (await resolvePassword());
+  if (query.password !== undefined && password === undefined) {
     return; // prompt dismissed
   }
   await convertFilesToPdf(context, requested, password, mark);
+}
+
+// VS Code has decoded the query already, so "+", "%" and "&" are the user's own
+// characters. A "&" separates only in front of a name this link knows.
+function parseLinkQuery(query: string): { files: string[]; password?: string; mark?: string } {
+  const parts = query.split(/&(?=(?:file|password|mark)(?:=|&|$))/).map((part) => {
+    const eq = part.indexOf('=');
+    return eq < 0 ? [part, ''] : [part.slice(0, eq), part.slice(eq + 1)];
+  });
+  const first = (name: string) => parts.find((part) => part[0] === name)?.[1];
+  return { files: parts.filter((part) => part[0] === 'file').map((part) => part[1]), password: first('password'), mark: first('mark') };
+}
+
+// Some tools write a space of the path as "+"; a file really named so wins.
+async function linkedFile(value: string): Promise<string> {
+  const file = path.resolve(value);
+  const spaced = path.resolve(value.replace(/\+/g, ' '));
+  const exists = (p: string) => fs.access(p).then(() => true, () => false);
+  return spaced !== file && !(await exists(file)) && (await exists(spaced)) ? spaced : file;
 }
 
 // Settings were named ipynb-pdf-converter.* up to 0.12.x. Move any value the
@@ -164,7 +177,7 @@ async function migrateSettings(context: vscode.ExtensionContext): Promise<void> 
         }
         await oldConfig.update(key, undefined, target);
       } catch (error) {
-        outputChannel.appendLine(`⚠️ Could not migrate setting ${key}: ${error instanceof Error ? error.message : error}`);
+        outputChannel.appendLine(`⚠️ Could not migrate setting ${key}: ${messageOf(error)}`);
       }
     }
   }
@@ -175,7 +188,7 @@ async function migrateSettings(context: vscode.ExtensionContext): Promise<void> 
       try {
         await newConfig.update('codeTheme', renamed, target);
       } catch (error) {
-        outputChannel.appendLine(`⚠️ Could not rename the codeTheme setting: ${error instanceof Error ? error.message : error}`);
+        outputChannel.appendLine(`⚠️ Could not rename the codeTheme setting: ${messageOf(error)}`);
       }
     }
   }
@@ -248,15 +261,20 @@ async function convertFilesToPdf(
     const baseName = fileName.replace(/\.(ipynb|md|html)$/i, '');
     const vars = { file: baseName, name: baseName, date: localDate() };
     const counter = batch ? ` (${i + 1}/${filePaths.length})` : '';
-    outputChannel.appendLine(`📝 Converting${counter}: ${fileName} → PDF`);
+    outputChannel.appendLine(`📝 ${vscode.l10n.t('Converting {0} to PDF', fileName)}${counter}`);
 
     // The notification carries a progress bar and a cancel button; stages add up to 100.
+    let cancelled = false;
     const result = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Notification, title: vscode.l10n.t('Converting {0} to PDF', fileName) + counter, cancellable: true },
-      (progress, token) => runConversion(context, filePath, password, mark, settings, vars, progress, token, !batch)
+      async (progress, token) => {
+        const outcome = await runConversion(context, filePath, password, mark, settings, vars, progress, token, !batch);
+        cancelled = outcome === 'cancelled' || token.isCancellationRequested;
+        return outcome;
+      }
     );
     results.push(result);
-    if (result === 'cancelled') {
+    if (cancelled) {
       break;
     }
   }
@@ -277,7 +295,7 @@ function reportBatch(results: ConversionResult[], total: number, encrypted: bool
     : vscode.l10n.t('Converted {0} of {1} files to PDF', converted, total);
   if (failed > 0) summary += vscode.l10n.t(', {0} failed', failed);
   if (skipped > 0) summary += vscode.l10n.t(', {0} skipped after cancel', skipped);
-  if (warned > 0) summary += vscode.l10n.t(', {0} with images that could not be embedded', warned);
+  if (warned > 0) summary += vscode.l10n.t(', {0} with warnings', warned);
   if (failed > 0 || warned > 0) {
     offerLog(vscode.window.showWarningMessage, `⚠️ ${summary}`);
   } else {
@@ -305,14 +323,8 @@ async function runConversion(
   notify: boolean
 ): Promise<ConversionResult> {
   const fileName = path.basename(filePath);
-  const baseName = vars.name;
   try {
-    const sourceDir = path.dirname(filePath);
-    const outputDir = settings.outputDirectory
-      ? path.resolve(sourceDir, settings.outputDirectory)
-      : sourceDir;
-    const outputName = (expandPlaceholders(settings.outputFileName, vars) || baseName).replace(/\.pdf$/i, '');
-
+    await saveEdits(filePath);
     // producePdf reports fractions 0..1; the notification wants increments summing to 100.
     let reached = 0;
     const { buffer, pages, warnings } = await producePdf(hostFor(context, token), filePath, settings, vars, password, mark, (message, fraction) => {
@@ -321,18 +333,17 @@ async function runConversion(
       reached = next;
     });
     progress.report({ message: vscode.l10n.t('Saving…'), increment: 100 - reached });
-    await fs.mkdir(outputDir, { recursive: true });
-    // Never overwrite: an existing "name.pdf" yields "name (1).pdf", then "(2)"…
-    const outputPath = await uniquePdfPath(outputDir, outputName);
-    await fs.writeFile(outputPath, buffer);
-    outputChannel.appendLine(`✅ Saved: ${outputPath} (${pages} page${pages === 1 ? '' : 's'})`);
+    if (token.isCancellationRequested) {
+      throw new CancelledError();
+    }
+    const outputPath = await savePdf(filePath, settings, vars, buffer);
+    outputChannel.appendLine(
+      `✅ ${pages === 1 ? vscode.l10n.t('Saved: {0} (1 page)', outputPath) : vscode.l10n.t('Saved: {0} ({1} pages)', outputPath, pages)}`
+    );
     const savedName = path.basename(outputPath);
     const summary = `✅ ${password ? vscode.l10n.t('Converted to PDF (password protected): {0}', savedName) : vscode.l10n.t('Converted to PDF: {0}', savedName)}`;
     if (settings.openAfterConvert) {
-      await vscode.env.openExternal(vscode.Uri.file(outputPath));
-    }
-    if (warnings > 0) {
-      outputChannel.appendLine(`⚠️ ${warnings} image${warnings === 1 ? '' : 's'} could not be embedded`);
+      await openSaved(outputPath, (line) => outputChannel.appendLine(line));
     }
     if (!notify) {
       return warnings > 0 ? 'warned' : 'ok';
@@ -340,17 +351,15 @@ async function runConversion(
     if (warnings > 0) {
       offerLog(
         vscode.window.showWarningMessage,
-        warnings === 1
-          ? vscode.l10n.t('{0} — 1 image could not be embedded', summary)
-          : vscode.l10n.t('{0} — {1} images could not be embedded', summary, warnings)
+        warnings === 1 ? vscode.l10n.t('{0} — 1 warning', summary) : vscode.l10n.t('{0} — {1} warnings', summary, warnings)
       );
     } else {
       vscode.window.showInformationMessage(summary);
     }
     return warnings > 0 ? 'warned' : 'ok';
   } catch (error) {
-    if (token.isCancellationRequested) {
-      outputChannel.appendLine('⏹ Cancelled');
+    if (token.isCancellationRequested || error instanceof CancelledError) {
+      outputChannel.appendLine(`⏹ ${vscode.l10n.t('Cancelled')}`);
       vscode.window.showInformationMessage(vscode.l10n.t('Cancelled: {0}', fileName));
       return 'cancelled';
     }
@@ -367,6 +376,7 @@ function hostFor(context: vscode.ExtensionContext, token: vscode.CancellationTok
   return {
     mediaDir: context.asAbsolutePath('media'),
     log: (line) => outputChannel.appendLine(line),
+    isCancelled: () => token.isCancellationRequested,
     capture: (params, onProgress) => captureInWebview(context, params, token, onProgress),
   };
 }
@@ -420,25 +430,13 @@ async function captureInWebview(
           finish(() => reject(captureError(msg)));
         }
       }),
-      token.onCancellationRequested(() => finish(() => reject(new Error('Cancelled')))),
+      token.onCancellationRequested(() => finish(() => reject(new CancelledError()))),
       // Closing the panel by hand also cancels.
-      panel.onDidDispose(() => finish(() => reject(new Error('Cancelled: the conversion view was closed'))))
+      panel.onDidDispose(() => finish(() => reject(new CancelledError())))
     );
 
     panel.webview.html = html;
   });
-}
-
-function resolveActiveSourceUri(): vscode.Uri | undefined {
-  const notebook = vscode.window.activeNotebookEditor?.notebook.uri;
-  if (notebook && isSupported(notebook.fsPath)) {
-    return notebook;
-  }
-  const editor = vscode.window.activeTextEditor?.document.uri;
-  if (editor && isSupported(editor.fsPath)) {
-    return editor;
-  }
-  return undefined;
 }
 
 export function deactivate() {}

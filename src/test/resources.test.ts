@@ -1,13 +1,11 @@
 // What an .html source and the documents' linked files may bring in, and what
 // is reported when something is left out.
 import * as assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { promises as fs } from 'fs';
 import * as net from 'net';
-import * as os from 'os';
 import * as path from 'path';
 import { test } from 'node:test';
-import { code, convert, convertText, display, folder, notebook, pixels, RED_PNG, redSvg, warningsOf } from './helpers';
+import { cli, code, convert, convertText, display, folder, notebook, pixels, RED_PNG, redSvg, warningsOf } from './helpers';
 
 const isRed = (page: string, least = 200) => assert.ok(pixels(page).count(255, 0, 0) >= least, 'the red picture is missing');
 
@@ -175,20 +173,9 @@ test('addresses in CSS are read like a browser does', async () => {
 // The browser going away
 // ---------------------------------------------------------------------------
 
-const CLI = path.join(__dirname, '..', 'cli.js');
-const run = (args: string[], onStart?: (kill: (signal: NodeJS.Signals) => void) => void) =>
-  new Promise<{ exit: number | null; stdout: string; stderr: string }>((resolve) => {
-    const child = spawn(process.execPath, [CLI, ...args]);
-    let [stdout, stderr] = ['', ''];
-    child.stdout.on('data', (chunk) => (stdout += chunk));
-    child.stderr.on('data', (chunk) => (stderr += chunk));
-    child.on('close', (exit) => resolve({ exit, stdout, stderr }));
-    onStart?.((signal) => child.kill(signal));
-  });
-
 test('a browser that does not start fails every file with exit code 1', async () => {
   const dir = await folder({ 'a.md': 'a', 'b.md': 'b' });
-  const result = await run(['convert', path.join(dir, 'a.md'), path.join(dir, 'b.md'), '--no-user-settings', '--chrome', '/usr/bin/false']);
+  const result = await cli(['convert', path.join(dir, 'a.md'), path.join(dir, 'b.md'), '--no-user-settings', '--chrome', '/usr/bin/false']);
   assert.equal(result.exit, 1);
   assert.equal(result.stderr.match(/❌/g)?.length, 2);
 });
@@ -199,12 +186,11 @@ test('stopping the command line removes its temporary files', async () => {
   const env = process.env.TMPDIR;
   process.env.TMPDIR = tmp;
   try {
-    const { exit } = await run(['convert', path.join(dir, 'a.html'), '--no-user-settings'], (kill) => setTimeout(() => kill('SIGINT'), 2500));
+    const { exit } = await cli(['convert', path.join(dir, 'a.html'), '--no-user-settings'], (kill) => setTimeout(() => kill('SIGINT'), 2500));
     assert.equal(exit, 1);
     assert.deepEqual((await fs.readdir(tmp)).filter((name) => name.startsWith('notepdf-')), []);
   } finally {
     if (env === undefined) delete process.env.TMPDIR;
     else process.env.TMPDIR = env;
   }
-  assert.ok(os.tmpdir());
 });
