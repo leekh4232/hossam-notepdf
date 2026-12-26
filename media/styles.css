@@ -101,6 +101,10 @@ html, body {
   color: var(--code-fg, #f8f8f2);
   border: 1px solid var(--code-border, #44475a);
 }
+/* VS Code's default webview style gives <code> the editor theme's colour. */
+.markdown-body pre.hljs code {
+  color: inherit;
+}
 
 /* Code cell input — theme-driven via CSS variables */
 .jp-InputArea-editor {

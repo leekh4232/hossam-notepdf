@@ -1,6 +1,7 @@
 {
   "submenu.label": "PDF로 변환",
   "description": "Jupyter 노트북(.ipynb) · 마크다운(.md) · HTML(.html)을 일반 용지 규격(A4·A3·B5…)의 페이지 PDF로 변환하고, PDF 페이지마다 줄노트 필기 영역을 붙입니다. 밝은/어두운 페이지 테마, 텍스트 복사, 비밀번호 보호, 머릿말·꼬릿말 지원. VS Code를 띄우지 않는 명령줄 실행도 지원합니다(스크립트 · AI 에이전트용).",
+  "capabilities.untrustedWorkspaces.description": "변환과 미리보기는 신뢰하는 폴더에서만 동작합니다. 문서에 든 스크립트를 실행하고, 설정에 적힌 파일을 읽고 쓰기 때문입니다. 제한 모드에서는 메뉴가 그대로 보이고 고르면 이 사실을 알립니다. 도움말과 불편한 점 보내기는 쓸 수 있습니다.",
   "cmd.convertToPdf.title": "노트북/마크다운/HTML을 PDF로 변환",
   "cmd.convertToPdfWithPassword.title": "노트북/마크다운/HTML을 PDF로 변환 (비밀번호)",
   "cmd.convertToPdfTeacher.title": "노트북/마크다운/HTML을 PDF로 변환 (강사 마크)",

@@ -236,6 +236,8 @@ export function localDate(): string {
 export interface Host {
   mediaDir: string;
   log(line: string): void;
+  // Fills {0}, {1}, … (vscode.l10n.t in the extension).
+  t(message: string, ...args: (string | number)[]): string;
   capture(params: CaptureParams, onProgress: (done: number, total: number) => void): Promise<CaptureResult>;
 }
 
@@ -251,7 +253,7 @@ export async function producePdf(
   report: (message: string, fraction: number) => void
 ): Promise<{ buffer: Buffer; pages: number; warnings: number }> {
   const sourceDir = path.dirname(filePath);
-  report('Rendering document…', 0.05);
+  report(host.t('Rendering document…'), 0.05);
   const raw = await fs.readFile(filePath, 'utf-8');
   let warnings = 0;
   const warn = (warning: string) => {
@@ -289,13 +291,13 @@ export async function producePdf(
       `paper: ${layout.key} ${settings.pdfPageOrientation} = ${layout.widthPx}×${layout.heightPx}px CSS, ` +
       `margin: ${layout.margin}px, scale: ${settings.deviceScaleFactor}x, pages as ${settings.imageFormat.toUpperCase()})…`
   );
-  report('Capturing pages…', 0.1);
+  report(host.t('Capturing pages…'), 0.1);
   // The webview reports each captured chunk; capture spans 10%..85%.
   const { pages, texts, outline } = await host.capture({ bodyHtml, settings, vars, markImage, sourceHtml }, (done, total) =>
-    report(`Capturing pages… (${done}/${total})`, 0.1 + (done / total) * 0.75)
+    report(host.t('Capturing pages… ({0}/{1})', done, total), 0.1 + (done / total) * 0.75)
   );
 
-  report('Assembling PDF…', 0.9);
+  report(host.t('Assembling PDF…'), 0.9);
   host.log(
     `Assembling PDF (${pages.length} page${pages.length === 1 ? '' : 's'}${password ? ', password protected' : ''})…`
   );
@@ -306,7 +308,7 @@ export async function producePdf(
     ownerPassword: settings.ownerPassword,
     permissions: settings.pdfPermissions,
   });
-  report('Assembled', 1);
+  report(host.t('Assembled'), 1);
   return { buffer, pages: pages.length, warnings };
 }
 
@@ -769,7 +771,7 @@ ${actionGroups
   // Outline: the document's headings (the cover title is not one of them).
   const headings = Array.from(root.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((h) => !h.closest('.pdf-cover') && h.textContent.trim());
   const minLevel = headings.reduce((m, h) => Math.min(m, Number(h.tagName[1])), 6);
-  const links = headings.map((h) => {
+  const links = headings.map((h, i) => {
     const a = document.createElement('a');
     a.textContent = h.textContent.trim();
     a.title = a.textContent;
@@ -777,6 +779,9 @@ ${actionGroups
     a.addEventListener('click', () => {
       const top = h.getBoundingClientRect().top - viewer.getBoundingClientRect().top + viewer.scrollTop;
       viewer.scrollTo({ top: Math.max(0, top - 8) });
+      picked = i;
+      pickedTop = viewer.scrollTop;
+      markCurrent();
     });
     outline.appendChild(a);
     return a;
@@ -797,8 +802,11 @@ ${actionGroups
   toggle.addEventListener('click', () => { setOutline(!state.outline); save(); });
 
   // The current heading is the last one whose top has passed the top quarter
-  // of the viewer; at the very bottom it is the last heading.
+  // of the viewer; at the very bottom it is the last heading. A heading picked
+  // in the outline stays current until the view scrolls away from it.
   let current = -1;
+  let picked = -1;
+  let pickedTop = 0;
   function markCurrent() {
     if (headings.length === 0) return;
     const viewTop = viewer.getBoundingClientRect().top;
@@ -810,6 +818,8 @@ ${actionGroups
         if (headings[i].getBoundingClientRect().top < viewTop + viewer.clientHeight) { index = i; break; }
       }
     }
+    if (picked >= 0 && Math.abs(viewer.scrollTop - pickedTop) < 1) index = picked;
+    else picked = -1;
     if (index === current) return;
     if (current >= 0) links[current].classList.remove('np-current');
     current = index;

@@ -7,6 +7,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { promises as fs } from 'fs';
 import { buildDocumentHtml, buildPreviewHtml, localDate, PreviewActionGroup, PreviewLabels, readSettings } from './convert';
+import { requireTrust } from './trust';
 
 const COMMAND = 'ipynb-pdf-converter.previewMarkdown';
 const SET_DEFAULT_COMMAND = 'ipynb-pdf-converter.setDefaultMarkdownViewer';
@@ -26,6 +27,9 @@ const timers = new Map<string, NodeJS.Timeout>();
 export function registerPreview(context: vscode.ExtensionContext, log: (line: string) => void): void {
   context.subscriptions.push(
     vscode.commands.registerCommand(COMMAND, (arg?: unknown) => {
+      if (!requireTrust()) {
+        return;
+      }
       const uri = arg instanceof vscode.Uri ? arg : vscode.window.activeTextEditor?.document.uri;
       if (!uri || path.extname(uri.fsPath).toLowerCase() !== '.md') {
         vscode.window.showErrorMessage(vscode.l10n.t('Please select a .md file'));
@@ -34,7 +38,15 @@ export function registerPreview(context: vscode.ExtensionContext, log: (line: st
       openPreview(context, uri.fsPath, log);
     }),
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, {
-      resolveCustomTextEditor: (document, panel) => attach(context, document.uri.fsPath, panel, log),
+      resolveCustomTextEditor: async (document, panel) => {
+        if (vscode.workspace.isTrusted) {
+          attach(context, document.uri.fsPath, panel, log);
+          return;
+        }
+        // An untrusted folder gets the text editor even when this is the default.
+        await vscode.commands.executeCommand('vscode.openWith', document.uri, 'default', panel.viewColumn);
+        panel.dispose();
+      },
     }),
     vscode.commands.registerCommand(SET_DEFAULT_COMMAND, async () => {
       const config = vscode.workspace.getConfiguration('workbench');

@@ -9,7 +9,7 @@
     "type": "git",
     "url": "https://github.com/leekh4232/hossam-notepdf"
   },
-  "homepage": "https://hnp.hossam.kr/",
+  "homepage": "https://hossam.kr/apps/hossam-notepdf/",
   "author": {
     "name": "이광호",
     "email": "leekh4232@gmail.com"
@@ -37,6 +37,12 @@
   ],
   "main": "./out/extension.js",
   "l10n": "./l10n",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.untrustedWorkspaces.description%"
+    }
+  },
   "contributes": {
     "commands": [
       {
@@ -228,54 +234,54 @@
       "ipynb-pdf-converter.submenu": [
         {
           "command": "ipynb-pdf-converter.convertToPdf",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
           "group": "1_default@0"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfWithPassword",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
           "group": "1_default@1"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfTeacher",
-          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode",
+          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@2"
         },
         {
           "command": "ipynb-pdf-converter.convertToPdfTeacherWithPassword",
-          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode",
+          "when": "(resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@3"
         },
         {
           "command": "ipynb-pdf-converter.openHelp",
-          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
           "group": "9_help@0"
         }
       ],
       "ipynb-pdf-converter.noteSubmenu": [
         {
           "command": "ipynb-pdf-converter.addNotes",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
           "group": "1_default@0"
         },
         {
           "command": "ipynb-pdf-converter.addNotesWithPassword",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
           "group": "1_default@1"
         },
         {
           "command": "ipynb-pdf-converter.addNotesTeacher",
-          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode",
+          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@2"
         },
         {
           "command": "ipynb-pdf-converter.addNotesTeacherWithPassword",
-          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html) && config.notepdf.teacherMode",
+          "when": "(resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook) && config.notepdf.teacherMode",
           "group": "2_teacher@3"
         },
         {
           "command": "ipynb-pdf-converter.openHelp",
-          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html",
+          "when": "resourceExtname == .pdf || resourceExtname == .ipynb || resourceExtname == .md || resourceExtname == .html || notebookType == jupyter-notebook",
           "group": "9_help@0"
         }
       ],

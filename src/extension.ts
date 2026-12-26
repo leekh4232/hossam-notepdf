@@ -7,8 +7,9 @@ import { Mark, parseMark } from './marks';
 import { registerPreview } from './preview';
 import { registerFeedback } from './feedback/form';
 import { RENAMED_THEMES } from './themes';
+import { requireTrust } from './trust';
 
-const HELP_URL = 'https://hnp.hossam.kr/usage.html';
+const HELP_URL = 'https://hossam.kr/apps/hossam-notepdf/usage.html';
 
 let outputChannel: vscode.OutputChannel;
 
@@ -31,6 +32,9 @@ export function activate(context: vscode.ExtensionContext): void {
   for (const { id, withPassword, teacher } of COMMANDS) {
     context.subscriptions.push(
       vscode.commands.registerCommand(id, async (arg?: unknown, selected?: unknown) => {
+        if (!requireTrust()) {
+          return;
+        }
         // The explorer passes the clicked Uri plus every selected Uri; other
         // menus pass one Uri, and notebook cell menus a cell context, so fall
         // back to the active editor's file.
@@ -40,7 +44,7 @@ export function activate(context: vscode.ExtensionContext): void {
             : [arg instanceof vscode.Uri ? arg : resolveActiveSourceUri()];
         const filePaths = targets.flatMap((u) => (u && isSupported(u.fsPath) ? [u.fsPath] : []));
         if (filePaths.length === 0) {
-          vscode.window.showErrorMessage('Please select a .ipynb, .md or .html file');
+          vscode.window.showErrorMessage(vscode.l10n.t('Please select a .ipynb, .md or .html file'));
           return;
         }
         // One mark and one password for the whole selection.
@@ -77,7 +81,12 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: (uri) => handleConvertUri(context, uri) }));
 
-  void migrateSettings(context);
+  // It may write workspace settings, so an untrusted folder waits for trust.
+  if (vscode.workspace.isTrusted) {
+    void migrateSettings(context);
+  } else {
+    context.subscriptions.push(vscode.workspace.onDidGrantWorkspaceTrust(() => void migrateSettings(context)));
+  }
   void offerAutoUpdate(context);
 }
 
@@ -87,6 +96,9 @@ export function activate(context: vscode.ExtensionContext): void {
 async function handleConvertUri(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<void> {
   if (uri.path !== '/convert') {
     vscode.window.showErrorMessage(`Hossam NotePDF: unknown link ${uri.path}`);
+    return;
+  }
+  if (!requireTrust()) {
     return;
   }
   const query = new URLSearchParams(uri.query);
@@ -204,11 +216,11 @@ async function resolvePassword(): Promise<string | undefined> {
     return configured;
   }
   return vscode.window.showInputBox({
-    title: 'PDF Password',
-    prompt: 'No default password is set (notepdf.pdfPassword). Enter a password for this PDF.',
+    title: vscode.l10n.t('PDF Password'),
+    prompt: vscode.l10n.t('No default password is set (notepdf.pdfPassword). Enter a password for this PDF.'),
     password: true,
     ignoreFocusOut: true,
-    validateInput: (value) => (value ? undefined : 'Password cannot be empty'),
+    validateInput: (value) => (value ? undefined : vscode.l10n.t('Password cannot be empty')),
   });
 }
 
@@ -235,7 +247,7 @@ async function convertFilesToPdf(
 
     // The notification carries a progress bar and a cancel button; stages add up to 100.
     const result = await vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: `Converting ${fileName} to PDF${counter}`, cancellable: true },
+      { location: vscode.ProgressLocation.Notification, title: vscode.l10n.t('Converting {0} to PDF', fileName) + counter, cancellable: true },
       (progress, token) => runConversion(context, filePath, password, mark, settings, vars, progress, token, !batch)
     );
     results.push(result);
@@ -255,17 +267,25 @@ function reportBatch(results: ConversionResult[], total: number, encrypted: bool
   const failed = results.filter((r) => r === 'failed').length;
   const warned = results.filter((r) => r === 'warned').length;
   const skipped = total - results.length;
-  let summary = `Converted ${converted} of ${total} files to PDF${encrypted ? ' (password protected)' : ''}`;
-  if (failed > 0) summary += `, ${failed} failed`;
-  if (skipped > 0) summary += `, ${skipped} skipped after cancel`;
-  if (warned > 0) summary += `, ${warned} with images that could not be embedded`;
+  let summary = encrypted
+    ? vscode.l10n.t('Converted {0} of {1} files to PDF (password protected)', converted, total)
+    : vscode.l10n.t('Converted {0} of {1} files to PDF', converted, total);
+  if (failed > 0) summary += vscode.l10n.t(', {0} failed', failed);
+  if (skipped > 0) summary += vscode.l10n.t(', {0} skipped after cancel', skipped);
+  if (warned > 0) summary += vscode.l10n.t(', {0} with images that could not be embedded', warned);
   if (failed > 0 || warned > 0) {
-    vscode.window.showWarningMessage(`⚠️ ${summary}`, 'Show Log').then((choice) => {
-      if (choice === 'Show Log') outputChannel.show();
-    });
+    offerLog(vscode.window.showWarningMessage, `⚠️ ${summary}`);
   } else {
     vscode.window.showInformationMessage(`✅ ${summary}`);
   }
+}
+
+// Not awaited by callers: a progress notification must close when they return.
+function offerLog(show: (message: string, ...items: string[]) => Thenable<string | undefined>, message: string): void {
+  const showLog = vscode.l10n.t('Show Log');
+  show(message, showLog).then((choice) => {
+    if (choice === showLog) outputChannel.show();
+  });
 }
 
 async function runConversion(
@@ -295,13 +315,14 @@ async function runConversion(
       progress.report({ message, increment: next - reached });
       reached = next;
     });
-    progress.report({ message: 'Saving…', increment: 100 - reached });
+    progress.report({ message: vscode.l10n.t('Saving…'), increment: 100 - reached });
     await fs.mkdir(outputDir, { recursive: true });
     // Never overwrite: an existing "name.pdf" yields "name (1).pdf", then "(2)"…
     const outputPath = await uniquePdfPath(outputDir, outputName);
     await fs.writeFile(outputPath, buffer);
     outputChannel.appendLine(`✅ Saved: ${outputPath} (${pages} page${pages === 1 ? '' : 's'})`);
-    const summary = `✅ Converted to PDF${password ? ' (password protected)' : ''}: ${path.basename(outputPath)}`;
+    const savedName = path.basename(outputPath);
+    const summary = `✅ ${password ? vscode.l10n.t('Converted to PDF (password protected): {0}', savedName) : vscode.l10n.t('Converted to PDF: {0}', savedName)}`;
     if (settings.openAfterConvert) {
       await vscode.env.openExternal(vscode.Uri.file(outputPath));
     }
@@ -311,13 +332,13 @@ async function runConversion(
     if (!notify) {
       return warnings > 0 ? 'warned' : 'ok';
     }
-    // Not awaited: the progress notification must close when this function returns.
     if (warnings > 0) {
-      vscode.window
-        .showWarningMessage(`${summary} — ${warnings} image${warnings === 1 ? '' : 's'} could not be embedded`, 'Show Log')
-        .then((choice) => {
-          if (choice === 'Show Log') outputChannel.show();
-        });
+      offerLog(
+        vscode.window.showWarningMessage,
+        warnings === 1
+          ? vscode.l10n.t('{0} — 1 image could not be embedded', summary)
+          : vscode.l10n.t('{0} — {1} images could not be embedded', summary, warnings)
+      );
     } else {
       vscode.window.showInformationMessage(summary);
     }
@@ -325,15 +346,13 @@ async function runConversion(
   } catch (error) {
     if (token.isCancellationRequested) {
       outputChannel.appendLine('⏹ Cancelled');
-      vscode.window.showInformationMessage(`Conversion of ${fileName} cancelled`);
+      vscode.window.showInformationMessage(vscode.l10n.t('Cancelled: {0}', fileName));
       return 'cancelled';
     }
     const message = error instanceof Error ? error.message : String(error);
     outputChannel.appendLine(`❌ Error: ${message}`);
     if (notify) {
-      vscode.window.showErrorMessage(`Failed to convert notebook: ${message}`, 'Show Log').then((choice) => {
-        if (choice === 'Show Log') outputChannel.show();
-      });
+      offerLog(vscode.window.showErrorMessage, vscode.l10n.t('PDF conversion failed: {0}', message));
     }
     return 'failed';
   }
@@ -343,6 +362,7 @@ function hostFor(context: vscode.ExtensionContext, token: vscode.CancellationTok
   return {
     mediaDir: context.asAbsolutePath('media'),
     log: (line) => outputChannel.appendLine(line),
+    t: vscode.l10n.t,
     capture: (params, onProgress) => captureInWebview(context, params, token, onProgress),
   };
 }
@@ -357,7 +377,7 @@ async function captureInWebview(
 
   const panel = vscode.window.createWebviewPanel(
     'ipynbPdfRenderer',
-    'Converting notebook…',
+    vscode.l10n.t('Converting to PDF…'),
     { viewColumn: vscode.ViewColumn.Active, preserveFocus: true },
     {
       enableScripts: true,
@@ -393,7 +413,7 @@ async function captureInWebview(
       settle();
     };
     const timeout = setTimeout(
-      () => finish(() => reject(new Error(`Webview rendering timed out after ${timeoutSeconds}s (renderTimeoutSeconds)`))),
+      () => finish(() => reject(new Error(vscode.l10n.t('Rendering timed out after {0}s (notepdf.renderTimeoutSeconds)', timeoutSeconds)))),
       timeoutSeconds * 1000
     );
 

@@ -225,6 +225,7 @@ async function main(argv: string[]): Promise<number> {
   const host: Host = {
     mediaDir,
     log,
+    t: fill,
     capture: async (params, onProgress) => {
       browser ??= await Browser.launch(findChrome(options.chrome));
       return browser.capture(mediaDir, params, onProgress);

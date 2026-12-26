@@ -5,6 +5,7 @@ import * as path from 'path';
 import { setTranslator } from './note';
 import { addNotesToFile, CancelledError, NoteHost, readSettings, Settings, SUPPORTED } from './notefile';
 import { Mark, MARKS } from './marks';
+import { requireTrust } from './trust';
 
 let outputChannel: vscode.OutputChannel;
 
@@ -34,6 +35,9 @@ export function registerNoteCommands(context: vscode.ExtensionContext, channel: 
   for (const { id, withPassword, teacher } of COMMANDS) {
     context.subscriptions.push(
       vscode.commands.registerCommand(id, async (arg?: unknown, selected?: unknown) => {
+        if (!requireTrust()) {
+          return;
+        }
         // The explorer passes the clicked Uri plus every selected Uri; other
         // menus pass one Uri, and notebook cell menus a cell context, so fall
         // back to the active tab's file.

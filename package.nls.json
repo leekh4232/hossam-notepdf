@@ -1,6 +1,7 @@
 {
   "submenu.label": "Convert to PDF",
   "description": "Convert Jupyter Notebook (.ipynb), Markdown (.md) and HTML (.html) files to paginated PDF on standard paper sizes (A4, A3, B5, …), and add a ruled note area to every page of a PDF. Light/dark page themes, selectable text, optional password protection. Also runs from the command line without VS Code, for scripts and AI agents.",
+  "capabilities.untrustedWorkspaces.description": "Converting and previewing need a trusted folder: they run scripts in the document and read and write the files its settings name. In Restricted Mode the menus stay visible and explain this; Help and Send Feedback work.",
   "cmd.convertToPdf.title": "Convert Notebook/Markdown/HTML to PDF",
   "cmd.convertToPdfWithPassword.title": "Convert Notebook/Markdown/HTML to PDF (with Password)",
   "cmd.convertToPdfTeacher.title": "Convert Notebook/Markdown/HTML to PDF (Teacher)",
