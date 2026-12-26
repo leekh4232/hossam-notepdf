@@ -24,7 +24,7 @@
     <nav class="site" aria-label="사이트 메뉴">
       <a href="./">소개</a>
       <a href="install.html">설치</a>
-      <a href="usage.html">사용 방법</a>
+      <a href="usage.html">사용법</a>
       <a href="markdown.html" aria-current="page">마크다운 미리보기</a>
       <a href="settings.html">설정</a>
       <a href="trouble.html">문제 해결</a>
@@ -39,7 +39,7 @@
 <main class="desk" id="top">
 <article class="sheet"><div class="doc">
   <h1>마크다운 미리보기</h1>
-  <p class="lede">명령 <span class="ui">Hossam NotePDF: PDF 테마로 마크다운 미리보기</span>(Preview Markdown in PDF Theme)는 <code>.md</code> 파일을 PDF와 같은 페이지 테마 · 코드 테마로 그려 새 탭에 보여 줍니다. PDF로 바꾸기 전에 모양을 확인할 때 씁니다.</p>
+  <p class="lede">명령 <span class="ui">Hossam NotePDF: PDF 테마로 마크다운 미리보기</span>(Preview Markdown in PDF Theme)는 <code>.md</code> 파일을 PDF와 같은 페이지 테마 · 코드 테마로 그려 새 탭에 보여 줍니다. PDF로 바꾸기 전에 모양을 확인할 때 씁니다. 처음이라면 예제 파일로 따라 하는 <a href="usage.html#preview">사용법의 실습 4</a>부터 해 봅니다.</p>
 
   <ol class="toc">
     <li><a href="#open">미리보기 열기</a></li>
@@ -50,19 +50,20 @@
   <h2 id="open">미리보기 열기</h2>
   <p><code>.md</code> 파일에서 아래 가운데 하나를 합니다. 결과는 같습니다.</p>
   <ul>
-    <li><strong>편집기 제목 줄 단추</strong>: <code>.md</code> 파일을 열면 편집기 탭 줄 오른쪽 위에 미리보기 단추가 생깁니다. 그 단추를 누릅니다.</li>
+    <li><strong>편집기 제목 줄 단추</strong>: <code>.md</code> 파일을 열면 편집기 탭 줄 오른쪽 위에 미리보기 단추가 생깁니다. 마우스를 올려 이름이 <span class="ui">PDF 테마로 마크다운 미리보기</span>인 단추를 누릅니다.<figure class="shot wide"><a href="assets/shots/preview-button.webp"><img src="assets/shots/preview-button.webp" width="1440" height="1004" alt="편집기 탭 줄 오른쪽 위의 미리보기 단추" loading="lazy"></a><figcaption>① 마크다운 파일, ② 미리보기 단추</figcaption></figure></li>
     <li><strong>우클릭 메뉴</strong>: 탐색기의 <code>.md</code> 파일, 편집기 탭, 편집기 본문 가운데 한 곳을 우클릭해 <span class="ui">PDF 테마로 마크다운 미리보기</span>를 고릅니다.</li>
     <li><strong>명령 팔레트</strong>: <code>.md</code> 파일을 연 채로 명령 팔레트에 <code>Hossam NotePDF</code>를 입력하고 <span class="ui">Hossam NotePDF: PDF 테마로 마크다운 미리보기</span>를 고릅니다.</li>
   </ul>
   <p>미리보기는 지금 편집기 그룹에 새 탭으로 열립니다. 이미 그 파일의 미리보기가 열려 있으면 새로 만들지 않고 그 탭을 보여 줍니다. <code>.md</code>가 아닌 파일에서 실행하면 「.md 파일을 선택하세요」 알림이 뜹니다.</p>
 
   <h2 id="view">미리보기 화면</h2>
+  <figure class="shot wide"><a href="assets/shots/preview-screen.webp"><img src="assets/shots/preview-screen.webp" width="1440" height="921" alt="미리보기 화면의 다섯 부분에 번호를 붙인 그림" loading="lazy"></a><figcaption>① 배율, ② PDF 변환, ③ 필기 영역, ④ 개요, ⑤ 문서</figcaption></figure>
   <ul>
     <li>쪽을 나누지 않고 PDF 본문 폭으로 이어서 그립니다. 배율을 바꿔도 줄바꿈 위치는 PDF와 같습니다.</li>
     <li>저장하지 않은 편집도 보여 줍니다. 원본을 고치면 0.3초 뒤에 다시 그립니다.</li>
     <li>다른 프로그램에서 파일을 고쳐도 반영합니다. 0.5초마다 파일이 바뀌었는지 확인합니다.</li>
     <li>Hossam NotePDF 설정(<code>notepdf.*</code>)을 바꾸면 열려 있는 미리보기를 다시 그립니다.</li>
-    <li>문단 · 목록 항목 · 표 칸 · 코드 줄을 더블클릭하면 원본 <code>.md</code>가 열리고 그 줄로 커서가 갑니다. 더블클릭한 낱말이 원본에서 선택됩니다.</li>
+    <li>문단 · 목록 항목 · 표 칸 · 코드 줄을 더블클릭하면 원본 <code>.md</code>가 열리고 그 줄로 커서가 갑니다. 더블클릭한 낱말이 원본에서 선택됩니다.<figure class="shot wide"><a href="assets/shots/preview-source.webp"><img src="assets/shots/preview-source.webp" width="1440" height="921" alt="원본 마크다운에서 더블클릭한 줄로 이동한 화면" loading="lazy"></a><figcaption>목록의 한 줄을 더블클릭해 원본의 같은 줄로 온 모습</figcaption></figure></li>
   </ul>
 
   <h2 id="toolbar">도구 모음</h2>
@@ -74,6 +75,7 @@
       <tr><td><span class="ui">☰ 개요</span></td><td>오른쪽에 문서의 제목 목록을 열고 닫습니다. 처음에는 열려 있습니다. 제목을 누르면 그 위치로 가고, 지금 보는 절이 강조됩니다.</td></tr>
     </tbody>
   </table></div>
+  <figure class="shot wide"><a href="assets/shots/preview-outline.webp"><img src="assets/shots/preview-outline.webp" width="1440" height="921" alt="개요의 제목을 눌러 그 위치로 이동한 화면" loading="lazy"></a><figcaption>① 개요의 제목을 누르면 ② 그 위치로 이동합니다.</figcaption></figure>
 </div></article>
 </main>
 

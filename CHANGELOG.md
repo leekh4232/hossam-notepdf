@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [미배포]
+
+### 변경
+- 소개 페이지의 [사용법](https://hnp.hossam.kr/usage.html)을 실제 화면 그림과 예제 파일로 따라 하는 매뉴얼로 넓혔습니다. 확장의 동작은 바뀌지 않습니다.
+
 ## [0.26.0] - 2026-12-23
 
 ### 추가

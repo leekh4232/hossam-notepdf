@@ -24,7 +24,7 @@
     <nav class="site" aria-label="사이트 메뉴">
       <a href="./">소개</a>
       <a href="install.html">설치</a>
-      <a href="usage.html">사용 방법</a>
+      <a href="usage.html">사용법</a>
       <a href="markdown.html">마크다운 미리보기</a>
       <a href="settings.html">설정</a>
       <a href="trouble.html" aria-current="page">문제 해결</a>
@@ -53,6 +53,7 @@
     <dt>우클릭해도 <span class="ui">PDF로 변환</span>이 없습니다.</dt>
     <dd>
       <ol>
+        <li>VS Code 위쪽이나 맨 아래 왼쪽에 <span class="ui">제한 모드</span>라고 나오면 메뉴가 나오지 않습니다. 믿을 수 있는 폴더일 때 위쪽 안내의 <span class="ui">관리</span> → <span class="ui">신뢰</span>를 누릅니다.<figure class="shot"><a href="assets/shots/restricted-mode.webp"><img src="assets/shots/restricted-mode.webp" width="1440" height="703" alt="제한 모드 안내 줄의 관리 링크" loading="lazy"></a><figcaption>「관리」를 누르면 「신뢰」 단추가 있는 창이 열립니다.</figcaption></figure></li>
         <li>파일 확장자가 정말 <code>.ipynb</code> · <code>.md</code> · <code>.html</code>인지 봅니다. <code>.ipynb.txt</code>처럼 뒤에 다른 확장자가 붙어 있으면 메뉴가 나오지 않습니다. <code>.pdf</code>에는 <span class="ui">필기 영역 추가</span>만 나옵니다.</li>
         <li>확장 보기(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, 맥 <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>X</kbd>)의 <span class="ui">설치됨</span> 목록에 Hossam NotePDF가 있고 사용 중인지 확인합니다. <span class="ui">사용 안 함</span> 상태면 <span class="ui">사용</span>을 누릅니다.</li>
         <li>명령 팔레트에서 <code>Developer: Reload Window</code>(한국어 화면은 <span class="ui">개발자: 창 다시 로드</span>)를 실행합니다.</li>
@@ -78,7 +79,9 @@
     <dt>PDF가 어디 생겼는지 모르겠습니다.</dt>
     <dd>기본은 원본과 같은 폴더입니다. 설정 <code>notepdf.outputDirectory</code>에 값이 있으면 그 폴더에 생깁니다. 같은 이름이 있으면 <code>이름 (1).pdf</code>처럼 번호가 붙고, 필기 영역 결과는 <code>원본이름_note.pdf</code>입니다.</dd>
     <dt>그림이 빠졌습니다.</dt>
-    <dd>경고 알림의 <span class="ui">Show Log</span>로 못 찾은 그림 경로를 봅니다. 경로를 고치거나 그림 파일을 노트북 옆에 둡니다. 인터넷 그림은 <code>notepdf.allowRemoteImages</code>가 켜져 있어야 들어갑니다.</dd>
+    <dd>경고 알림의 <span class="ui">Show Log</span>로 못 찾은 그림 경로를 봅니다. 경로를 고치거나 그림 파일을 노트북 옆에 둡니다.<figure class="shot wide"><a href="assets/shots/log.webp"><img src="assets/shots/log.webp" width="1440" height="1004" alt="출력 창에 찾지 못한 그림의 경로가 나온 로그" loading="lazy"></a><figcaption>로그의 ⚠️ 줄에서 찾지 못한 그림을 확인합니다.</figcaption></figure> 인터넷 그림은 <code>notepdf.allowRemoteImages</code>가 켜져 있어야 들어갑니다.</dd>
+    <dt>마크다운의 코드 글자가 어두워서 안 보입니다.</dt>
+    <dd>VS Code를 밝은 색 테마로 쓰면 <code>.md</code>의 코드 블록에서 일부 글자가 바탕에 묻힙니다. 설정 <code>notepdf.codeTheme</code>를 <code>notepdf-light</code>로 바꿉니다. 바꾸기 전과 후의 그림은 <a href="usage.html#stuck">사용법의 막힐 때</a>에 있습니다.</dd>
     <dt>노트북의 실행 결과가 PDF에 없습니다.</dt>
     <dd>Hossam NotePDF는 셀을 실행하지 않고 저장된 출력을 넣습니다. 노트북에서 셀을 실행하고 저장한 뒤 다시 변환합니다. <code>notepdf.hideOutputs</code>가 켜져 있지 않은지도 봅니다.</dd>
     <dt>긴 노트북이 시간 초과로 실패합니다.</dt>

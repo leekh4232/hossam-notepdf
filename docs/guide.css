@@ -221,3 +221,32 @@ pre code { padding: 0; background: none; font-size: 1em; }
 .shot { margin: 14px 0 0; max-width: 720px; }
 .shot img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair); }
 .shot figcaption { margin-top: 6px; font-size: 15px; line-height: 24px; color: var(--ink-2); }
+.shot a { display: block; cursor: zoom-in; }
+.shot + .shot { margin-top: 24px; }
+.toc ul { margin-top: 6px; }
+.figs > li { margin-top: 24px; }
+
+/* 그림 속 빨간 번호의 설명 */
+.legend { padding: 0; list-style: none; counter-reset: legend; }
+.legend li { counter-increment: legend; position: relative; padding-left: 36px; }
+.legend li::before {
+  content: counter(legend);
+  position: absolute; left: 0; top: 4px;
+  width: 23px; height: 23px;
+  display: flex; align-items: center; justify-content: center;
+  background: #dc263c; color: #fff; border-radius: 50%;
+  font-weight: 700; font-size: 14px; line-height: 1;
+}
+
+/* 실습의 목표와 준비 파일 */
+.prep { padding: 12px 16px; list-style: none; background: var(--field); border-radius: 4px; }
+.prep strong { display: inline-block; min-width: 84px; color: var(--accent-deep); }
+.dl { font-weight: 650; }
+
+/* 휴대폰에서는 단계 그림을 번호 아래까지 넓히고, 창 전체를 찍은 그림은 옆으로 밀어 보게 해 글자가 읽히게 한다 */
+@media (max-width: 599px) {
+  .steps > li .shot { margin-left: -44px; }
+  .figs { padding-left: 0; list-style: none; }
+  .shot.wide a { overflow-x: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair); }
+  .shot.wide img { width: 660px; max-width: none; box-shadow: none; }
+}

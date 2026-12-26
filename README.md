@@ -18,7 +18,7 @@ Python도 Chromium도 설치하지 않습니다. VS Code 안에서 렌더링부�
 
 🌐 **소개 페이지 · [hnp.hossam.kr](https://hnp.hossam.kr/)**
 
-📘 **사용 안내서 · [설치와 사용 방법](https://hnp.hossam.kr/install.html)**
+📘 **따라 하는 그림 매뉴얼 · [사용법](https://hnp.hossam.kr/usage.html)** · [설치](https://hnp.hossam.kr/install.html)
 
 </div>
 

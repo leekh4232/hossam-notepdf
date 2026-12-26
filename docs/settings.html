@@ -24,7 +24,7 @@
     <nav class="site" aria-label="사이트 메뉴">
       <a href="./">소개</a>
       <a href="install.html">설치</a>
-      <a href="usage.html">사용 방법</a>
+      <a href="usage.html">사용법</a>
       <a href="markdown.html">마크다운 미리보기</a>
       <a href="settings.html" aria-current="page">설정</a>
       <a href="trouble.html">문제 해결</a>
@@ -51,13 +51,16 @@
   <h2 id="open">설정 여는 법</h2>
   <ol class="steps">
     <li><strong>설정 화면 열기</strong>
-      윈도우는 <span class="ui">파일</span> → <span class="ui">기본 설정</span> → <span class="ui">설정</span>, 맥은 <span class="ui">Code</span> → <span class="ui">기본 설정</span> → <span class="ui">설정</span>을 누릅니다. 단축키는 윈도우 <kbd>Ctrl</kbd>+<kbd>,</kbd>, 맥 <kbd>⌘</kbd>+<kbd>,</kbd>입니다.</li>
+      윈도우는 <span class="ui">파일</span> → <span class="ui">기본 설정</span> → <span class="ui">설정</span>, 맥은 <span class="ui">Code</span> → <span class="ui">기본 설정</span> → <span class="ui">설정</span>을 누릅니다. 단축키는 윈도우 <kbd>Ctrl</kbd>+<kbd>,</kbd>, 맥 <kbd>⌘</kbd>+<kbd>,</kbd>입니다.
+      <figure class="shot wide"><a href="assets/shots/settings-open.webp"><img src="assets/shots/settings-open.webp" width="1440" height="1004" alt="설정 창 위쪽의 설정 검색창" loading="lazy"></a><figcaption>설정은 창으로 열리며, 위쪽에 검색창이 있습니다. VS Code 판에 따라 탭으로 열리기도 합니다.</figcaption></figure></li>
     <li><strong>Hossam NotePDF 찾기</strong>
       위쪽 검색창에 <code>notepdf</code>를 입력합니다. 왼쪽 목록의 <span class="ui">확장</span> 아래 <span class="ui">Hossam NotePDF</span>와 <span class="ui">필기 영역</span>을 눌러도 됩니다.
-      <p class="ok">Hossam NotePDF 설정이 중요한 것부터 차례로 나옵니다.</p>
+      <figure class="shot wide"><a href="assets/shots/settings-search.webp"><img src="assets/shots/settings-search.webp" width="1440" height="1004" alt="검색창에 notepdf를 입력해 설정 목록이 나온 화면" loading="lazy"></a><figcaption>검색 결과에는 설정 이름이 영어로, 설명이 한글로 나옵니다.</figcaption></figure>
+      <p class="ok">이름이 <span class="ui">Notepdf:</span>로 시작하는 설정이 나옵니다.</p>
     </li>
     <li><strong>값 바꾸기</strong>
-      목록에서 값을 고르거나 칸에 적습니다. 따로 저장할 필요 없이 바로 적용되며, 다음 변환부터 반영됩니다.</li>
+      목록에서 값을 고르거나 칸에 적습니다. 따로 저장할 필요 없이 바로 적용되며, 다음 변환부터 반영됩니다. 다 바꾸면 창 오른쪽 위의 <kbd>×</kbd>로 닫습니다.
+      <figure class="shot"><a href="assets/shots/theme-setting.webp"><img src="assets/shots/theme-setting.webp" width="1424" height="800" alt="Pdf Theme 설정의 목록을 연 화면" loading="lazy"></a><figcaption>목록에서 값을 고르는 설정의 예</figcaption></figure></li>
   </ol>
   <p class="warn">VS Code 메뉴 이름은 판에 따라 조금 다를 수 있습니다. 맥의 첫 메뉴는 <span class="ui">Code</span>로 나옵니다.</p>
 
@@ -76,6 +79,8 @@
 
   <h2 id="folder">폴더마다 다르게</h2>
   <p>설정 화면 위쪽의 <span class="ui">작업 영역</span> 탭에서 바꾸면 지금 연 폴더에만 적용됩니다. 값은 그 폴더의 <code>.vscode/settings.json</code>에 저장되어, 과목별로 용지나 테마를 다르게 둘 수 있습니다.</p>
+  <figure class="shot"><a href="assets/shots/exclude-setting.webp"><img src="assets/shots/exclude-setting.webp" width="1424" height="660" alt="설정 검색창 아래의 작업 영역 탭" loading="lazy"></a><figcaption>② 작업 영역을 누른 뒤 값을 바꿉니다.</figcaption></figure>
+  <p>작업 영역 설정을 써 보는 연습은 <a href="usage.html#notebook">사용법의 실습 7</a>에 있습니다.</p>
 
   <h2 id="all">전체 설정</h2>
   <p>설정 이름 앞에는 모두 <code>notepdf.</code>이 붙습니다(필기 영역은 <code>notepdf.note.</code>).</p>
@@ -84,7 +89,7 @@
   <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
     <tbody>
-      <tr><td><code>pdfTheme</code></td><td><code>indigo</code></td><td><code>indigo</code> · <code>light</code> · <code>dark</code> · <code>default</code> 가운데 하나. <code>light</code> · <code>dark</code>는 청록 강조색 제목 · 가로줄만 있는 표 · 테두리 출력 상자(<code>dark</code>는 여백까지 어두움). <code>indigo</code>는 밝은 종이에 남색 강조선 제목 · 머리 줄만 옅게 칠한 표 · 색 박스 인용문 · 칩 모양 인라인 코드(본문 Noto Sans KR 10.5pt, 코드 D2Coding). 피드백 주석(`&lt;!-- feedback kind=verdict</td><td>critical</td><td>note --&gt;<code>) 뒤 인용문은 파랑 · 빨강 · 노랑 상자. </code>default<code>는 GitHub 문서 스타일. 코드 셀은 항상 </code>codeTheme`을 따름</td></tr>
+      <tr><td><code>pdfTheme</code></td><td><code>indigo</code></td><td><code>indigo</code> · <code>light</code> · <code>dark</code> · <code>default</code> 가운데 하나. <code>light</code> · <code>dark</code>는 청록 강조색 제목 · 가로줄만 있는 표 · 테두리 출력 상자(<code>dark</code>는 여백까지 어두움). <code>indigo</code>는 밝은 종이에 남색 강조선 제목 · 머리 줄만 옅게 칠한 표 · 색 박스 인용문 · 칩 모양 인라인 코드(본문 Noto Sans KR 10.5pt, 코드 D2Coding). 피드백 주석(<code>&lt;!-- feedback kind=verdict|critical|note --&gt;</code>) 뒤 인용문은 파랑 · 빨강 · 노랑 상자. <code>default</code>는 GitHub 문서 스타일. 코드 셀은 항상 <code>codeTheme</code>을 따름</td></tr>
       <tr><td><code>codeTheme</code></td><td><code>notepdf-dark</code></td><td><code>notepdf-dark</code> · <code>notepdf-light</code> · <code>dracula</code> · <code>github</code> · <code>github-dark</code> · <code>atom-one-light</code> · <code>atom-one-dark</code> · <code>monokai</code> · <code>nord</code> · <code>vs2015</code> · <code>leekh</code>(<code>default</code> 테마에서 제목·표·출력까지 A4 인쇄 스타일로)</td></tr>
       <tr><td><code>pdfPageSize</code></td><td><code>A4</code></td><td><code>A3</code> · <code>A5</code> · <code>B4</code>(JIS 257×364 mm) · <code>B5</code>(JIS 182×257 mm) · <code>Letter</code> · <code>Legal</code> · <code>Widescreen</code>(16:9 슬라이드, 가로 방향과 함께) · 태블릿 <code>iPadPro13</code> · <code>iPadPro11</code> · <code>iPadAir13</code> · <code>iPad11</code>(iPad/iPad Air 11") · <code>iPadMini</code> · <code>GalaxyTabS11</code>(11") · <code>GalaxyTabS11Ultra</code>(S11 Ultra/S12 Ultra). 태블릿은 화면의 논리 크기(CSS px, 예: Galaxy Tab S11 = 800×1280)라 100%에서 화면에 꽉 참</td></tr>
       <tr><td><code>pdfPageOrientation</code></td><td><code>portrait</code></td><td><code>landscape</code></td></tr>
