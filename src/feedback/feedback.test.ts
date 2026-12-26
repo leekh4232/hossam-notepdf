@@ -340,7 +340,7 @@ test('a lock whose window slept is taken over only when its heartbeat does not r
 test('a lock file held by another program is tried again, on taking and on releasing', async (t) => {
   const file = path.join(dir, 'test.lock');
   const lock = new FileLock(file);
-  const refuse = (name: 'writeFileSync' | 'rmSync', code: string, times: number) => {
+  const refuse = (name: 'writeFileSync' | 'readFileSync' | 'rmSync', code: string, times: number) => {
     const real = diskFs[name] as (...args: unknown[]) => void;
     const mock = t.mock.method(diskFs, name, (...args: unknown[]) => {
       if (mock.mock.callCount() < times) {
@@ -361,8 +361,11 @@ test('a lock file held by another program is tried again, on taking and on relea
   await assert.rejects(lock.run(async () => 'done', soon), /ENOSPC/);
   mock.mock.restore();
 
-  refuse('rmSync', 'EBUSY', 1);
-  assert.equal(await lock.run(async () => 'done', soon), 'done');
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  assert.equal(fs.existsSync(file), false);
+  for (const name of ['rmSync', 'readFileSync'] as const) {
+    mock = refuse(name, 'EBUSY', 1);
+    assert.equal(await lock.run(async () => 'done', soon), 'done');
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    mock.mock.restore();
+    assert.equal(fs.existsSync(file), false, name);
+  }
 });

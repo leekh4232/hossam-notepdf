@@ -76,7 +76,7 @@ export class FileLock {
 
   private remove(owner: string, tries = BUSY_TRIES): void {
     try {
-      if (this.read() === owner) {
+      if (fs.readFileSync(this.file, 'utf-8') === owner) {
         fs.rmSync(this.file, { force: true });
       }
     } catch {
