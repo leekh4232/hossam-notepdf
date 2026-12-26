@@ -4,7 +4,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.26.2] - 2026-12-26
 
 ### 변경
 - **도움말**이 여는 사용법 매뉴얼의 주소를 [hossam.kr/apps/hossam-notepdf](https://hossam.kr/apps/hossam-notepdf/usage.html)로 바꿨습니다.
