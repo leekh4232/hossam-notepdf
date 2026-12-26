@@ -9,8 +9,10 @@ import { renderNotebook, renderMarkdown } from './render';
 import { Notebook } from './notebook';
 import { resolvePageTheme, resolveTheme } from './themes';
 import { resolvePageDimensions } from './paper';
-import { inlineImages, loadAsDataUrl } from './images';
-import { inlineHtmlResources } from './htmlsource';
+import { loadAsDataUrl } from './images';
+import { inlineResources } from './htmlsource';
+import { decodeText, escapeHtml, scanTags } from './html';
+import { messageOf, t } from './messages';
 import { permissionFlags } from './note';
 import { Mark, MARK_HEIGHT, markLabel, markPath } from './marks';
 
@@ -236,8 +238,6 @@ export function localDate(): string {
 export interface Host {
   mediaDir: string;
   log(line: string): void;
-  // Fills {0}, {1}, … (vscode.l10n.t in the extension).
-  t(message: string, ...args: (string | number)[]): string;
   capture(params: CaptureParams, onProgress: (done: number, total: number) => void): Promise<CaptureResult>;
 }
 
@@ -253,8 +253,8 @@ export async function producePdf(
   report: (message: string, fraction: number) => void
 ): Promise<{ buffer: Buffer; pages: number; warnings: number }> {
   const sourceDir = path.dirname(filePath);
-  report(host.t('Rendering document…'), 0.05);
-  const raw = await fs.readFile(filePath, 'utf-8');
+  report(t('Rendering document…'), 0.05);
+  const raw = decodeText(await fs.readFile(filePath));
   let warnings = 0;
   const warn = (warning: string) => {
     warnings++;
@@ -266,8 +266,8 @@ export async function producePdf(
   const bodyHtml = isHtml ? '' : await buildDocumentHtml(filePath, raw, settings, vars, warn);
   let sourceHtml: string | undefined;
   if (isHtml) {
-    const inlined = await inlineHtmlResources(raw, sourceDir, { allowRemote: settings.allowRemoteImages });
-    inlined.failures.forEach((failure) => warn(`Not embedded: ${failure}`));
+    const inlined = await inlineResources(raw, sourceDir, { allowRemote: settings.allowRemoteImages, page: true });
+    inlined.failures.forEach((failure) => warn(t('Not embedded: {0}', failure)));
     sourceHtml = inlined.html;
   }
 
@@ -275,11 +275,9 @@ export async function producePdf(
   if (mark) {
     try {
       markImage = await loadAsDataUrl(markPath(host.mediaDir, mark), sourceDir);
-      host.log(`🖼️ Teacher mode: ${markLabel(mark)} mark on every page`);
+      host.log(`🖼️ ${t('Teacher mode: {0} mark on every page', markLabel(mark))}`);
     } catch (error) {
-      host.log(
-        `⚠️ Instructor mark not available (${markPath(host.mediaDir, mark)}): ${error instanceof Error ? error.message : String(error)}`
-      );
+      warn(t('Instructor mark not loaded ({0}): {1}', markPath(host.mediaDir, mark), messageOf(error)));
     }
   }
 
@@ -287,20 +285,27 @@ export async function producePdf(
   const theme = resolveTheme(settings.codeTheme);
   const pageTheme = resolvePageTheme(settings.pdfTheme);
   host.log(
-    `Rendering (${isHtml ? 'HTML as is' : `page theme: ${pageTheme.info.label}, code theme: ${theme.info.label}`}, ` +
-      `paper: ${layout.key} ${settings.pdfPageOrientation} = ${layout.widthPx}×${layout.heightPx}px CSS, ` +
-      `margin: ${layout.margin}px, scale: ${settings.deviceScaleFactor}x, pages as ${settings.imageFormat.toUpperCase()})…`
+    t(
+      'Rendering ({0}; paper {1} {2}, {3}×{4} px; margin {5} px; scale {6}×; pages as {7})',
+      isHtml ? t('HTML as is') : t('page theme {0}, code theme {1}', pageTheme.info.label, theme.info.label),
+      layout.key,
+      settings.pdfPageOrientation,
+      layout.widthPx,
+      layout.heightPx,
+      layout.margin,
+      settings.deviceScaleFactor,
+      settings.imageFormat.toUpperCase()
+    )
   );
-  report(host.t('Capturing pages…'), 0.1);
+  report(t('Capturing pages…'), 0.1);
   // The webview reports each captured chunk; capture spans 10%..85%.
-  const { pages, texts, outline } = await host.capture({ bodyHtml, settings, vars, markImage, sourceHtml }, (done, total) =>
-    report(host.t('Capturing pages… ({0}/{1})', done, total), 0.1 + (done / total) * 0.75)
+  const { pages, texts, outline, warnings: captureWarnings } = await host.capture({ bodyHtml, settings, vars, markImage, sourceHtml }, (done, total) =>
+    report(t('Capturing pages… ({0}/{1})', done, total), 0.1 + (done / total) * 0.75)
   );
+  captureWarnings.forEach(warn);
 
-  report(host.t('Assembling PDF…'), 0.9);
-  host.log(
-    `Assembling PDF (${pages.length} page${pages.length === 1 ? '' : 's'}${password ? ', password protected' : ''})…`
-  );
+  report(t('Assembling PDF…'), 0.9);
+  host.log(password ? t('Assembling PDF (pages: {0}, password protected)', pages.length) : t('Assembling PDF (pages: {0})', pages.length));
   const buffer = await generatePdfFromPages(pages, texts, layout.widthPx, layout.heightPx, {
     fontBytes: await readTextFont(host.mediaDir),
     outline,
@@ -308,7 +313,7 @@ export async function producePdf(
     ownerPassword: settings.ownerPassword,
     permissions: settings.pdfPermissions,
   });
-  report(host.t('Assembled'), 1);
+  report(t('Assembled'), 1);
   return { buffer, pages: pages.length, warnings };
 }
 
@@ -347,15 +352,15 @@ export async function buildDocumentHtml(
   // decides paint order, and the cover must stay the first element in flow.
   const cover = settings.coverPage ? coverHtml(settings, vars) : '';
   const watermark = settings.watermarkImage
-    ? `<img class="jp-Watermark" src="${escapeAttr(settings.watermarkImage)}" style="width:${settings.watermarkWidth}px" alt="" />`
+    ? `<img class="jp-Watermark" src="${escapeHtml(settings.watermarkImage)}" style="width:${settings.watermarkWidth}px" alt="" />`
     : '';
   // Referenced images (relative/absolute paths, file: or http(s) URLs) are
   // embedded as data: URLs; the webview cannot load them from disk itself.
-  const { html, failures } = await inlineImages(cover + rendered + watermark, path.dirname(filePath), {
+  const { html, failures } = await inlineResources(cover + rendered + watermark, path.dirname(filePath), {
     allowRemote: settings.allowRemoteImages,
   });
   for (const failure of failures) {
-    warn(`Image not embedded: ${failure}`);
+    warn(t('Not embedded: {0}', failure));
   }
   return html;
 }
@@ -423,6 +428,24 @@ export interface CaptureResult {
   pages: string[]; // one image data: URL per page
   texts: TextRun[][]; // the text drawn on each page, for the invisible text layer
   outline: OutlineItem[]; // the headings in document order
+  warnings: string[]; // what the page could not show
+}
+
+// The capture page's "error" message.
+export function captureError(msg: Record<string, unknown>): Error {
+  return new Error(msg.code === 'navigated' ? t('The document tried to open another page') : String(msg.message));
+}
+
+// The capture page's "result" message, with its warnings put into words.
+export function captureResult(msg: Record<string, unknown>): CaptureResult {
+  const pages = msg.pages as string[];
+  const warnings = (msg.warnings as { kind: string; what: string }[] | undefined) ?? [];
+  return {
+    pages,
+    texts: (msg.texts as TextRun[][] | undefined) ?? pages.map(() => []),
+    outline: (msg.outline as OutlineItem[] | undefined) ?? [],
+    warnings: warnings.map(({ kind, what }) => (kind === 'image' ? t('Image could not be read: {0}', what || t('an image in the document')) : t('Blocked, so it is missing from the PDF: {0}', what))),
+  };
 }
 
 let textFontCache: Uint8Array | undefined;
@@ -436,14 +459,27 @@ export async function readTextFont(mediaDir: string): Promise<Uint8Array> {
   return textFontCache;
 }
 
-// Builds the page the webview renders and captures. Free of the vscode API so
-// it can be exercised outside the extension host.
-export async function buildCaptureHtml(
-  mediaDir: string,
-  params: CaptureParams,
-  cspSource: string,
-  html2canvasUri: string
-): Promise<string> {
+// Runs in an .html source before its own scripts. Reports what the page's
+// policy blocks, and closes WebRTC, the one connection the policy cannot stop.
+const FRAME_SCRIPT = `<script>
+delete window.RTCPeerConnection;
+delete window.webkitRTCPeerConnection;
+document.addEventListener('securitypolicyviolation', parent.notepdfBlocked);
+document.currentScript.remove();
+</script>`;
+
+// Placed so that a doctype stays first, or the document would change its layout mode.
+function withFrameScript(html: string): string {
+  const tags = scanTags(html);
+  const root = tags.find((tag) => tag.name === 'head') ?? tags.find((tag) => tag.name === 'html');
+  const at = root ? root.end : (/^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i.exec(html)?.[0].length ?? 0);
+  return html.slice(0, at) + FRAME_SCRIPT + html.slice(at);
+}
+
+// Builds the page the webview renders and captures. It carries everything it
+// needs, html2canvas included, so its policy lets it read no file at all.
+export async function buildCaptureHtml(mediaDir: string, params: CaptureParams): Promise<string> {
+  const html2canvas = await readAssetCached(path.join(mediaDir, 'html2canvas.min.js'));
   const { bodyHtml, settings, vars, markImage } = params;
   const layout = resolveLayout(settings);
   const running = {
@@ -466,8 +502,7 @@ export async function buildCaptureHtml(
     return buildWebviewHtml({
       bodyHtml: '',
       htmlAttrs: '',
-      cspSource,
-      html2canvasUri,
+      html2canvas,
       allowRemote: settings.allowRemoteImages,
       inlineCss:
         `html, body { margin: 0; padding: 0; background: #ffffff; }\n` +
@@ -482,7 +517,7 @@ export async function buildCaptureHtml(
         jpegQuality: settings.jpegQuality / 100,
         ...running,
         breakBeforeSelector,
-        frame: params.sourceHtml,
+        frame: withFrameScript(params.sourceHtml),
       },
     });
   }
@@ -491,8 +526,7 @@ export async function buildCaptureHtml(
   return buildWebviewHtml({
     bodyHtml: content,
     htmlAttrs,
-    cspSource,
-    html2canvasUri,
+    html2canvas,
     inlineCss,
     config: {
       scale: settings.deviceScaleFactor,
@@ -656,7 +690,7 @@ body.np-outline-open #np-outline { display: block; }
 `;
   const L = JSON.stringify(labels).replace(/</g, '\\u003c');
   const zoom0 = JSON.stringify(initialZoom).replace(/</g, '\\u003c');
-  const esc = (text: string) => escapeAttr(text);
+  const esc = (text: string) => escapeHtml(text);
   return `<!DOCTYPE html>
 <html lang="en"${htmlAttrs}>
 <head>
@@ -896,22 +930,23 @@ interface WebviewConfig {
 function buildWebviewHtml(params: {
   bodyHtml: string;
   htmlAttrs: string;
-  cspSource: string;
-  html2canvasUri: string;
+  html2canvas: string;
   inlineCss: string;
   config: WebviewConfig;
   allowRemote?: boolean; // an .html source may load its https resources
 }): string {
-  const { bodyHtml, htmlAttrs, cspSource, html2canvasUri, inlineCss, config } = params;
+  const { bodyHtml, htmlAttrs, html2canvas, inlineCss, config } = params;
   const remote = params.allowRemote ? ' https:' : '';
   // The config lands inside a <script>; keep it JSON-safe and tag-safe.
   const configJs = JSON.stringify(config).replace(/</g, '\\u003c');
   const csp = [
     `default-src 'none'`,
-    `img-src ${cspSource}${remote} data: blob:`,
-    `style-src ${cspSource}${remote} 'unsafe-inline'`,
-    `script-src ${cspSource}${remote} 'unsafe-inline'`,
-    `font-src ${cspSource}${remote} data:`,
+    `img-src${remote} data: blob:`,
+    `style-src${remote} 'unsafe-inline'`,
+    // data: for the deferred scripts of an .html source (htmlsource.ts).
+    `script-src${remote} 'unsafe-inline'${config.frame === undefined ? '' : ' data:'}`,
+    `font-src${remote} data:`,
+    `form-action 'none'`,
   ].join('; ');
 
   return `<!DOCTYPE html>
@@ -920,13 +955,17 @@ function buildWebviewHtml(params: {
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="${csp}" />
 <style>${inlineCss}</style>
-<script src="${html2canvasUri}"></script>
-</head>
-<body>
-${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
+<script>${html2canvas}</script>
 <script>
 (function () {
+  // Taken before the document's own scripts run: it can be acquired only once.
   const vscode = acquireVsCodeApi();
+  const warnings = [];
+  const warnOnce = (kind, what) => {
+    if (!warnings.some((w) => w.kind === kind && w.what === what)) warnings.push({ kind, what });
+  };
+  window.notepdfBlocked = (event) => warnOnce('blocked', event.blockedURI + ' (' + event.effectiveDirective + ')');
+  document.addEventListener('securitypolicyviolation', window.notepdfBlocked);
   const cfg = ${configJs};
   const scale = cfg.scale;
   const contentH = cfg.pageH - 2 * cfg.margin;
@@ -1364,7 +1403,7 @@ ${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
     }
     chain
       .then(() => {
-        vscode.postMessage({ type: 'result', pages, texts, outline, debug: { forced, cuts, chunks: chunks.length } });
+        vscode.postMessage({ type: 'result', pages, texts, outline, warnings, debug: { forced, cuts, chunks: chunks.length } });
       })
       .catch((err) => {
         vscode.postMessage({ type: 'error', message: String(err && err.message || err) });
@@ -1524,10 +1563,21 @@ ${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
       el.replaceWith(...pieces);
     }
   }
+  function warnBrokenImages(doc) {
+    for (const img of doc.images) {
+      const src = img.getAttribute('src');
+      // npFailed: already reported when the file was looked up.
+      if (!src || img.naturalWidth > 0 || 'npFailed' in img.dataset) continue;
+      if (src.startsWith('data:')) warnOnce('image', img.dataset.npSrc || img.alt);
+      else if (!warnings.some((w) => w.what.startsWith(img.src))) warnOnce('image', src);
+    }
+  }
   // Wait for fonts and images before capturing; settleMs more lets a framed
   // document's scripts finish drawing.
   function start(target, settleMs) {
     const doc = target.ownerDocument;
+    // A lazy image below the view would never load.
+    doc.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
     const imgPromises = Array.from(doc.images).map((img) =>
       img.complete ? Promise.resolve() : new Promise((r) => {
         img.addEventListener('load', r);
@@ -1536,45 +1586,49 @@ ${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
     );
     Promise.all([doc.fonts ? doc.fonts.ready : Promise.resolve(), loadMark(), ...imgPromises])
       .then(() => new Promise((r) => setTimeout(r, settleMs)))
+      .then(() => warnBrokenImages(doc))
       .then(() => rasterizeSvgs(target))
       .catch(() => undefined)
       .then(() => splitWrappedInlines(target))
       .catch(() => undefined)
       .then(() => requestAnimationFrame(() => requestAnimationFrame(() => capture(target))));
   }
-  if (cfg.frame === undefined) {
-    start(document.getElementById('capture-root'), 0);
-  } else {
+  document.addEventListener('DOMContentLoaded', () => {
+    if (cfg.frame === undefined) {
+      start(document.getElementById('capture-root'), 0);
+      return;
+    }
     const frame = document.createElement('iframe');
     frame.id = 'capture-frame';
+    // No dialogs, forms, popups or way out of the frame for its scripts.
+    frame.sandbox = 'allow-scripts allow-same-origin';
     // A scrollbar in the frame would narrow the document and cut the capture
     // short on the right by its width.
     frame.scrolling = 'no';
-    frame.addEventListener('load', () => start(frame.contentDocument.documentElement, 500));
+    let started = false;
+    frame.addEventListener('load', () => {
+      if (!frame.contentDocument) {
+        // The document left for another address, which the policy stops.
+        vscode.postMessage({ type: 'error', code: 'navigated' });
+      } else if (!started) {
+        started = true;
+        start(frame.contentDocument.documentElement, 500);
+      }
+    });
     frame.srcdoc = cfg.frame;
     document.body.appendChild(frame);
-  }
+  });
 })();
 </script>
+</head>
+<body>
+${config.frame === undefined ? `<div id="capture-root">${bodyHtml}</div>` : ''}
 </body>
 </html>`;
 }
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function escapeAttr(text: string): string {
-  return escapeHtml(text);
 }
 
 // pdf-lib works in points; the page and the runs are in CSS px (1/96 in).

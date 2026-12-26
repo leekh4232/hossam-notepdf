@@ -3,12 +3,13 @@
 // over the DevTools protocol on a pipe (--remote-debugging-pipe), so no
 // browser automation package is needed.
 import { ChildProcess, spawn } from 'child_process';
-import { existsSync, promises as fs } from 'fs';
+import { existsSync, promises as fs, rmSync } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { Readable, Writable } from 'stream';
 import { pathToFileURL } from 'url';
-import { buildCaptureHtml, CaptureParams, CaptureResult, OutlineItem, TextRun } from './convert';
+import { buildCaptureHtml, captureError, captureResult, CaptureParams, CaptureResult } from './convert';
+import { t } from './messages';
 
 // An explicit path (the --chrome option or NOTEPDF_CHROME) wins; otherwise the
 // usual install locations of Chrome, Chromium and Edge.
@@ -73,13 +74,20 @@ const SHIM = `window.acquireVsCodeApi = () => ({
     }
     notepdfPost(JSON.stringify(msg));
   },
-});`;
+});
+window.open = () => null;`;
 
 export class Browser {
   private nextId = 1;
   private readonly waiting = new Map<number, { resolve: (result: Record<string, unknown>) => void; reject: (error: Error) => void }>();
   private onEvent: ((message: Message) => void) | undefined;
   private onExit: ((error: Error) => void) | undefined;
+  private gone: Error | undefined;
+  // Ctrl+C or a crash of ours must not leave the document's page behind.
+  private readonly removeFiles = () => {
+    this.child.kill('SIGKILL');
+    rmSync(this.tempDir, { recursive: true, force: true, maxRetries: 5 });
+  };
 
   private constructor(private readonly child: ChildProcess, private readonly tempDir: string) {
     const input = child.stdio[4] as Readable;
@@ -98,13 +106,21 @@ export class Browser {
       }
     });
     const gone = (reason: string) => {
-      const error = new Error(reason);
+      const error = (this.gone ??= new Error(reason));
       this.waiting.forEach((call) => call.reject(error));
       this.waiting.clear();
       this.onExit?.(error);
     };
-    child.on('exit', () => gone('The browser exited before the capture finished'));
-    child.on('error', (error) => gone(`The browser could not be started: ${error.message}`));
+    child.on('exit', () => gone(t('The browser closed before the capture finished')));
+    child.on('error', (error) => gone(t('The browser could not be started: {0}', error.message)));
+    // Writing to a browser that is gone; "exit" or "error" reports it.
+    (child.stdio[3] as Writable).on('error', () => undefined);
+    process.once('exit', this.removeFiles);
+  }
+
+  // false once the browser is gone: the next capture needs a new one.
+  get alive(): boolean {
+    return !this.gone;
   }
 
   static async launch(chromePath: string): Promise<Browser> {
@@ -139,6 +155,9 @@ export class Browser {
   }
 
   private send(method: string, params: Record<string, unknown> = {}, sessionId?: string): Promise<Record<string, unknown>> {
+    if (this.gone) {
+      return Promise.reject(this.gone);
+    }
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
@@ -148,63 +167,78 @@ export class Browser {
 
   // Same contract as the extension's captureInWebview.
   async capture(mediaDir: string, params: CaptureParams, onProgress: (done: number, total: number) => void): Promise<CaptureResult> {
-    const html = await buildCaptureHtml(mediaDir, params, 'file:', pathToFileURL(path.join(mediaDir, 'html2canvas.min.js')).href);
     const pagePath = path.join(this.tempDir, 'page.html');
-    await fs.writeFile(pagePath, html);
+    await fs.writeFile(pagePath, await buildCaptureHtml(mediaDir, params));
+    const pageUrl = pathToFileURL(pagePath).href;
 
-    const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' });
+    const seconds = params.settings.renderTimeoutSeconds;
+    let targetId: unknown;
+    let timeout: NodeJS.Timeout | undefined;
     try {
-      const { sessionId } = (await this.send('Target.attachToTarget', { targetId, flatten: true })) as { sessionId: string };
-      await this.send('Page.enable', {}, sessionId);
-      await this.send('Runtime.enable', {}, sessionId);
-      await this.send('Runtime.addBinding', { name: 'notepdfPost' }, sessionId);
-      await this.send('Page.addScriptToEvaluateOnNewDocument', { source: SHIM }, sessionId);
-
-      const timeoutSeconds = params.settings.renderTimeoutSeconds;
       return await new Promise<CaptureResult>((resolve, reject) => {
-        const pages: string[] = [];
-        const finish = (settle: () => void) => {
-          clearTimeout(timeout);
-          this.onEvent = undefined;
-          this.onExit = undefined;
-          settle();
+        timeout = setTimeout(() => reject(new Error(t('Rendering timed out after {0}s (notepdf.renderTimeoutSeconds)', seconds))), seconds * 1000);
+        this.onExit = reject;
+        const open = async () => {
+          ({ targetId } = await this.send('Target.createTarget', { url: 'about:blank' }));
+          const { sessionId } = (await this.send('Target.attachToTarget', { targetId, flatten: true })) as { sessionId: string };
+          const send = (method: string, args?: Record<string, unknown>) => this.send(method, args, sessionId);
+          const pages: string[] = [];
+          this.onEvent = (event) => {
+            if (event.sessionId !== sessionId) {
+              return;
+            }
+            if (event.method === 'Page.javascriptDialogOpening') {
+              // Nobody can answer an alert() here.
+              send('Page.handleJavaScriptDialog', { accept: true }).catch(() => undefined);
+            } else if (event.method === 'Fetch.requestPaused') {
+              // The page itself, or a script or <meta> that wants to leave it.
+              const { requestId, request } = event.params as { requestId: string; request: { url: string } };
+              if (request.url === pageUrl) {
+                send('Fetch.continueRequest', { requestId }).catch(reject);
+              } else {
+                send('Fetch.failRequest', { requestId, errorReason: 'Aborted' }).catch(() => undefined);
+                reject(new Error(t('The document tried to open another page')));
+              }
+            } else if (event.method === 'Runtime.bindingCalled') {
+              const msg = JSON.parse(String(event.params?.payload)) as Record<string, unknown>;
+              if (msg.type === 'page') {
+                pages.push(String(msg.image));
+              } else if (msg.type === 'progress') {
+                onProgress(Number(msg.done), Number(msg.total));
+              } else if (msg.type === 'result') {
+                resolve(captureResult({ ...msg, pages }));
+              } else if (msg.type === 'error') {
+                reject(captureError(msg));
+              }
+            }
+          };
+          await send('Page.enable');
+          await send('Runtime.enable');
+          await send('Runtime.addBinding', { name: 'notepdfPost' });
+          await send('Page.addScriptToEvaluateOnNewDocument', { source: SHIM });
+          await send('Fetch.enable', { patterns: [{ resourceType: 'Document' }] });
+          await send('Page.navigate', { url: pageUrl });
         };
-        const timeout = setTimeout(
-          () => finish(() => reject(new Error(`Rendering timed out after ${timeoutSeconds}s (renderTimeoutSeconds)`))),
-          timeoutSeconds * 1000
-        );
-        this.onExit = (error) => finish(() => reject(error));
-        this.onEvent = (event) => {
-          if (event.method !== 'Runtime.bindingCalled' || event.sessionId !== sessionId) {
-            return;
-          }
-          const msg = JSON.parse(String(event.params?.payload)) as Record<string, unknown>;
-          if (msg.type === 'page') {
-            pages.push(String(msg.image));
-          } else if (msg.type === 'progress') {
-            onProgress(Number(msg.done), Number(msg.total));
-          } else if (msg.type === 'result') {
-            const texts = (msg.texts as TextRun[][] | undefined) ?? pages.map(() => []);
-            const outline = (msg.outline as OutlineItem[] | undefined) ?? [];
-            finish(() => resolve({ pages, texts, outline }));
-          } else if (msg.type === 'error') {
-            finish(() => reject(new Error(String(msg.message ?? 'Unknown rendering error'))));
-          }
-        };
-        this.send('Page.navigate', { url: pathToFileURL(pagePath).href }, sessionId).catch((error) => finish(() => reject(error)));
+        open().catch(reject);
       });
     } finally {
-      await this.send('Target.closeTarget', { targetId }).catch(() => undefined);
+      clearTimeout(timeout);
+      this.onEvent = undefined;
+      this.onExit = undefined;
+      if (targetId) {
+        await this.send('Target.closeTarget', { targetId }).catch(() => undefined);
+      }
     }
   }
 
   async close(): Promise<void> {
-    if (this.child.exitCode === null) {
+    if (!this.gone) {
       const exited = new Promise((resolve) => this.child.once('exit', resolve));
       this.send('Browser.close').catch(() => undefined);
       await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 3000))]);
       this.child.kill();
     }
     await fs.rm(this.tempDir, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined);
+    process.off('exit', this.removeFiles);
   }
 }

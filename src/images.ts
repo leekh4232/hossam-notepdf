@@ -1,10 +1,10 @@
 import { promises as fs } from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
+import { t } from './messages';
 
-// The webview's CSP and localResourceRoots admit only the extension's own media
-// folder, so images a document references by path or URL never load there.
-// Rewrite every <img src> into a data: URL before the HTML reaches the webview.
+// The capture page and the preview load no files, so everything a document shows
+// is written into it as a data: URL (htmlsource.ts).
 
 const MIME_BY_EXT: Record<string, string> = {
   '.png': 'image/png',
@@ -15,6 +15,7 @@ const MIME_BY_EXT: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.bmp': 'image/bmp',
   '.avif': 'image/avif',
+  '.ico': 'image/x-icon',
   // Fonts a stylesheet of an .html source refers to (htmlsource.ts).
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
@@ -22,76 +23,47 @@ const MIME_BY_EXT: Record<string, string> = {
   '.otf': 'font/otf',
 };
 
-const IMG_SRC = /(<img\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi;
-
-export interface InlineResult {
-  html: string;
-  // One entry per image that could not be embedded: "src (reason)".
-  failures: string[];
-}
-
-export interface InlineOptions {
-  // false leaves http(s) images out and reports them (allowRemoteImages).
-  allowRemote?: boolean;
-}
-
-export async function inlineImages(
-  html: string,
-  baseDir: string,
-  options: InlineOptions = {}
-): Promise<InlineResult> {
-  const failures: string[] = [];
-  const matches = [...html.matchAll(IMG_SRC)];
-  const dataUrls = await Promise.all(
-    matches.map(async (match) => {
-      const src = decodeEntities(match[3]);
-      if (/^(data|attachment|blob):/i.test(src)) {
-        return undefined;
-      }
-      try {
-        if (/^https?:/i.test(src) && options.allowRemote === false) {
-          throw new Error('remote images are disabled (allowRemoteImages)');
-        }
-        return await loadAsDataUrl(src, baseDir);
-      } catch (error) {
-        failures.push(`${src} (${error instanceof Error ? error.message : String(error)})`);
-        return undefined;
-      }
-    })
-  );
-  let index = 0;
-  const out = html.replace(IMG_SRC, (whole, prefix: string, quote: string) => {
-    const dataUrl = dataUrls[index++];
-    return dataUrl ? `${prefix}${quote}${dataUrl}${quote}` : whole;
-  });
-  return { html: out, failures };
-}
-
 // Loads one image (path, file: or http(s) URL) as a data: URL; throws when it
-// cannot be read or is not an image.
-export async function loadAsDataUrl(src: string, baseDir: string): Promise<string> {
+// cannot be read or is not an image, or is a file outside the confineTo folder.
+export async function loadAsDataUrl(src: string, baseDir: string, confineTo?: string): Promise<string> {
   let file = src.split(/[?#]/)[0];
   let bytes: Buffer;
   let mime: string | undefined;
-  if (/^https?:/i.test(src)) {
-    const response = await fetch(src, { signal: AbortSignal.timeout(15_000) });
+  if (/^(https?:|\/\/)/i.test(src)) {
+    const response = await fetch(src.startsWith('//') ? `https:${src}` : src, { signal: AbortSignal.timeout(15_000) });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
     bytes = Buffer.from(await response.arrayBuffer());
     const type = response.headers.get('content-type')?.split(';')[0].trim();
     mime = type?.startsWith('image/') ? type : undefined;
-  } else if (src.startsWith('file:')) {
-    file = fileURLToPath(src);
-    bytes = await fs.readFile(file);
   } else {
-    ({ file, bytes } = await readLocal(src, file, baseDir));
+    if (/^file:/i.test(src)) {
+      file = fileURLToPath(src);
+      bytes = await fs.readFile(file);
+    } else {
+      ({ file, bytes } = await readLocal(src, file, baseDir));
+    }
+    file = await realFile(file, confineTo);
   }
   mime = mime ?? MIME_BY_EXT[path.extname(file).toLowerCase()] ?? sniffMime(bytes);
   if (!mime) {
-    throw new Error('not a recognised image format');
+    throw new Error(t('not a recognised image format'));
   }
   return `data:${mime};base64,${bytes.toString('base64')}`;
+}
+
+// The file behind any links. A document that runs scripts could read what is put
+// into it, so its files must lie in its own folder (confineTo).
+export async function realFile(file: string, confineTo?: string): Promise<string> {
+  const real = await fs.realpath(file);
+  if (confineTo !== undefined) {
+    const relative = path.relative(await fs.realpath(confineTo), real);
+    if (/^\.\.(?:[\\/]|$)/.test(relative) || path.isAbsolute(relative)) {
+      throw new Error(t('outside the folder of a document that runs scripts'));
+    }
+  }
+  return real;
 }
 
 function sniffMime(bytes: Buffer): string | undefined {
@@ -135,13 +107,4 @@ function decodePath(value: string): string {
       return encoded;
     }
   });
-}
-
-function decodeEntities(value: string): string {
-  return value
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
 }

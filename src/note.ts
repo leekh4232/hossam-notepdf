@@ -2,6 +2,7 @@
 // Pure pdf-lib; no vscode API, so it can be exercised from Node.
 import { PDFDocument, PDFEmbeddedPage, PDFFont, PDFImage, PDFPage, degrees, rgb } from '@cantoo/pdf-lib';
 import fontkit from '@cantoo/fontkit';
+import { t } from './messages';
 
 // Everything in pt. The reference values apply to an A4-portrait body and are
 // scaled by pageScale() so small or large sources keep the same proportions.
@@ -19,14 +20,6 @@ const HEADER_PAD_X_RATIO = 24 / 18;
 const FEEDBACK_GAP = 14;
 const DIVIDER_COLOR = rgb(0.75, 0.75, 0.75);
 
-// Message translator; extension.ts installs vscode.l10n.t. The default fills
-// {0}, {1}, … so the module still works from plain Node.
-type Translate = (message: string, ...args: (string | number)[]) => string;
-let t: Translate = (message, ...args) =>
-  message.replace(/\{(\d+)\}/g, (whole, i: string) => (Number(i) < args.length ? String(args[Number(i)]) : whole));
-export function setTranslator(translate: Translate): void {
-  t = translate;
-}
 const DIVIDER_WIDTH = 0.7;
 
 const MM = 72 / 25.4;

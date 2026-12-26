@@ -1,13 +1,14 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { promises as fs } from 'fs';
-import { CaptureParams, CaptureResult, Host, OutlineItem, TextRun, buildCaptureHtml, isSupported, localDate, producePdf, readSettings, expandPlaceholders, uniquePdfPath, Settings } from './convert';
+import { CaptureParams, CaptureResult, Host, buildCaptureHtml, captureError, captureResult, isSupported, localDate, producePdf, readSettings, expandPlaceholders, uniquePdfPath, Settings } from './convert';
 import { pickMark, registerNoteCommands } from './notes';
 import { Mark, parseMark } from './marks';
 import { registerPreview } from './preview';
 import { registerFeedback } from './feedback/form';
 import { RENAMED_THEMES } from './themes';
 import { requireTrust } from './trust';
+import { CancelledError, messageOf, setTranslator } from './messages';
 
 const HELP_URL = 'https://hossam.kr/apps/hossam-notepdf/usage.html';
 
@@ -28,6 +29,8 @@ const COMMANDS: { id: string; withPassword: boolean; teacher?: boolean }[] = [
 
 export function activate(context: vscode.ExtensionContext): void {
   outputChannel = vscode.window.createOutputChannel('Hossam NotePDF');
+  // Messages follow the VS Code display language (l10n/bundle.l10n.*.json).
+  setTranslator(vscode.l10n.t);
 
   for (const { id, withPassword, teacher } of COMMANDS) {
     context.subscriptions.push(
@@ -351,8 +354,8 @@ async function runConversion(
       vscode.window.showInformationMessage(vscode.l10n.t('Cancelled: {0}', fileName));
       return 'cancelled';
     }
-    const message = error instanceof Error ? error.message : String(error);
-    outputChannel.appendLine(`❌ Error: ${message}`);
+    const message = messageOf(error);
+    outputChannel.appendLine(`❌ ${vscode.l10n.t('Error: {0}', message)}`);
     if (notify) {
       offerLog(vscode.window.showErrorMessage, vscode.l10n.t('PDF conversion failed: {0}', message));
     }
@@ -364,7 +367,6 @@ function hostFor(context: vscode.ExtensionContext, token: vscode.CancellationTok
   return {
     mediaDir: context.asAbsolutePath('media'),
     log: (line) => outputChannel.appendLine(line),
-    t: vscode.l10n.t,
     capture: (params, onProgress) => captureInWebview(context, params, token, onProgress),
   };
 }
@@ -375,8 +377,6 @@ async function captureInWebview(
   token: vscode.CancellationToken,
   onProgress: (done: number, total: number) => void
 ): Promise<CaptureResult> {
-  const mediaRoot = vscode.Uri.joinPath(context.extensionUri, 'media');
-
   const panel = vscode.window.createWebviewPanel(
     'ipynbPdfRenderer',
     vscode.l10n.t('Converting to PDF…'),
@@ -384,22 +384,13 @@ async function captureInWebview(
     {
       enableScripts: true,
       retainContextWhenHidden: true,
-      localResourceRoots: [mediaRoot],
+      localResourceRoots: [],
     }
-  );
-
-  const html2canvasUri = panel.webview.asWebviewUri(
-    vscode.Uri.joinPath(mediaRoot, 'html2canvas.min.js')
   );
 
   let html: string;
   try {
-    html = await buildCaptureHtml(
-      mediaRoot.fsPath,
-      params,
-      panel.webview.cspSource,
-      html2canvasUri.toString()
-    );
+    html = await buildCaptureHtml(context.asAbsolutePath('media'), params);
   } catch (error) {
     panel.dispose();
     throw error;
@@ -424,12 +415,9 @@ async function captureInWebview(
         if (msg?.type === 'progress') {
           onProgress(Number(msg.done), Number(msg.total));
         } else if (msg?.type === 'result') {
-          const pages = msg.pages as string[];
-          const texts = (msg.texts as TextRun[][] | undefined) ?? pages.map(() => []);
-          const outline = (msg.outline as OutlineItem[] | undefined) ?? [];
-          finish(() => resolve({ pages, texts, outline }));
+          finish(() => resolve(captureResult(msg)));
         } else if (msg?.type === 'error') {
-          finish(() => reject(new Error(String(msg.message ?? 'Unknown webview error'))));
+          finish(() => reject(captureError(msg)));
         }
       }),
       token.onCancellationRequested(() => finish(() => reject(new Error('Cancelled')))),

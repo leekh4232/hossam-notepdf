@@ -9,6 +9,7 @@ import { Browser, findChrome } from './chrome';
 import { expandPlaceholders, Host, isSupported, localDate, producePdf, readSettings, uniquePdfPath } from './convert';
 import { addNotesToFile, readSettings as readNoteSettings, SUPPORTED as NOTE_SUPPORTED } from './notefile';
 import { Mark, parseMark } from './marks';
+import { messageOf } from './messages';
 
 const USAGE = `Hossam NotePDF command line: the conversions of the VS Code extension, without VS Code.
 
@@ -199,13 +200,6 @@ async function loadConfig(filePath: string, options: Options, log: (line: string
   };
 }
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-const fill = (message: string, ...args: (string | number)[]) =>
-  message.replace(/\{(\d+)\}/g, (whole, i: string) => (Number(i) < args.length ? String(args[Number(i)]) : whole));
-
 async function main(argv: string[]): Promise<number> {
   if (argv.length === 0 || argv.includes('-h') || argv.includes('--help')) {
     console.log(USAGE);
@@ -225,12 +219,20 @@ async function main(argv: string[]): Promise<number> {
   const host: Host = {
     mediaDir,
     log,
-    t: fill,
     capture: async (params, onProgress) => {
+      if (browser && !browser.alive) {
+        await browser.close();
+        browser = undefined;
+      }
       browser ??= await Browser.launch(findChrome(options.chrome));
       return browser.capture(mediaDir, params, onProgress);
     },
   };
+
+  // The exit handler of the browser (chrome.ts) removes its files.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+    process.once(signal, () => process.exit(1));
+  }
 
   let failed = 0;
   try {
@@ -266,7 +268,6 @@ async function main(argv: string[]): Promise<number> {
             {
               mediaDir,
               log,
-              t: fill,
               // Without its own header and footer: the note layout draws them.
               convert: async (source, onProgress) =>
                 (await producePdf(host, source, { ...settings, headerText: '', footerText: '' }, vars, undefined, undefined, onProgress)).buffer,

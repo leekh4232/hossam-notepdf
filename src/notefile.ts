@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { addNoteArea, loadSource, permissionFlags, resolvePaper, Align, SourceEncryptedError, WrongPasswordError } from './note';
 import type { PDFDocument } from '@cantoo/pdf-lib';
 import { Mark, MARK_HEIGHT, markLabel, markPath } from './marks';
+import { CancelledError, messageOf, t } from './messages';
 import { expandPlaceholders, localDate, readTextFont, uniquePdfPath } from './convert';
 
 export const SUPPORTED = ['.pdf', '.ipynb', '.md', '.html'];
@@ -98,18 +99,9 @@ export function readSettings(config: ConfigLike): Settings {
   };
 }
 
-// Thrown when the user dismisses a prompt; reported like a cancellation.
-export class CancelledError extends Error {
-  constructor() {
-    super('Cancelled');
-  }
-}
-
 export interface NoteHost {
   mediaDir: string;
   log(line: string): void;
-  // Fills {0}, {1}, … (vscode.l10n.t in the extension).
-  t(message: string, ...args: (string | number)[]): string;
   // Renders an .ipynb/.md/.html to PDF bytes without its own header/footer;
   // this module draws them on the new, larger page.
   convert(filePath: string, onProgress: (message: string, fraction: number) => void): Promise<Uint8Array>;
@@ -132,7 +124,6 @@ export async function addNotesToFile(
   settings: Settings,
   report: (message: string, fraction: number) => void
 ): Promise<NoteOutput> {
-  const t = host.t;
   const sourceDir = path.dirname(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const baseName = path.basename(filePath, path.extname(filePath)).normalize('NFC');
@@ -256,7 +247,7 @@ async function openSource(host: NoteHost, input: Uint8Array, fileName: string): 
   try {
     return await loadSource(input, password);
   } catch (error) {
-    throw error instanceof WrongPasswordError ? new Error(host.t('Wrong password for "{0}"', fileName)) : error;
+    throw error instanceof WrongPasswordError ? new Error(t('Wrong password for "{0}"', fileName)) : error;
   }
 }
 
@@ -270,8 +261,4 @@ async function loadImage(src: string, baseDir: string): Promise<{ bytes: Uint8Ar
   }
   const file = src.startsWith('file:') ? fileURLToPath(src) : path.resolve(baseDir, src);
   return { bytes: new Uint8Array(await fs.readFile(file)) };
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

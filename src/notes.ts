@@ -2,9 +2,9 @@
 // and a header band to every page of a PDF, or of an .ipynb/.md/.html converted first.
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { setTranslator } from './note';
-import { addNotesToFile, CancelledError, NoteHost, readSettings, Settings, SUPPORTED } from './notefile';
+import { addNotesToFile, NoteHost, readSettings, Settings, SUPPORTED } from './notefile';
 import { Mark, MARKS } from './marks';
+import { CancelledError, messageOf } from './messages';
 import { requireTrust } from './trust';
 
 let outputChannel: vscode.OutputChannel;
@@ -30,8 +30,6 @@ let convertToBytes: ConvertToBytes;
 export function registerNoteCommands(context: vscode.ExtensionContext, channel: vscode.OutputChannel, convert: ConvertToBytes): void {
   outputChannel = channel;
   convertToBytes = convert;
-  // UI strings follow the VS Code display language (l10n/bundle.l10n.*.json).
-  setTranslator(vscode.l10n.t);
   for (const { id, withPassword, teacher } of COMMANDS) {
     context.subscriptions.push(
       vscode.commands.registerCommand(id, async (arg?: unknown, selected?: unknown) => {
@@ -170,7 +168,7 @@ async function run(
           vscode.window.showInformationMessage(vscode.l10n.t('Cancelled: {0}', fileName));
           return 'cancelled';
         }
-        const message = error instanceof Error ? error.message : String(error);
+        const message = messageOf(error);
         outputChannel.appendLine(`❌ ${vscode.l10n.t('Error: {0}', message)}`);
         if (notify) {
           // Not awaited: the progress notification must close with this callback.
@@ -189,7 +187,6 @@ function hostFor(context: vscode.ExtensionContext, token: vscode.CancellationTok
   return {
     mediaDir: context.asAbsolutePath('media'),
     log: (line) => outputChannel.appendLine(line),
-    t: vscode.l10n.t,
     convert: (filePath, onProgress) => convertToBytes(filePath, token, onProgress),
     // A password-protected source asks for its password once.
     sourcePassword: async (fileName) =>
