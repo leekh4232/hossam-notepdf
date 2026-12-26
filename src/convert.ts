@@ -630,6 +630,9 @@ const FIT_TABLES = `
     });
   }`;
 
+// CSS px. A preview narrower than this has no room for the outline beside the page.
+const NARROW_PREVIEW = 640;
+
 // Toolbar strings of the preview, in the VS Code display language.
 export interface PreviewLabels {
   zoomOut: string;
@@ -668,6 +671,7 @@ export async function buildPreviewHtml(
     `style-src ${cspSource} 'unsafe-inline'`,
     `script-src 'unsafe-inline'`,
     `font-src ${cspSource} data:`,
+    `form-action 'none'`,
   ].join('; ');
   // The toolbar and outline take VS Code's colours; every rule is scoped to
   // #np-… ids so the page theme sheets do not reach them and vice versa.
@@ -696,6 +700,8 @@ body.np-outline-open #np-outline { display: block; }
 #np-outline a:hover { background: var(--vscode-list-hoverBackground, rgba(0,0,0,.06)); }
 #np-outline a.np-current { border-left-color: var(--vscode-focusBorder, #0078d4); background: var(--vscode-list-activeSelectionBackground, rgba(0,120,212,.12)); color: var(--vscode-list-activeSelectionForeground, inherit); font-weight: 600; }
 #np-outline .np-empty { padding: 8px 12px; opacity: .7; }
+/* A narrow panel keeps its width for the document; the outline lies over it. */
+@media (max-width: ${NARROW_PREVIEW - 1}px) { body.np-outline-open #np-viewer { right: 0; } #np-outline { max-width: 80%; } }
 `;
   const L = JSON.stringify(labels).replace(/</g, '\\u003c');
   const zoom0 = JSON.stringify(initialZoom).replace(/</g, '\\u003c');
@@ -706,36 +712,11 @@ body.np-outline-open #np-outline { display: block; }
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="${csp}" />
 <style>${inlineCss}\n${previewCss}</style>
-</head>
-<body>
-<div id="np-toolbar">
-  <button id="np-zoom-out" title="${esc(labels.zoomOut)}">−</button>
-  <select id="np-zoom" title="${esc(labels.fitWidth)}">
-    <option value="fit">${esc(labels.fitWidth)}</option>
-    <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option>
-    <option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option>
-    <option value="custom" hidden></option>
-  </select>
-  <button id="np-zoom-in" title="${esc(labels.zoomIn)}">+</button>
-  <span class="np-spacer"></span>
-${actionGroups
-  .map(
-    (group) =>
-      `  <span class="np-group"><span class="np-group-label">${escapeHtml(group.label)}</span>` +
-      group.actions
-        .map((a) => `<button data-command="${esc(a.command)}" title="${esc(a.title)}">${escapeHtml(a.label)}</button>`)
-        .join('') +
-      `</span>`
-  )
-  .join('\n  <span class="np-sep"></span>\n')}
-  <span class="np-sep"></span>
-  <button id="np-toggle-outline" title="${esc(labels.outline)}" aria-pressed="false">☰ ${esc(labels.outline)}</button>
-</div>
-<div id="np-viewer"><div id="capture-root">${content}</div></div>
-<nav id="np-outline"></nav>
 <script>
 (function () {
+  // Taken before the document's own scripts run: it can be acquired only once.
   const vscode = acquireVsCodeApi();
+  document.addEventListener('DOMContentLoaded', () => {
   const L = ${L};
   const width = ${captureWidth};
   const viewer = document.getElementById('np-viewer');
@@ -747,8 +728,8 @@ ${FIT_TABLES}
   fitTables(root);
   const STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
   // Re-rendering replaces the page; the saved state keeps zoom, sidebar and place.
-  // The outline starts open; a new panel starts at the zoom last chosen.
-  const state = Object.assign({ zoom: ${zoom0}, outline: true, scroll: 0 }, vscode.getState() || {});
+  // The outline starts open where there is room; a new panel starts at the zoom last chosen.
+  const state = Object.assign({ zoom: ${zoom0}, outline: window.innerWidth >= ${NARROW_PREVIEW}, scroll: 0 }, vscode.getState() || {});
   const save = () => vscode.setState(state);
   // Zoom changes go to the extension too, which remembers them for new panels.
   function setZoom(value) {
@@ -791,10 +772,18 @@ ${FIT_TABLES}
     setZoom(zoomSelect.value);
   });
   // Ctrl/Cmd + wheel and Ctrl/Cmd + '+' / '-' / '0', as in a PDF viewer.
+  // A trackpad sends many small movements where a mouse wheel sends one of about 100.
+  let turned = 0;
+  let steppedAt = 0;
   viewer.addEventListener('wheel', (event) => {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
-    step(event.deltaY < 0 ? 1 : -1);
+    if (event.timeStamp - steppedAt < 80) return;
+    turned = turned * event.deltaY < 0 ? event.deltaY : turned + event.deltaY;
+    if (Math.abs(turned) < 30) return;
+    step(turned < 0 ? 1 : -1);
+    turned = 0;
+    steppedAt = event.timeStamp;
   }, { passive: false });
   window.addEventListener('keydown', (event) => {
     if (!event.ctrlKey && !event.metaKey) return;
@@ -916,8 +905,36 @@ ${FIT_TABLES}
   applyZoom(false);
   viewer.scrollTop = state.scroll;
   markCurrent();
+  });
 })();
 </script>
+</head>
+<body>
+<div id="np-toolbar">
+  <button id="np-zoom-out" title="${esc(labels.zoomOut)}">−</button>
+  <select id="np-zoom" title="${esc(labels.fitWidth)}">
+    <option value="fit">${esc(labels.fitWidth)}</option>
+    <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option>
+    <option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option>
+    <option value="custom" hidden></option>
+  </select>
+  <button id="np-zoom-in" title="${esc(labels.zoomIn)}">+</button>
+  <span class="np-spacer"></span>
+${actionGroups
+  .map(
+    (group) =>
+      `  <span class="np-group"><span class="np-group-label">${escapeHtml(group.label)}</span>` +
+      group.actions
+        .map((a) => `<button data-command="${esc(a.command)}" title="${esc(a.title)}">${escapeHtml(a.label)}</button>`)
+        .join('') +
+      `</span>`
+  )
+  .join('\n  <span class="np-sep"></span>\n')}
+  <span class="np-sep"></span>
+  <button id="np-toggle-outline" title="${esc(labels.outline)}" aria-pressed="false">☰ ${esc(labels.outline)}</button>
+</div>
+<div id="np-viewer"><div id="capture-root">${content}</div></div>
+<nav id="np-outline"></nav>
 </body>
 </html>`;
 }
