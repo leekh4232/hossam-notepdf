@@ -11,6 +11,26 @@ html, body {
   line-height: 1.5;
 }
 
+/* The VS Code webview colours these by the editor's theme; a page of paper takes
+   the text's own colours. The page theme sheets add theirs on top. */
+a {
+  color: #0969da;
+}
+code, kbd, samp {
+  color: inherit;
+  background: none;
+}
+a code {
+  color: inherit;
+}
+kbd {
+  border-color: currentcolor;
+  box-shadow: none;
+}
+blockquote {
+  background: none;
+}
+
 #capture-root {
   background: #ffffff;
   padding: 0;
@@ -230,7 +250,7 @@ html, body {
   padding: 6px 12px;
 }
 
-.jp-RenderedHTML :is(th, td):where(:not([align])) {
+.jp-RenderedHTML :is(th, td):where(:not([align], [align] > *)) {
   text-align: left;
 }
 
@@ -248,6 +268,19 @@ html, body {
 [data-table-nowrap="all"] .jp-RenderedHTML th,
 [data-table-nowrap="all"] .jp-RenderedHTML td {
   white-space: nowrap;
+}
+
+/* A table wider than the page (fitTables in convert.ts): its cells wrap whatever
+   the setting says, then break inside words, then get smaller. */
+html[data-table-nowrap] table.np-wrap.np-wrap :is(th, td),
+html[data-table-nowrap] table.np-wrap.np-wrap :is(th, td) :not(pre) > code {
+  white-space: normal !important;
+}
+table.np-wrap.np-break :is(th, td) {
+  overflow-wrap: anywhere !important;
+}
+table.np-wrap.np-small :is(th, td) {
+  padding: 0.3em 0.2em !important;
 }
 
 /* Raw HTML boxes in markdown (<div style="padding…">): the heading or

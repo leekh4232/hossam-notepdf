@@ -444,7 +444,13 @@ export function captureResult(msg: Record<string, unknown>): CaptureResult {
     pages,
     texts: (msg.texts as TextRun[][] | undefined) ?? pages.map(() => []),
     outline: (msg.outline as OutlineItem[] | undefined) ?? [],
-    warnings: warnings.map(({ kind, what }) => (kind === 'image' ? t('Image could not be read: {0}', what || t('an image in the document')) : t('Blocked, so it is missing from the PDF: {0}', what))),
+    warnings: warnings.map(({ kind, what }) =>
+      kind === 'image'
+        ? t('Image could not be read: {0}', what || t('an image in the document'))
+        : kind === 'wide'
+          ? t('Wider than the page, so its right side is cut off: {0}', what)
+          : t('Blocked, so it is missing from the PDF: {0}', what)
+    ),
   };
 }
 
@@ -621,6 +627,27 @@ async function themedDocument(
   };
 }
 
+// Page script shared by the capture page and the preview. A table that is wider
+// than its place on the page gives way step by step: cells wrap, then words
+// break, then the text shrinks to half its size at most.
+const FIT_TABLES = `
+  function fitTables(root) {
+    root.querySelectorAll('table').forEach((table) => {
+      if (table.parentElement.closest('table')) return;
+      const box = table.parentElement.getBoundingClientRect();
+      const right = Math.min(box.right, root.getBoundingClientRect().right) + 1;
+      const isWide = () => [table, ...table.rows].some((el) => el.getBoundingClientRect().right > right);
+      for (const step of ['np-wrap', 'np-break', 'np-small']) {
+        if (!isWide()) return;
+        table.classList.add(step);
+      }
+      const size = parseFloat(getComputedStyle(table).fontSize);
+      for (let scale = 0.9; scale > 0.45 && isWide(); scale -= 0.1) {
+        table.style.setProperty('font-size', size * scale + 'px', 'important');
+      }
+    });
+  }`;
+
 // Toolbar strings of the preview, in the VS Code display language.
 export interface PreviewLabels {
   zoomOut: string;
@@ -734,6 +761,8 @@ ${actionGroups
   const outline = document.getElementById('np-outline');
   const zoomSelect = document.getElementById('np-zoom');
   const toggle = document.getElementById('np-toggle-outline');
+${FIT_TABLES}
+  fitTables(root);
   const STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
   // Re-rendering replaces the page; the saved state keeps zoom, sidebar and place.
   // The outline starts open; a new panel starts at the zoom last chosen.
@@ -977,6 +1006,10 @@ function buildWebviewHtml(params: {
   const EDGE = 32;
   // CSS px below a line of text that are kept with it (see collectKeepTogether).
   const DESCENT = 2;
+  // Paper px per document px: below 1 when a framed document is wider than the
+  // paper and is shrunk to fit it, as a browser prints it.
+  let fit = 1;
+${FIT_TABLES}
 
   // Ranges (CSS px from the top of #capture-root) a page may not cut through.
   // Mirrors how WeasyPrint paginates the same document in nb_convert.py: never
@@ -1004,7 +1037,7 @@ function buildWebviewHtml(params: {
     // Boxes a page theme marks break-inside: avoid (indigo's quote boxes) move
     // to the next page whole, as a browser prints them. One taller than a page
     // is still cut: computeCuts ignores a box that starts at the page top.
-    root.querySelectorAll('blockquote, table, pre, figure, div').forEach((el) => {
+    root.querySelectorAll('*').forEach((el) => {
       const value = getComputedStyle(el).breakInside;
       if (value === 'avoid' || value === 'avoid-page') {
         const r = el.getBoundingClientRect();
@@ -1044,18 +1077,24 @@ function buildWebviewHtml(params: {
   }
 
   // Page starts forced by the pageBreakBefore setting (nb_convert.py: h1 { break-before: page }),
-  // by tagged cells (.jp-PageBreakBefore) and after the cover (.jp-PageBreakAfter).
-  // An element already at the very top of the document needs no break.
+  // by tagged cells (.jp-PageBreakBefore), after the cover (.jp-PageBreakAfter) and by
+  // the document's own CSS. An element already at the very top needs no break.
+  const PAGE_BREAKS = ['page', 'always', 'left', 'right', 'recto', 'verso'];
   function forcedBreaks(root, boxes) {
     const rootTop = root.getBoundingClientRect().top;
     const firstTop = boxes.reduce((min, b) => Math.min(min, b.top), Infinity);
-    const tops = Array.from(root.querySelectorAll(cfg.breakBeforeSelector))
-      .filter((el) => !el.closest('.pdf-cover')) // the cover's own title is not a section start
-      .map((el) => el.getBoundingClientRect().top - rootTop);
-    const bottoms = Array.from(root.querySelectorAll('.jp-PageBreakAfter')).map(
-      (el) => el.getBoundingClientRect().bottom - rootTop
-    );
-    return tops.concat(bottoms).filter((y) => y > firstTop + 2);
+    const breaks = [];
+    root.querySelectorAll('*').forEach((el) => {
+      if (el.getClientRects().length === 0) return; // not shown
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      // The cover's own title is not a section start.
+      if (PAGE_BREAKS.includes(style.breakBefore) || (el.matches(cfg.breakBeforeSelector) && !el.closest('.pdf-cover'))) {
+        breaks.push(box.top - rootTop);
+      }
+      if (PAGE_BREAKS.includes(style.breakAfter) || el.matches('.jp-PageBreakAfter')) breaks.push(box.bottom - rootTop);
+    });
+    return breaks.filter((y) => y > firstTop + 2).sort((a, b) => a - b);
   }
 
   // Where the content ends (CSS px from the top of the root), without the space
@@ -1097,12 +1136,12 @@ function buildWebviewHtml(params: {
   function computeCuts(totalH, contentEnd, pageH, boxes, forced) {
     const cuts = [];
     // A forced break that would leave the page empty (e.g. a heading right
-    // after the cover, or two breaks back to back) is skipped.
+    // after the cover, two breaks back to back, or one at the end) is skipped.
     const hasContent = (from, to) => boxes.some((b) => b.top >= from - 0.5 && b.top < to);
     let y = 0;
     while (y < Math.min(contentEnd, totalH) - 0.5) {
       let end = Math.min(y + pageH, totalH);
-      const nextForced = forced.find((f) => f > y + 1 && f < end && hasContent(y, f));
+      const nextForced = forced.find((f) => f > y + 1 && f < end && hasContent(y, f) && (contentEnd - f > DESCENT + 1 || hasContent(f, Infinity)));
       if (nextForced !== undefined) {
         end = nextForced;
       } else if (end < totalH) {
@@ -1156,8 +1195,8 @@ function buildWebviewHtml(params: {
     const H = Math.round(cfg.pageH * scale);
     const M = Math.round(cfg.margin * scale);
     return chunk.cuts.map(([y0, y1], i) => {
-      const sy = Math.round((y0 - chunk.top) * scale);
-      const sh = Math.min(Math.round((y1 - chunk.top) * scale), srcCanvas.height) - sy;
+      const sy = Math.round((y0 - chunk.top) * scale * fit);
+      const sh = Math.min(Math.round((y1 - chunk.top) * scale * fit), srcCanvas.height) - sy;
       const page = document.createElement('canvas');
       page.width = W;
       page.height = H;
@@ -1167,7 +1206,7 @@ function buildWebviewHtml(params: {
       if (sh > 0) ctx.drawImage(srcCanvas, 0, sy, srcCanvas.width, sh, M, M, srcCanvas.width, sh);
       const text = runs
         .filter((r) => r.y + r.h / 2 >= y0 && r.y + r.h / 2 < y1)
-        .map((r) => ({ t: r.t, x: cfg.margin + r.x, y: cfg.margin + r.y - y0, w: r.w, h: r.h, fs: r.fs }));
+        .map((r) => ({ t: r.t, x: cfg.margin + r.x * fit, y: cfg.margin + (r.y - y0) * fit, w: r.w * fit, h: r.h * fit, fs: r.fs * fit }));
       text.push(...drawRunning(ctx, W, H, M, firstPageNo + i, pageCount));
       return { image: encodePage(page), text };
     });
@@ -1336,7 +1375,7 @@ function buildWebviewHtml(params: {
       const mid = r.top + r.height / 2 - rootTop;
       let page = cuts.findIndex((c) => mid >= c[0] && mid < c[1]);
       if (page < 0) page = cuts.length - 1;
-      items.push({ level: Number(el.tagName.charAt(1)), title: title, page: page, y: cfg.margin + r.top - rootTop - cuts[page][0] });
+      items.push({ level: Number(el.tagName.charAt(1)), title: title, page: page, y: cfg.margin + (r.top - rootTop - cuts[page][0]) * fit });
     });
     return items;
   }
@@ -1349,6 +1388,46 @@ function buildWebviewHtml(params: {
       if (color && color !== 'transparent' && color !== 'rgba(0, 0, 0, 0)') return color;
     }
     return '#ffffff';
+  }
+
+  // html2canvas reads colours of the older kinds only and gives up at the first
+  // oklch(), lab() or color-mix(). It takes all styles from this window's
+  // getComputedStyle, so the newer colours are turned into rgba() there.
+  const NEW_COLOR = /\\b(?:oklch|oklab|lch|lab|color|color-mix|hwb)\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)/g;
+  const colorCache = new Map();
+  let colorCtx = null;
+  function toRgba(color) {
+    if (!colorCache.has(color)) {
+      if (!colorCtx) colorCtx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+      colorCtx.clearRect(0, 0, 1, 1);
+      colorCtx.fillStyle = color;
+      colorCtx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = colorCtx.getImageData(0, 0, 1, 1).data;
+      colorCache.set(color, 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a / 255 + ')');
+    }
+    return colorCache.get(color);
+  }
+  function oldColors(value) {
+    if (typeof value !== 'string' || value.indexOf('(') < 0) return value;
+    return value
+      .replace(NEW_COLOR, toRgba)
+      // "to right in oklab": the space a gradient blends its colours in
+      .replace(/(gradient\\()([^,()]*?) ?\\bin [a-z0-9-]+(?: (?:shorter|longer|increasing|decreasing) hue)?(, )/g, (m, open, line, comma) => open + (line ? line + comma : ''));
+  }
+  async function withOldColors(work) {
+    const original = window.getComputedStyle;
+    window.getComputedStyle = (el, pseudo) =>
+      new Proxy(original.call(window, el, pseudo), {
+        get(style, name) {
+          const value = style[name];
+          return typeof value === 'function' ? (...args) => oldColors(value.apply(style, args)) : oldColors(value);
+        },
+      });
+    try {
+      return await work();
+    } finally {
+      window.getComputedStyle = original;
+    }
   }
 
   function capture(target) {
@@ -1366,10 +1445,10 @@ function buildWebviewHtml(params: {
     const originY = rect.top + view.scrollY;
     // A root element with a fixed height (html { height: 100% }) is shorter than its content.
     const totalH = framed ? Math.max(rect.height, target.scrollHeight) : rect.height;
-    const cuts = computeCuts(totalH, contentBottom(target, boxes), contentH, boxes, forced);
+    const cuts = computeCuts(totalH, contentBottom(target, boxes), contentH / fit, boxes, forced);
     if (cuts.length === 0) cuts.push([0, 1]); // empty document: still one page
     const outline = collectOutline(target, cuts);
-    const chunks = groupCuts(cuts, MAX_CHUNK_PX / scale);
+    const chunks = groupCuts(cuts, MAX_CHUNK_PX / (scale * fit));
     const pages = [];
     const texts = [];
     let firstPageNo = 1;
@@ -1378,8 +1457,8 @@ function buildWebviewHtml(params: {
       const pageNo = firstPageNo;
       chain = chain
         .then(() =>
-          html2canvas(target, {
-            scale: scale,
+          withOldColors(() => html2canvas(target, {
+            scale: scale * fit,
             backgroundColor: cfg.background,
             useCORS: true,
             logging: false,
@@ -1390,7 +1469,7 @@ function buildWebviewHtml(params: {
             y: originY + chunk.top,
             width: Math.ceil(rect.width),
             height: Math.ceil(chunk.bottom - chunk.top),
-          })
+          }))
         )
         .then((canvas) => {
           for (const page of sliceIntoPages(canvas, chunk, pageNo, cuts.length, runs)) {
@@ -1448,14 +1527,69 @@ function buildWebviewHtml(params: {
     if (!root.getAttribute('xmlns')) root.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(root));
   }
+  // Taken out of the document, an <svg> loses the document's CSS and the shapes
+  // it borrows from other <svg>s, so both go into the copy.
+  const SVG_INHERITED = ['color', 'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+    'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'visibility', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
+    'text-anchor', 'dominant-baseline', 'paint-order', 'clip-rule', 'marker-start', 'marker-mid', 'marker-end'];
+  const SVG_OWN = { opacity: '1', 'stop-color': 'rgb(0, 0, 0)', 'stop-opacity': '1', 'clip-path': 'none', mask: 'none', filter: 'none', transform: 'none', 'mix-blend-mode': 'normal' };
+  function copyStyled(source, isRoot) {
+    const copy = source.cloneNode(true);
+    const copies = [copy, ...copy.querySelectorAll('*')];
+    [source, ...source.querySelectorAll('*')].forEach((el, i) => {
+      if (!(el instanceof el.ownerDocument.defaultView.SVGElement) || !copies[i].style) return;
+      const style = getComputedStyle(el);
+      const parent = i === 0 && isRoot ? null : getComputedStyle(el.parentElement);
+      for (const name of SVG_INHERITED) {
+        // Inherited values are left out: a shape drawn by <use> inherits from there.
+        const value = style.getPropertyValue(name);
+        if (parent && value === parent.getPropertyValue(name)) continue;
+        const own = el.style.getPropertyValue(name) || el.getAttribute(name);
+        // currentColor stays a word, for a <use> elsewhere to give it a colour.
+        if (own && /^currentcolor$/i.test(own)) continue;
+        const isCurrent = parent && !own && /^(fill|stroke)$/.test(name) && value === style.color;
+        copies[i].style.setProperty(name, isCurrent ? 'currentColor' : value);
+      }
+      if (i === 0 && isRoot) return;
+      for (const name of Object.keys(SVG_OWN)) {
+        const value = style.getPropertyValue(name);
+        if (value !== SVG_OWN[name] && !(name === 'mask' && value.startsWith('none'))) copies[i].style.setProperty(name, value);
+      }
+      if (style.transform !== 'none') {
+        copies[i].style.transformOrigin = style.transformOrigin;
+        copies[i].style.transformBox = style.transformBox;
+      }
+      if (style.display === 'none' && !el.closest('defs, symbol')) copies[i].style.display = 'none';
+    });
+    return copy;
+  }
+  function standaloneSvg(svg) {
+    const copy = copyStyled(svg, true);
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const wanted = (el) => (el.outerHTML.match(/(?:href="|url\\((?:&quot;|["'])?)#[^"')&\\s]+/g) || []).map((ref) => ref.slice(ref.indexOf('#') + 1));
+    const queue = wanted(copy);
+    const seen = new Set();
+    for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const name = CSS.escape(id);
+      const target = copy.querySelector('#' + name) ? null : svg.ownerDocument.querySelector('svg #' + name + ', svg#' + name);
+      if (!target) continue;
+      const borrowed = copyStyled(target, false);
+      defs.appendChild(borrowed);
+      queue.push(...wanted(borrowed));
+    }
+    if (defs.childNodes.length > 0) copy.prepend(defs);
+    return copy;
+  }
   function rasterize(url, w, h) {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
         try {
           const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(w * scale));
-          canvas.height = Math.max(1, Math.round(h * scale));
+          canvas.width = Math.max(1, Math.round(w * scale * fit));
+          canvas.height = Math.max(1, Math.round(h * scale * fit));
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL('image/png'));
         } catch {
@@ -1491,7 +1625,7 @@ function buildWebviewHtml(params: {
       if (!(r.width > 0 && r.height > 0)) return;
       const style = getComputedStyle(svg);
       jobs.push(
-        rasterize(sizedSvgUrl(svg.cloneNode(true), r.width, r.height), r.width, r.height).then((png) => {
+        rasterize(sizedSvgUrl(standaloneSvg(svg), r.width, r.height), r.width, r.height).then((png) => {
           if (!png) return;
           const img = root.ownerDocument.createElement('img');
           img.src = png;
@@ -1508,8 +1642,45 @@ function buildWebviewHtml(params: {
     await Promise.all(jobs);
     // Let the new PNGs decode before measuring and capturing.
     await Promise.all(
-      Array.from(root.querySelectorAll('img')).map((img) => (img.decode ? img.decode().catch(() => undefined) : undefined))
+      Array.from(root.querySelectorAll('img')).map((img) => (img.decode ? Promise.race([img.decode().catch(() => undefined), wait(2000)]) : undefined))
     );
+  }
+  // An image taller than a page would be cut in two, so it shrinks to one page.
+  // The room left above it is for the padding of the box around it.
+  function shrinkTallImages(root) {
+    const limit = contentH / fit - EDGE;
+    root.querySelectorAll('img:not(.jp-Watermark)').forEach((img) => {
+      const r = img.getBoundingClientRect();
+      if (limit < EDGE || r.height <= limit) return;
+      const setSize = (name, value) => img.style.setProperty(name, value + 'px', 'important');
+      setSize('height', limit);
+      setSize('width', (r.width * limit) / r.height);
+      setSize('min-height', 0);
+      setSize('min-width', 0);
+    });
+  }
+  // A framed document wider than the paper is laid out at the width it needs and
+  // shrunk. What a document hides on purpose (overflow-x) does not count.
+  function widenFrame(target) {
+    const doc = target.ownerDocument;
+    const frame = document.getElementById('capture-frame');
+    const width = frame.clientWidth;
+    const height = frame.clientHeight;
+    const hides = [target, doc.body].some((el) => el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX));
+    // Wider lines may ask for more width again, so try a few times.
+    for (let i = 0; !hides && i < 4 && target.scrollWidth > frame.clientWidth; i++) {
+      fit = width / target.scrollWidth;
+      frame.style.width = target.scrollWidth + 'px';
+      frame.style.height = Math.round(height / fit) + 'px';
+    }
+  }
+  // Anything still past the right edge is cut off there.
+  function warnWide(root) {
+    const right = root.getBoundingClientRect().right + 2;
+    if (root.scrollWidth <= root.clientWidth + 2) return;
+    const wide = Array.from(root.querySelectorAll('*')).filter((el) => el.getBoundingClientRect().right > right);
+    const what = wide.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')).find((text) => text) || '';
+    if (wide.length > 0) warnOnce('wide', what.slice(0, 40));
   }
   // html2canvas paints the background and border of an inline element as one
   // box around all of its lines, which covers the text beside it when the
@@ -1608,6 +1779,9 @@ function buildWebviewHtml(params: {
       else if (!warnings.some((w) => w.what.startsWith(img.src))) warnOnce('image', src);
     }
   }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // A hidden tab draws no frames, so do not wait for one there.
+  const nextFrame = () => Promise.race([new Promise((r) => requestAnimationFrame(r)), wait(200)]);
   // Wait for fonts and images before capturing; settleMs more lets a framed
   // document's scripts finish drawing.
   function start(target, settleMs) {
@@ -1621,14 +1795,26 @@ function buildWebviewHtml(params: {
       })
     );
     Promise.all([doc.fonts ? doc.fonts.ready : Promise.resolve(), loadMark(), ...imgPromises])
-      .then(() => new Promise((r) => setTimeout(r, settleMs)))
-      .then(() => warnBrokenImages(doc))
-      .then(() => alignLineNumbers(target))
+      .then(() => wait(settleMs))
+      .then(() => {
+        warnBrokenImages(doc);
+        if (cfg.frame !== undefined) {
+          widenFrame(target);
+          return;
+        }
+        fitTables(target);
+        warnWide(target);
+        alignLineNumbers(target);
+      })
       .then(() => rasterizeSvgs(target))
       .catch(() => undefined)
+      .then(() => shrinkTallImages(target))
       .then(() => splitWrappedInlines(target))
       .catch(() => undefined)
-      .then(() => requestAnimationFrame(() => requestAnimationFrame(() => capture(target))));
+      .then(nextFrame)
+      .then(nextFrame)
+      .then(() => capture(target))
+      .catch((err) => vscode.postMessage({ type: 'error', message: String((err && err.message) || err) }));
   }
   document.addEventListener('DOMContentLoaded', () => {
     if (cfg.frame === undefined) {
