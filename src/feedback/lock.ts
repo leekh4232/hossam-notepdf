@@ -5,6 +5,11 @@ import { randomUUID } from 'crypto';
 const HEARTBEAT_MS = 30_000;
 const STALE_MS = 5 * 60_000;
 const RETRY_SECONDS = 0.2;
+// A window whose computer slept has an old heartbeat until its timer fires again.
+const WAKE_MS = HEARTBEAT_MS + 10_000;
+// Windows refuses a file that another program (a virus scanner) holds, or that is
+// just being deleted. That passes within this many tries; a lack of rights does not.
+const BUSY_TRIES = 25;
 
 const sleep = (seconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
@@ -14,6 +19,8 @@ const sleep = (seconds: number): Promise<void> => new Promise((resolve) => setTi
 export class FileLock {
   private owner = '';
   private heartbeat?: NodeJS.Timeout;
+  // The lock last seen with an old heartbeat but a live process, and when.
+  private silent = { lock: '', since: 0 };
 
   constructor(private readonly file: string) {}
 
@@ -24,15 +31,24 @@ export class FileLock {
 
   release(): void {
     clearInterval(this.heartbeat);
-    if (this.owner && this.read() === this.owner) {
-      fs.rmSync(this.file, { force: true });
+    if (this.owner) {
+      this.remove(this.owner);
     }
     this.owner = '';
   }
 
   // Runs one task at a time across windows. wait may throw to give up waiting.
   async run<T>(task: () => Promise<T>, wait = sleep): Promise<T> {
-    while (!this.tryAcquire()) {
+    for (let busy = 0; ; ) {
+      try {
+        if (this.tryAcquire()) {
+          break;
+        }
+      } catch (error) {
+        if (!isBusy(error) || ++busy === BUSY_TRIES) {
+          throw error;
+        }
+      }
       await wait(RETRY_SECONDS);
     }
     try {
@@ -56,6 +72,18 @@ export class FileLock {
     this.heartbeat = setInterval(() => this.touch(), HEARTBEAT_MS);
     this.heartbeat.unref();
     return true;
+  }
+
+  private remove(owner: string, tries = BUSY_TRIES): void {
+    try {
+      if (this.read() === owner) {
+        fs.rmSync(this.file, { force: true });
+      }
+    } catch {
+      if (tries > 1) {
+        setTimeout(() => this.remove(owner, tries - 1), RETRY_SECONDS * 1000).unref();
+      }
+    }
   }
 
   private touch(): void {
@@ -91,28 +119,51 @@ export class FileLock {
       fs.rmSync(moved);
       return taken === owner;
     } catch {
-      fs.rmSync(moved, { force: true });
+      try {
+        fs.rmSync(moved, { force: true });
+      } catch {
+        // Only a stray file; nothing reads it.
+      }
       return false;
     }
   }
 
   private isAbandoned(owner: string): boolean {
+    let beat: number;
     try {
-      if (Date.now() - fs.statSync(this.file).mtimeMs > STALE_MS) {
-        return true;
-      }
+      beat = fs.statSync(this.file).mtimeMs;
     } catch {
       return false; // released just now
     }
+    const stopped = Date.now() - beat > STALE_MS;
     const pid = parseInt(owner, 10);
     if (!pid) {
-      return false; // still being written
+      return stopped; // otherwise still being written
     }
-    try {
-      process.kill(pid, 0); // only checks that the process exists
+    if (!isRunning(pid)) {
+      return true;
+    }
+    if (!stopped) {
       return false;
-    } catch (error) {
-      return (error as NodeJS.ErrnoException).code === 'ESRCH';
     }
+    // Asleep until now, or a crashed window whose process number is in use again.
+    const lock = `${owner} ${beat}`;
+    if (this.silent.lock !== lock) {
+      this.silent = { lock, since: Date.now() };
+    }
+    return Date.now() - this.silent.since > WAKE_MS;
   }
+}
+
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0); // only checks that the process exists
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code !== 'ESRCH';
+  }
+}
+
+function isBusy(error: unknown): boolean {
+  return ['EPERM', 'EBUSY'].includes((error as NodeJS.ErrnoException).code ?? '');
 }

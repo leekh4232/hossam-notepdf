@@ -317,3 +317,52 @@ test('a lock is held against live processes and taken over from dead ones', () =
   mine.release();
   assert.equal(fs.existsSync(file), false);
 });
+
+test('a lock whose window slept is taken over only when its heartbeat does not return', (t) => {
+  const file = path.join(dir, 'test.lock');
+  const [mine, other] = [new FileLock(file), new FileLock(file)];
+  const sleep = (minutes: number) => fs.utimesSync(file, new Date(), new Date(Date.now() - minutes * 60_000));
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  assert.equal(mine.tryAcquire(), true);
+  sleep(6);
+  assert.equal(other.tryAcquire(), false);
+  fs.utimesSync(file, new Date(), new Date()); // the heartbeat after waking
+  t.mock.timers.tick(41_000);
+  assert.equal(other.tryAcquire(), false);
+  sleep(7); // a second sleep starts the wait again
+  assert.equal(other.tryAcquire(), false);
+  t.mock.timers.tick(41_000);
+  assert.equal(other.tryAcquire(), true); // no heartbeat: the process number belongs to something else
+  other.release();
+  mine.release();
+});
+
+test('a lock file held by another program is tried again, on taking and on releasing', async (t) => {
+  const file = path.join(dir, 'test.lock');
+  const lock = new FileLock(file);
+  const refuse = (name: 'writeFileSync' | 'rmSync', code: string, times: number) => {
+    const real = diskFs[name] as (...args: unknown[]) => void;
+    const mock = t.mock.method(diskFs, name, (...args: unknown[]) => {
+      if (mock.mock.callCount() < times) {
+        throw Object.assign(new Error(code), { code });
+      }
+      return real(...args);
+    });
+    return mock;
+  };
+  const soon = () => Promise.resolve();
+  let mock = refuse('writeFileSync', 'EPERM', 3);
+  assert.equal(await lock.run(async () => 'done', soon), 'done');
+  mock.mock.restore();
+  mock = refuse('writeFileSync', 'EBUSY', Infinity);
+  await assert.rejects(lock.run(async () => 'done', soon), /EBUSY/);
+  mock.mock.restore();
+  mock = refuse('writeFileSync', 'ENOSPC', 1);
+  await assert.rejects(lock.run(async () => 'done', soon), /ENOSPC/);
+  mock.mock.restore();
+
+  refuse('rmSync', 'EBUSY', 1);
+  assert.equal(await lock.run(async () => 'done', soon), 'done');
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  assert.equal(fs.existsSync(file), false);
+});
