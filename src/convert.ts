@@ -1162,6 +1162,13 @@ ${FIT_TABLES}
     return cuts;
   }
 
+  // Canvases in memory, not on the GPU: when its process is lost, as on a busy
+  // PC, theirs turn blank without an error. html2canvas makes its own.
+  const getContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, options) {
+    return getContext.call(this, type, type === '2d' ? Object.assign({ willReadFrequently: true }, options) : options);
+  };
+
   function encodePage(canvas) {
     return cfg.imageFormat === 'jpeg'
       ? canvas.toDataURL('image/jpeg', cfg.jpegQuality)
