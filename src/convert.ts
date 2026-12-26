@@ -6,7 +6,7 @@ import { promises as fs } from 'fs';
 import { PDFDict, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage, PDFRef, TextRenderingMode, popGraphicsState, pushGraphicsState, setCharacterSqueeze } from '@cantoo/pdf-lib';
 import fontkit from '@cantoo/fontkit';
 import { renderNotebook, renderMarkdown } from './render';
-import { Notebook } from './notebook';
+import { parseNotebook } from './notebook';
 import { resolvePageTheme, resolveTheme } from './themes';
 import { resolvePageDimensions } from './paper';
 import { loadAsDataUrl } from './images';
@@ -342,7 +342,7 @@ export async function buildDocumentHtml(
 ): Promise<string> {
   const rendered = filePath.toLowerCase().endsWith('.md')
     ? renderMarkdown(raw, { sourceLines })
-    : renderNotebook(JSON.parse(raw) as Notebook, {
+    : renderNotebook(parseNotebook(raw), {
         hideCodeCells: settings.hideCodeCells,
         hideOutputs: settings.hideOutputs,
         excludeCellTags: settings.excludeCellTags,
@@ -1563,6 +1563,42 @@ function buildWebviewHtml(params: {
       el.replaceWith(...pieces);
     }
   }
+  // A code line that wraps takes several rows, so its number gets as many: blank
+  // lines go under it in the gutter.
+  function alignLineNumbers(root) {
+    root.querySelectorAll('.jp-InputArea-editor').forEach((editor) => {
+      const gutter = editor.querySelector('pre.jp-LineNumbers');
+      const code = editor.querySelector('pre.hljs code');
+      if (!gutter || !code || gutter.getClientRects().length === 0) return;
+      const lineHeight = parseFloat(getComputedStyle(code).lineHeight);
+      const rows = [];
+      let top = null; // of the first row of the current line
+      let last = null;
+      const endLine = () => {
+        rows.push(top === null ? 1 : Math.round((last - top) / lineHeight) + 1);
+        top = last = null;
+      };
+      const range = document.createRange();
+      const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        let start = 0;
+        node.data.split('\\n').forEach((part, i) => {
+          if (i > 0) endLine();
+          if (part) {
+            range.setStart(node, start);
+            range.setEnd(node, start + part.length);
+            for (const r of range.getClientRects()) {
+              if (top === null) top = r.top;
+              last = r.top;
+            }
+          }
+          start += part.length + 1;
+        });
+      }
+      endLine();
+      gutter.textContent = rows.map((n, i) => i + 1 + '\\n'.repeat(n - 1)).join('\\n');
+    });
+  }
   function warnBrokenImages(doc) {
     for (const img of doc.images) {
       const src = img.getAttribute('src');
@@ -1587,6 +1623,7 @@ function buildWebviewHtml(params: {
     Promise.all([doc.fonts ? doc.fonts.ready : Promise.resolve(), loadMark(), ...imgPromises])
       .then(() => new Promise((r) => setTimeout(r, settleMs)))
       .then(() => warnBrokenImages(doc))
+      .then(() => alignLineNumbers(target))
       .then(() => rasterizeSvgs(target))
       .catch(() => undefined)
       .then(() => splitWrappedInlines(target))
