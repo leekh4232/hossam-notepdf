@@ -8,6 +8,14 @@ import type { ExtensionContext } from 'vscode';
 import { COMMAND, REPO } from './config';
 import { registerFeedback } from './form';
 import { commands, env, window } from './vscode.stub';
+import https = require('https');
+
+// The form must not reach the real GitHub from here.
+let requests = 0;
+https.request = (() => {
+  requests++;
+  throw new Error('no network in tests');
+}) as unknown as typeof https.request;
 
 test('a folder that cannot be written to is explained and leads to GitHub', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'feedback-form-'));
@@ -23,6 +31,7 @@ test('a folder that cannot be written to is explained and leads to GitHub', asyn
     await new Promise(setImmediate);
     assert.match(window.errors.join(), /cannot be saved on this computer \(E\w+\)/);
     assert.deepEqual(env.opened, [`https://github.com/${REPO}/issues/new`]);
+    assert.equal(requests, 0);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
