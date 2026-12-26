@@ -6,6 +6,7 @@ import * as net from 'net';
 import * as path from 'path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'url';
+import { Browser } from '../chrome';
 import { cli, code, convert, convertText, display, folder, notebook, pixels, RED_PNG, redSvg, warningsOf } from './helpers';
 
 const isRed = (page: string, least = 200) => assert.ok(pixels(page).count(255, 0, 0) >= least, 'the red picture is missing');
@@ -195,4 +196,23 @@ test('stopping the command line removes its temporary files', { skip: process.pl
     if (env === undefined) delete process.env.TMPDIR;
     else process.env.TMPDIR = env;
   }
+});
+
+test('a browser slow to close leaves no files behind', { skip: process.platform === 'win32' }, async () => {
+  const dir = await folder({
+    'chrome': `#!${process.execPath}
+const fs = require('fs');
+const profile = process.argv.find((arg) => arg.startsWith('--user-data-dir=')).slice(16);
+process.on('SIGTERM', () => undefined);
+fs.writeFileSync(__dirname + '/started', profile);
+setInterval(() => { try { fs.mkdirSync(profile, { recursive: true }); fs.writeFileSync(profile + '/' + Date.now(), ''); } catch { } }, 1);
+setTimeout(() => process.exit(), 8000);`,
+  });
+  await fs.chmod(path.join(dir, 'chrome'), 0o755);
+  const browser = await Browser.launch(path.join(dir, 'chrome'));
+  const profile = () => fs.readFile(path.join(dir, 'started'), 'utf-8').catch(() => '');
+  while (!(await profile())) await new Promise((resolve) => setTimeout(resolve, 20));
+  await browser.close();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  await assert.rejects(fs.access(path.dirname(await profile())));
 });

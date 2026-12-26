@@ -236,9 +236,11 @@ export class Browser {
       const exited = new Promise((resolve) => this.child.once('exit', resolve));
       this.send('Browser.close').catch(() => undefined);
       await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 3000))]);
-      this.child.kill();
+      this.child.kill('SIGKILL');
+      // Until it is gone it writes to its profile, and the folder stays behind.
+      await exited;
     }
-    await fs.rm(this.tempDir, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined);
+    await fs.rm(this.tempDir, { recursive: true, force: true, maxRetries: 10 }).catch(() => undefined);
     process.off('exit', this.removeFiles);
   }
 }
