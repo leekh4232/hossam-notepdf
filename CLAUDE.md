@@ -45,13 +45,14 @@ rsvg-convert -z 2 /tmp/pipeline-dark.svg -o <hossam-main 폴더>/apps/hossam-not
 ### 3. 로컬에 설치해서 테스트
 
 ```sh
-npm run lint && npm run typecheck
+npm test
 npx vsce package --no-dependencies -o ipynb-pdf-converter-local.vsix
 code --install-extension ipynb-pdf-converter-local.vsix --force
 ```
 
 - 설치 뒤 VS Code에서 **Developer: Reload Window**를 실행해야 새 버전이 적용됩니다.
 - `.vsix`는 `.gitignore`에 있어 커밋되지 않습니다.
+- `npm test`는 타입 검사와 lint, 빌드 뒤 `src/test/`(변환 · 필기 영역 · 명령 · 미리보기 · 번역 누락)와 `src/feedback/`의 자동 시험을 모두 돌립니다. 헤드리스 Chrome과 가짜 `vscode`를 쓰므로 창이 뜨지 않습니다.
 - 바뀐 기능을 실제로 돌려 봅니다. 최소한 아래를 확인합니다.
   - `.ipynb`와 `.md`가 PDF로 변환되고 모양이 이전과 같다.
   - PDF에서 글자를 드래그해 복사할 수 있고 검색이 된다 (텍스트 층).

@@ -1,6 +1,6 @@
-"""Dark variant of a README diagram (media/readme/*.svg) for the intro page (docs/assets).
+"""Dark variant of a README diagram (media/readme/*.svg) for the intro page (apps/hossam-notepdf in the hossam-main repository).
 
-Usage: python3 scripts/darken_svg.py media/readme/X.svg /tmp/X-dark.svg && rsvg-convert -z 2 /tmp/X-dark.svg -o docs/assets/X.png
+Usage: python3 scripts/darken_svg.py media/readme/X.svg /tmp/X-dark.svg && rsvg-convert -z 2 /tmp/X-dark.svg -o <hossam-main>/apps/hossam-notepdf/assets/X.png
 """
 import re, sys
 src, dst = sys.argv[1], sys.argv[2]

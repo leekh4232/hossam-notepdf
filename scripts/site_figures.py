@@ -1,6 +1,6 @@
-"""안내 사이트(docs/) 단계 그림 SVG 생성기. 설치 페이지의 화면을 단순화해 그린다.
+"""안내 사이트(hossam-main 저장소의 apps/hossam-notepdf/) 단계 그림 SVG 생성기. 설치 페이지의 화면을 단순화해 그린다.
 
-실행: python3 scripts/site_figures.py  (docs/assets/img/*.svg를 다시 씀. 다른 폴더에 쓰려면 경로를 인자로 줌)
+실행: python3 scripts/site_figures.py <hossam-main 폴더>/apps/hossam-notepdf/assets/img  (그 폴더의 *.svg를 다시 씀)
 공통 규칙: 강조색 #E53935, 번호 원 흰 글자, 창 모서리 6px, 폭 720px, 시스템 글꼴, 외부 자원 없음.
 """
 import os, sys
@@ -491,8 +491,9 @@ def render(name):
 
 
 if __name__ == '__main__':
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, 'docs', 'assets', 'img')
+    if len(sys.argv) != 2:
+        sys.exit('사용법: python3 scripts/site_figures.py <그림을 쓸 폴더>')
+    out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     for n in FIGS:
         with open(os.path.join(out, n + '.svg'), 'w') as f:

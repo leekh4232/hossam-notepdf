@@ -788,7 +788,7 @@
     "typecheck": "tsc -p ./ --noEmit",
     "pretest": "npm run typecheck && npm run lint",
     "lint": "eslint src --ext ts",
-    "test": "node ./out/test/runTest.js",
+    "test": "npm run vendor && npm run build && esbuild src/test/*.test.ts --bundle --outdir=out/test --platform=node --target=node18 --format=cjs --alias:vscode=./src/test/vscode.ts && esbuild src/feedback/*.test.ts --bundle --outdir=out/test --platform=node --target=node18 --format=cjs --alias:vscode=./src/feedback/vscode.stub.ts && node --test --test-concurrency=2 out/test/*.test.js",
     "test:feedback": "esbuild src/feedback/feedback.test.ts src/feedback/form.test.ts --bundle --outdir=out/test --platform=node --target=node18 --format=cjs --alias:vscode=./src/feedback/vscode.stub.ts && node --test out/test/feedback.test.js out/test/form.test.js",
     "package": "vsce package --no-dependencies",
     "publish": "vsce publish --no-dependencies"
